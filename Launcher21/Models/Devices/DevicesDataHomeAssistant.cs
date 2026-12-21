@@ -20,7 +20,7 @@ namespace Launcher21.Models.Devices
         private static readonly string[] HaImportDomains = ["light", "switch", "sensor", "binary_sensor", "climate", "cover", "fan", "input_boolean", "lock", "valve", "siren", "humidifier", "button", "input_button", "scene", "script", "water_heater", "media_player", "vacuum", "lawn_mower", "alarm_control_panel", "camera",
             "number", "input_number", "select", "input_select", "update", "event"];
 
-        /// <summary>Domains that are only
+        /// <summary>Domains that are only imported as additional functions of a device, never as own tile.</summary>
         private static readonly string[] HaFunctionOnlyDomains = ["number", "input_number", "select", "input_select", "update"];
 
         public static string? GetHomeAssistantBaseUrl(string? connectionId) =>
@@ -466,7 +466,7 @@ namespace Launcher21.Models.Devices
             return DeviceTypeClassifier.Classify(type, [main.DeviceName, main.Manufacturer, main.EntityId], sensorTypes, solar);
         }
 
-        /// <summary>Router detection
+        /// <summary>Router detection by device name, model, manufacturer or member entity ids.</summary>
         private static bool IsHaRouter(HaEntity main, List<HaEntity> members)
         {
             static bool Match(string? text, string[] keywords) =>

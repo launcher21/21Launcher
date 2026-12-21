@@ -7,7 +7,7 @@ namespace Launcher21.Helpers
 {
     /// <summary>
     /// Creates -/+ buttons for fine adjustment of a SeekBar. A tap changes the value by one step,
-    /// holding the button repeats the step. <paramref name="commit"/> is called after each step with the new value.
+    /// holding the button repeats the step. The commit callback is called after each step with the new value.
     /// </summary>
     internal static class SeekBarStepper
     {
