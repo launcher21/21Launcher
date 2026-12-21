@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Row layout for a single device in the Switch Preset Dialog - Single Line with Weight Distribution -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="2dp"
+    android:paddingBottom="2dp">
+    
+    <!-- Single Row: Checkbox(1) | Name(3) | Icon(1) | Slider(4) | Value(1) | [Color(1)] | Power(1) -->
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="20dp"
+        android:gravity="center_vertical"
+        android:baselineAligned="false">
+        
+        <!-- Include Checkbox - weight 1 -->
+        <CheckBox
+            android:id="@+id/checkBoxPresetDeviceInclude"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:minWidth="0dp"
+            android:minHeight="0dp"/>
+        
+        <!-- Device Name - weight 3 -->
+        <TextView
+            android:id="@+id/textViewPresetDeviceName"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:gravity="center_vertical"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeSmall"
+            android:ellipsize="end"
+            android:maxLines="1"/>
+        
+        <!-- Brightness Icon - weight 1 (for lights) -->
+        <ImageView
+            android:id="@+id/imageViewPresetDeviceBrightnessIcon"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:padding="0dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/devicebrightness"
+            android:tint="?android:attr/textColorPrimary"
+            android:visibility="gone"
+            android:contentDescription="@string/Brightness"
+            android:tag="coloraccent"/>
+        
+        <!-- Brightness SeekBar - weight 4 (for lights) -->
+        <SeekBar
+            android:id="@+id/seekBarPresetDeviceBrightness"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="4"
+            android:min="1"
+            android:max="100"
+            android:progress="100"
+            android:visibility="gone"/>
+        
+        <!-- Brightness Value - weight 1 -->
+        <TextView
+            android:id="@+id/textViewPresetDeviceBrightnessValue"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="100%"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeSmall"
+            android:visibility="gone"/>
+        
+        <!-- Temperature Icon - weight 1 (for TRVs) -->
+        <ImageView
+            android:id="@+id/imageViewPresetDeviceTempIcon"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:padding="0dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/devicethermometer"
+            android:tint="?android:attr/textColorPrimary"
+            android:visibility="gone"
+            android:contentDescription="@string/Temperature"/>
+        
+        <!-- Temperature SeekBar - weight 4 (for TRVs) -->
+        <SeekBar
+            android:id="@+id/seekBarPresetDeviceTemperature"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="4"
+            android:min="5"
+            android:max="30"
+            android:progress="21"
+            android:visibility="gone"/>
+        
+        <!-- Temperature Value - weight 1 -->
+        <TextView
+            android:id="@+id/textViewPresetDeviceTempValue"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="21°C"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeSmall"
+            android:visibility="gone"/>
+        
+        <!-- Color Indicator - weight 1 (for RGB lights) -->
+        <ImageView
+            android:id="@+id/imageViewPresetDeviceColor"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scaleType="fitCenter"
+            android:src="@drawable/devicelighton"
+            android:visibility="gone"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/SelectColor"/>
+        
+        <!-- Power On/Off Toggle - weight 1 -->
+        <Switch
+            android:id="@+id/switchPresetDevicePower"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2"
+            android:gravity="center"
+            android:minWidth="0dp"/>
+    </LinearLayout>
+    
+    <!-- Divider -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="2dp"
+        android:background="?android:attr/listDivider"/>
+        
+</LinearLayout>

@@ -1,0 +1,53 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterTlv.cs" Link="Matter\MatterTlv.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterMessage.cs" Link="Matter\MatterMessage.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterSetupPayload.cs" Link="Matter\MatterSetupPayload.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterUdpTransport.cs" Link="Matter\MatterUdpTransport.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterChannel.cs" Link="Matter\MatterChannel.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterMdnsParser.cs" Link="Matter\MatterMdnsParser.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterSecureCodec.cs" Link="Matter\MatterSecureCodec.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterPase.cs" Link="Matter\MatterPase.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterFabric.cs" Link="Matter\MatterFabric.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterController.cs" Link="Matter\MatterController.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterClusters.cs" Link="Matter\MatterClusters.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterCommissioner.cs" Link="Matter\MatterCommissioner.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterInteraction.cs" Link="Matter\MatterInteraction.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterCase.cs" Link="Matter\MatterCase.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterFabricStore.cs" Link="Matter\MatterFabricStore.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterPaseClient.cs" Link="Matter\MatterPaseClient.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\EnergyFlowData.cs" Link="Devices\EnergyFlowData.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\ConsumptionData.cs" Link="Devices\ConsumptionData.cs" />
+    <Compile Include="..\Launcher21\Models\Apps\AppGroups.cs" Link="Apps\AppGroups.cs" />
+    <Compile Include="..\Launcher21\Models\Apps\CustomAppCategories.cs" Link="Apps\CustomAppCategories.cs" />
+    <Compile Include="..\Launcher21\Models\Apps\AppFolders.cs" Link="Apps\AppFolders.cs" />
+    <Compile Include="..\Launcher21\Helpers\AlarmSchedule.cs" Link="Helpers\AlarmSchedule.cs" />
+  </ItemGroup>
+
+</Project>

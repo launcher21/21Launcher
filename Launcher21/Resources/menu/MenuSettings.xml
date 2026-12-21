@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:showIn="navigation_view">
+	<group >
+		<item
+			android:id="@+id/nav_switchmode"
+			android:icon="@drawable/fabbrightness"
+			android:title="@string/SwitchMode" />
+    </group>
+	<item android:title="@string/Settings"
+		  android:layout_gravity="bottom" >
+		<menu>
+			<item
+				android:id="@+id/nav_settings"
+				android:icon="@drawable/fabsettings"
+				android:title="@string/SettingsGeneral" />
+			<item
+				android:id="@+id/nav_pagesettings"
+				android:icon="@drawable/fabsettings"
+				android:title="@string/SettingsPage" />
+			<item
+				android:id="@+id/nav_modulesettings"
+				android:icon="@drawable/fabsettings"
+				android:title="@string/SettingsModule" />
+			<item
+				android:id="@+id/nav_pageadd"
+				android:icon="@drawable/fabplus"
+				android:title="@string/PageAdd" />
+			<item
+				android:id="@+id/nav_settingsreset"
+				android:icon="@drawable/fabrefresh"
+				android:title="@string/SettingsReset" />
+		</menu>
+	</item>
+</menu>

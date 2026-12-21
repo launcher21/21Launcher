@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/linearLayoutMainDeviceRemove"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    
+    <!-- Header -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/constraintLayoutDeviceRemoveHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        
+        <ImageButton
+            android:id="@+id/imageButtonDeviceRemoveClose"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:src="@drawable/fabback"
+            android:tint="@android:color/white"
+            android:background="@android:color/transparent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:tag="ColorForeground"/>
+        
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:gravity="center_vertical"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+            android:maxLines="2"
+            android:textColor="@android:color/white"
+            android:text="@string/DeviceRemove"
+            app:layout_constraintStart_toEndOf="@+id/imageButtonDeviceRemoveClose"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    
+    <!-- Content -->
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="10dp">
+
+        <!-- Question Text -->
+        <TextView
+            android:id="@+id/textViewDeviceRemoveQuestion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/DeviceRemoveQuestion"
+            android:textSize="@dimen/fontSizeMedium"
+            android:layout_marginBottom="10dp"
+            android:gravity="center"/>
+
+        <!-- Option Buttons -->
+        <Button
+            android:id="@+id/buttonRemoveAllInWifi"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:minHeight="0dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
+            android:text="@string/DeviceRemoveAllInWifi"
+            android:layout_marginTop="8dp"/>
+
+        <Button
+            android:id="@+id/buttonRemoveAllOutsideWifi"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:minHeight="0dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
+            android:text="@string/DeviceRemoveAllOutsideWifi"
+            android:layout_marginTop="8dp"/>
+
+        <Button
+            android:id="@+id/buttonRemoveAll"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:minHeight="0dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
+            android:text="@string/DeviceRemoveAll"
+            android:layout_marginTop="8dp"/>
+
+        <Button
+            android:id="@+id/buttonRemoveInvalidSSID"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:minHeight="0dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
+            android:text="@string/DeviceRemoveInvalidSSID"
+            android:layout_marginTop="8dp"/>
+        
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,5 @@
+root = true
+
+# Consistent Windows line endings (prevents Visual Studio's "inconsistent line endings" prompt)
+[*]
+end_of_line = crlf

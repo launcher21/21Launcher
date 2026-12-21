@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/linearLayoutNoteEditMain"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+  <androidx.constraintlayout.widget.ConstraintLayout
+      android:id="@+id/constraintLayoutNoteEditHeader"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content">
+    <ImageButton
+        android:id="@+id/imageButtonNoteEditClose"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:padding="10dp"
+        android:src="@drawable/fabback"
+        android:tint="@android:color/white"
+        android:background="@android:color/transparent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:tag="ColorForeground" />
+    <TextView
+        android:id="@+id/textViewNoteEditHeader"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:padding="2dp"
+        android:gravity="center_vertical"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="1sp"
+        android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+        android:maxLines="2"
+        android:textColor="@android:color/white"
+        app:layout_constraintStart_toEndOf="@+id/imageButtonNoteEditClose"
+        app:layout_constraintEnd_toStartOf="@+id/imageButtonNoteEditDelete"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+    <ImageButton
+        android:id="@+id/imageButtonNoteEditDelete"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="10dp"
+        android:src="@drawable/fabdelete"
+        android:tint="@android:color/white"
+        android:background="@android:color/transparent"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:tag="ColorForeground" />
+  </androidx.constraintlayout.widget.ConstraintLayout>
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal"
+      android:gravity="end"
+      android:padding="4dp">
+    <Button
+        android:id="@+id/buttonNoteCancel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="?android:attr/buttonBarButtonStyle"
+        android:text="@string/NotesCancel" />
+    <Button
+        android:id="@+id/buttonNoteSave"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="?android:attr/buttonBarButtonStyle"
+        android:text="@string/NotesSave" />
+  </LinearLayout>
+
+  <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:fadeScrollbars="false"
+      android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="16dp">
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical">
+        <ImageButton
+            android:id="@+id/buttonNoteModeText"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/FABNoteText"
+            android:background="@android:color/transparent"
+            android:tag="ColorForeground"
+            android:contentDescription="@string/NotesModeText" />
+        <ImageButton
+            android:id="@+id/buttonNoteModeDrawing"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/FABNotePen"
+            android:background="@android:color/transparent"
+            android:tag="ColorForeground"
+            android:contentDescription="@string/NotesModeDrawing" />
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+        <ImageButton
+            android:id="@+id/buttonNotePenColor"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/FABNotePenColor"
+            android:background="@android:color/transparent"
+            android:tag="nostyle"
+            android:visibility="gone" />
+        <ImageButton
+            android:id="@+id/buttonNotePenWidth"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/FABNotePenWidth"
+            android:background="@android:color/transparent"
+            android:tag="ColorForeground"
+            android:visibility="gone" />
+        <ImageButton
+            android:id="@+id/buttonNotePenUndo"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/FABNoteUndo"
+            android:background="@android:color/transparent"
+            android:tag="ColorForeground"
+            android:visibility="gone"
+            android:contentDescription="@string/NotesPenUndo" />
+        <ImageButton
+            android:id="@+id/buttonNotePenClear"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/fabdelete"
+            android:background="@android:color/transparent"
+            android:tag="ColorForeground"
+            android:visibility="gone"
+            android:contentDescription="@string/NotesPenClear" />
+      </LinearLayout>
+
+      <EditText
+          android:id="@+id/editTextNoteSubject"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:inputType="textCapSentences"
+          android:maxLines="1"
+          android:hint="@string/NotesSubjectHint" />
+
+      <EditText
+          android:id="@+id/editTextNoteText"
+          android:layout_width="match_parent"
+          android:layout_height="0dp"
+          android:layout_weight="1"
+          android:layout_marginTop="4dp"
+          android:inputType="textMultiLine|textCapSentences"
+          android:minLines="3"
+          android:minHeight="96dp"
+          android:gravity="top|start"
+          android:hint="@string/NotesTextHint" />
+
+      <LinearLayout
+          android:id="@+id/linearLayoutNoteDrawing"
+          android:layout_width="match_parent"
+          android:layout_height="0dp"
+          android:layout_weight="1"
+          android:minHeight="260dp"
+          android:orientation="vertical"
+          android:visibility="gone">
+        <FrameLayout
+            android:id="@+id/frameLayoutNoteDrawingCanvas"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+      </LinearLayout>
+
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="6dp"
+          android:textStyle="bold"
+          android:text="@string/NotesColor" />
+      <com.google.android.flexbox.FlexboxLayout
+          android:id="@+id/linearLayoutNoteColors"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="2dp"
+          app:flexWrap="wrap"
+          app:justifyContent="center"
+          app:alignItems="center"
+          app:alignContent="flex_start" />
+
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="8dp"
+          android:textStyle="bold"
+          android:text="@string/NotesShow" />
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="56dp"
+            android:text="@string/NotesShowFrom" />
+        <TextView
+            android:id="@+id/textViewNoteShowFrom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+        <ImageButton
+            android:id="@+id/buttonNoteShowFrom"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/FABNoteCalendar"
+            android:background="@android:color/transparent"
+            android:tag="ColorForeground" />
+      </LinearLayout>
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:minHeight="40dp"
+          android:orientation="horizontal"
+          android:gravity="center_vertical">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="56dp"
+            android:text="@string/NotesShowUntil" />
+        <Switch
+            android:id="@+id/checkBoxNoteUntilForever"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:text="@string/NotesUntilDeleted" />
+        <LinearLayout
+            android:id="@+id/linearLayoutNoteUntilRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+          <TextView
+              android:id="@+id/textViewNoteShowUntil"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content" />
+          <ImageButton
+              android:id="@+id/buttonNoteShowUntil"
+              android:layout_width="40dp"
+              android:layout_height="40dp"
+              android:padding="8dp"
+              android:scaleType="fitCenter"
+              android:src="@drawable/FABNoteCalendar"
+              android:background="@android:color/transparent"
+              android:tag="ColorForeground" />
+        </LinearLayout>
+      </LinearLayout>
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="56dp"
+            android:text="@string/NotesShowOnWeekDays" />
+        <LinearLayout
+            android:id="@+id/linearLayoutNoteWeekDays"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="start|center_vertical" />
+      </LinearLayout>
+      <Switch
+          android:id="@+id/checkBoxNotePinned"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="6dp"
+          android:text="@string/NotesPinned" />
+    </LinearLayout>
+  </ScrollView>
+</LinearLayout>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer ring with gradient -->
+    <item>
+        <shape android:shape="ring"
+            android:innerRadiusRatio="2.5"
+            android:thicknessRatio="20"
+            android:useLevel="false">
+            <gradient
+                android:type="sweep"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#80FFFFFF"
+                android:endColor="#FFFFFFFF"
+                android:angle="0" />
+        </shape>
+    </item>
+    
+    <!-- Middle ring -->
+    <item
+        android:top="8dp"
+        android:bottom="8dp"
+        android:left="8dp"
+        android:right="8dp">
+        <shape android:shape="ring"
+            android:innerRadiusRatio="2.8"
+            android:thicknessRatio="25"
+            android:useLevel="false">
+            <gradient
+                android:type="sweep"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#60FFFFFF"
+                android:endColor="#FFFFFFFF"
+                android:angle="120" />
+        </shape>
+    </item>
+    
+    <!-- Inner ring -->
+    <item
+        android:top="16dp"
+        android:bottom="16dp"
+        android:left="16dp"
+        android:right="16dp">
+        <shape android:shape="ring"
+            android:innerRadiusRatio="3.2"
+            android:thicknessRatio="30"
+            android:useLevel="false">
+            <gradient
+                android:type="sweep"
+                android:startColor="#00FFFFFF"
+                android:centerColor="#40FFFFFF"
+                android:endColor="#FFFFFFFF"
+                android:angle="240" />
+        </shape>
+    </item>
+</layer-list>

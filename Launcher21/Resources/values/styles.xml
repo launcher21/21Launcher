@@ -1,0 +1,199 @@
+<resources>
+
+	<!-- The launcher theme. It sets the main window background to the launch_screen drawable -->
+	<!--<style name="AppThemeLauncher" parent="Theme.MaterialComponents.NoActionBar">-->
+	<style name="AppThemeLauncher" parent="Theme.Material3.Dark.NoActionBar">
+		<item name="android:windowBackground">@android:color/black</item>
+		<item name="android:timePickerDialogTheme">@style/TimePickerDialogTheme</item>
+		<!-- Amber accent color -->
+		<item name="colorAccent">@color/AccentApp</item>
+		<item name="android:colorAccent">@color/AccentApp</item>
+		<item name="colorPrimary">@color/AccentApp</item>
+		<item name="colorSecondary">@color/AccentApp</item>
+		<!--<item name="android:windowBackground">@layout/app_splashscreen</item>
+		<item name="colorPrimaryDark">@android:color/black</item>
+		<item name="android:navigationBarColor">@android:color/black</item>
+		<item name="android:windowFullscreen">true</item>
+		<item name="android:windowContentOverlay">@null</item>
+		<item name="colorPrimaryVariant">@android:color/black</item>
+		<item name="bottomSheetDragHandleStyle">@style/Widget.MaterialComponents.BottomSheet.DragHandle</item>-->
+		<item name="android:defaultFocusHighlightEnabled">false</item>
+	</style>
+	
+	<!-- This configures the styles of some standard dialogs -->
+	<style name="AlertDialogTheme" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+		<item name="buttonBarNegativeButtonStyle">@style/AlertButtonStyle</item>
+		<item name="buttonBarPositiveButtonStyle">@style/AlertButtonStyle</item>
+		<item name="buttonBarNeutralButtonStyle">@style/AlertButtonStyle</item>
+	</style>
+	<style name="AlertButtonStyle" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+		<item name="android:textColor">@color/AccentApp</item>
+		<item name="cornerRadius">100dp</item>
+	</style>
+	
+	<!-- This configures the styles of the time picker -->
+	<style name="TimePickerDialogTheme" parent="ThemeOverlay.MaterialComponents.TimePicker">
+		<item name="colorPrimary">@color/AccentApp</item>
+		<item name="colorAccent">@color/AccentApp</item>
+		<item name="android:textColor">@color/colorTextDark</item>
+		<item name="android:textColorPrimary">@color/colorTextDark</item>
+		<item name="android:textColorSecondary">@color/colorTextMid</item>
+	</style>
+
+    <!-- This configures the styles of some spinner text items -->
+	<style name="spinnerTextTheme" parent= "android:Widget.TextView">
+		<item name="android:textSize">?android:attr/textAppearanceLarge</item>
+	</style>
+
+	<!--<style name="AlarmAlertDialogStyle" parent="Theme.AppCompat.Dialog.Alert">
+		<item name="android:background">?android:attr/windowBackground</item>
+		<item name="buttonBarNegativeButtonStyle">@style/NegativeButtonStyle</item>
+		<item name="buttonBarPositiveButtonStyle">@style/PositiveButtonStyle</item>
+	</style>
+	<style name="NegativeButtonStyle" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+		<item name="android:textColor">#F28800</item>
+	</style>
+	<style name="PositiveButtonStyle" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+		<item name="android:textColor">#F28800</item>
+	</style>-->
+
+	<!-- This configures the styles for the title within the Toolbar  -->
+	<style name="Toolbar.TitleText" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+		<item name="android:textSize">?android:attr/textAppearanceLarge</item>
+		<item name="android:textStyle">italic</item>
+	</style>
+	
+	<!-- This configures the styles of the bottom navigation view  -->
+	<style name="BottomNavigationViewStyle" parent="Widget.Design.BottomNavigationView">
+		<item name="android:textSize">?android:attr/textAppearanceLarge</item>
+		<item name="android:textAllCaps">true</item>
+	</style>
+
+	<!-- This configures the styles of the tabview  -->
+	<style name="TabTextStyle" parent="TextAppearance.Design.Tab">
+		<item name="android:textSize">@dimen/fontSizeVerySmall</item>
+		<item name="android:textAllCaps">true</item>
+	</style>
+
+	<!-- Font depending on Settings  -->
+	<style name="FontRobotoRegular">
+		<item name="android:fontFamily">@font/family_robotoregular</item>
+	</style>
+	<style name="FontRobotoLight">
+		<item name="android:fontFamily">@font/family_robotolight</item>
+	</style>
+	<style name="FontRobotoThin">
+		<item name="android:fontFamily">@font/family_robotothin</item>
+	</style>
+	<style name="FontAkayaKanadaka">
+		<item name="android:fontFamily">@font/family_akayakanadaka</item>
+	</style>
+	<style name="FontAldrich">
+		<item name="android:fontFamily">@font/family_aldrich</item>
+	</style>
+	<style name="FontAndika">
+		<item name="android:fontFamily">@font/family_andika</item>
+	</style>
+	<style name="FontAnuphan">
+		<item name="android:fontFamily">@font/family_anuphan</item>
+	</style>
+	<style name="FontBonbon">
+		<item name="android:fontFamily">@font/family_bonbon</item>
+	</style>
+	<style name="FontBrawler">
+		<item name="android:fontFamily">@font/family_brawler</item>
+	</style>
+	<style name="FontCarme">
+		<item name="android:fontFamily">@font/family_carme</item>
+	</style>
+	<style name="FontCaveat">
+		<item name="android:fontFamily">@font/family_caveat</item>
+	</style>
+	<style name="FontCutiveMono">
+		<item name="android:fontFamily">@font/family_cutivemono</item>
+	</style>
+	<style name="FontDekko">
+		<item name="android:fontFamily">@font/family_dekko</item>
+	</style>
+	<style name="FontDidactGothic">
+		<item name="android:fontFamily">@font/family_didactgothic</item>
+	</style>
+	<style name="FontFrankRuhlLibre">
+		<item name="android:fontFamily">@font/family_frankruhllibre</item>
+	</style>
+	<style name="FontGriffy">
+		<item name="android:fontFamily">@font/family_griffy</item>
+	</style>
+	<style name="FontGruppo">
+		<item name="android:fontFamily">@font/family_gruppo</item>
+	</style>
+	<style name="FontInconsolata">
+		<item name="android:fontFamily">@font/family_inconsolata</item>
+	</style>
+	<style name="FontIndieFlower">
+		<item name="android:fontFamily">@font/family_indieflower</item>
+	</style>
+	<style name="FontKumbhSans">
+		<item name="android:fontFamily">@font/family_kumbhsans</item>
+	</style>
+	<style name="FontLexendexa">
+		<item name="android:fontFamily">@font/family_lexendexa</item>
+	</style>
+	<style name="FontLora">
+		<item name="android:fontFamily">@font/family_lora</item>
+	</style>
+	<style name="FontMerriweather">
+		<item name="android:fontFamily">@font/family_merriweather</item>
+	</style>
+	<style name="FontMontserrat">
+		<item name="android:fontFamily">@font/family_montserrat</item>
+	</style>
+	<style name="FontMontserratAlternates">
+		<item name="android:fontFamily">@font/family_montserratalternates</item>
+	</style>
+	<style name="FontNanumGothic">
+		<item name="android:fontFamily">@font/family_nanumgothic</item>
+	</style>
+	<style name="FontNanumpenScript">
+		<item name="android:fontFamily">@font/family_nanumpenscript</item>
+	</style>
+	<style name="FontPavanam">
+		<item name="android:fontFamily">@font/family_pavanam</item>
+	</style>
+	<style name="FontPlayfairDisplay">
+		<item name="android:fontFamily">@font/family_playfairdisplay</item>
+	</style>
+	<style name="FontPoiretone">
+		<item name="android:fontFamily">@font/family_poiretone</item>
+	</style>
+	<style name="FontQuicksand">
+		<item name="android:fontFamily">@font/family_quicksand</item>
+	</style>
+	<style name="FontRugeboogie">
+		<item name="android:fontFamily">@font/family_rugeboogie</item>
+	</style>
+	<style name="FontSnippet">
+		<item name="android:fontFamily">@font/family_snippet</item>
+	</style>
+	<style name="FontSofiaSansCondensed">
+		<item name="android:fontFamily">@font/family_sofiasanscondensed</item>
+	</style>
+	<style name="FontSpecialelite">
+		<item name="android:fontFamily">@font/family_specialelite</item>
+	</style>
+	<style name="FontWorkSans">
+		<item name="android:fontFamily">@font/family_worksans</item>
+	</style>
+
+	<!-- Font color depending on Settings  -->
+	<style name="FontColorLight">
+		<item name="android:textColor">@color/colorTextLight</item>
+		<item name="android:textColorPrimary">@color/colorTextLight</item>
+	</style>
+	<style name="FontColorDark">
+		<item name="android:textColor">@color/colorTextDark</item>
+		<item name="android:textColorPrimary">@color/colorTextDark</item>
+	</style>
+	
+	
+</resources>

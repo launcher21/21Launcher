@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Cleartext (HTTP) is permitted for local network IoT devices (Philips Hue, WLED, Shelly, etc.)
+    that do not support HTTPS. These devices are always on the private LAN and are accessed by IP.
+    Android's network_security_config does not support IP address ranges in <domain-config>,
+    so cleartext is allowed globally. External internet traffic exclusively uses HTTPS endpoints
+    in the app code (RSS, weather, navigation, Spotify, etc.).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

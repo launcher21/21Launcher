@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardViewNote"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="4dp"
+    app:cardCornerRadius="4dp"
+    app:cardElevation="3dp"
+    android:tag="noautostyle">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <LinearLayout
+            android:id="@+id/linearLayoutNote"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="10dp">
+        <TextView
+            android:id="@+id/textViewNoteSubject"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:textStyle="bold"
+            android:breakStrategy="simple"
+            android:hyphenationFrequency="none"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+            android:autoSizeStepGranularity="1sp"
+            android:tag="onlytextautosize"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/textViewNoteText"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="7"
+            android:paddingTop="3dp"
+            android:maxLines="8"
+            android:ellipsize="end"
+            android:breakStrategy="simple"
+            android:hyphenationFrequency="none"
+            android:textSize="14sp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeVeryLargeNotes"
+            android:autoSizeStepGranularity="1sp"
+            android:tag="onlytextautosize" />
+        <ImageView
+            android:id="@+id/imageViewNoteDrawing"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="7"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+          <LinearLayout
+            android:id="@+id/linearLayoutNoteDates"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingTop="3dp">
+        <TextView
+            android:id="@+id/textViewNoteDates"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="4"
+            android:gravity="center_vertical|start"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+            android:autoSizeStepGranularity="1sp"
+            android:tag="onlytextautosize" />
+        <TextView
+            android:id="@+id/textViewNoteWeekDays"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="3"
+            android:gravity="center_vertical|end"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+            android:autoSizeStepGranularity="1sp"
+            android:tag="onlytextautosize"
+            android:visibility="gone" />
+          <ImageButton
+            android:id="@+id/imageButtonNotePin"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scaleType="fitCenter"
+            android:src="@drawable/fabpin"
+            android:background="@android:color/transparent"
+            android:tag="nostyle"
+            android:visibility="gone"
+            android:contentDescription="@string/NotesUnpin" />
+          <ImageButton
+            android:id="@+id/imageButtonNoteDelete"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_gravity="bottom|end"
+            android:scaleType="fitCenter"
+            android:src="@drawable/fabdelete"
+            android:background="@android:color/transparent"
+            android:tag="nostyle"
+            android:contentDescription="@string/NotesDelete" />
+          </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</androidx.cardview.widget.CardView>

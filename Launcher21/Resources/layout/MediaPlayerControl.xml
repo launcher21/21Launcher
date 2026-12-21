@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/constraintLayoutMediaControl"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+  
+  <!-- Play Button (left, aligned to bottom-left) -->
+  <launcher21.NeoCircleView
+      android:id="@+id/circleButtonMediaControlPlay"
+      android:layout_height="wrap_content"
+      android:layout_width="0dp"
+      android:clickable="true"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintEnd_toStartOf="@id/linearLayoutMediaControlCenter"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintVertical_bias="1.0"
+      app:layout_constraintHorizontal_weight="2">
+    <ImageView
+        android:id="@+id/imageViewButtonMediaControlPlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:tint="?android:attr/colorAccent"
+        android:src="@drawable/mediaplay"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
+        android:tag="ColorAccent"/>
+  </launcher21.NeoCircleView>
+  
+  <!-- Center section: Volume Slider (top) + Media Controls (bottom) -->
+  <LinearLayout
+      android:id="@+id/linearLayoutMediaControlCenter"
+      android:orientation="vertical"
+      android:layout_height="0dp"
+      android:layout_width="0dp"
+      android:gravity="bottom"
+      app:layout_constraintStart_toEndOf="@id/circleButtonMediaControlPlay"
+      app:layout_constraintEnd_toStartOf="@id/constraintLayouMediaControlPlayingItem"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintHorizontal_weight="6">
+    
+    <!-- Volume SeekBar -->
+    <SeekBar
+        android:id="@+id/seekBarMediaControlVolume"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="3"
+        android:min="0"
+        android:max="100"
+        android:progress="50"
+        android:paddingLeft="14dp"
+        android:paddingRight="14dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="0dp"
+        android:tag="nostyle"/>
+    
+    <!-- Media controls (Previous, Stop, Next) -->
+    <LinearLayout
+        android:id="@+id/linearLayoutMediaControlButtons"
+        android:orientation="horizontal"
+        android:layout_height="0dp"
+        android:layout_width="match_parent"
+        android:layout_weight="4"
+        android:gravity="center">
+      
+      <launcher21.NeoRectView
+          android:id="@+id/rectButtonMediaControlPrevious"
+          android:layout_height="match_parent"
+          android:layout_width="0dp"
+          android:layout_weight="1"
+          android:clickable="true">
+        <ImageView
+            android:id="@+id/imageViewMediaControlPrevious"
+            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:src="@drawable/mediaprevious"
+            android:background="@android:color/transparent"
+            android:tint="?android:attr/textColorPrimary"
+            android:scaleType="fitCenter"
+            android:layout_gravity="center"
+            android:tag="ColorForeground"/>
+      </launcher21.NeoRectView>
+      
+      <launcher21.NeoRectView
+          android:id="@+id/rectButtonMediaControlStop"
+          android:layout_height="match_parent"
+          android:layout_width="0dp"
+          android:layout_weight="1"
+          android:clickable="true">
+        <ImageView
+            android:id="@+id/imageViewMediaControlStop"
+            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:src="@drawable/mediastop"
+            android:background="@android:color/transparent"
+            android:tint="?android:attr/textColorPrimary"
+            android:scaleType="fitCenter"
+            android:layout_gravity="center"
+            android:tag="ColorForeground"/>
+      </launcher21.NeoRectView>
+      
+      <launcher21.NeoRectView
+          android:id="@+id/rectButtonMediaControlNext"
+          android:layout_height="match_parent"
+          android:layout_width="0dp"
+          android:layout_weight="1"
+          android:clickable="true">
+        <ImageView
+            android:id="@+id/imageViewMediaControlNext"
+            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:src="@drawable/medianext"
+            android:background="@android:color/transparent"
+            android:tint="?android:attr/textColorPrimary"
+            android:scaleType="fitCenter"
+            android:layout_gravity="center"
+            android:tag="ColorForeground"/>
+      </launcher21.NeoRectView>
+      
+    </LinearLayout>
+    
+  </LinearLayout>
+  
+  <!-- Right section: Playing item info -->
+  <androidx.constraintlayout.widget.ConstraintLayout
+      android:id="@+id/constraintLayouMediaControlPlayingItem"
+      android:layout_height="0dp"
+      android:layout_width="0dp"
+      android:paddingLeft="2dp"
+      app:layout_constraintStart_toEndOf="@id/linearLayoutMediaControlCenter"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintHorizontal_weight="2">
+    <ImageView
+        android:id="@+id/imageViewMediaControlPlayingItem"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/textViewMediaControlPlayingItemTitle"
+        app:layout_constraintHeight_percent="0.4286"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintVertical_bias="0.5"
+        android:scaleType="fitCenter"
+        android:src="@drawable/blank"/>
+    <TextView
+        android:id="@+id/textViewMediaControlPlayingItemTitle"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/imageViewMediaControlPlayingItem"
+        app:layout_constraintBottom_toTopOf="@id/textViewMediaControlPlayingItemSubTitle"
+        app:layout_constraintHeight_percent="0.1429"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="1sp"
+        android:autoSizeMaxTextSize="@dimen/fontSizeSmall"
+        android:textAlignment="center"
+        android:maxLines="1"
+        android:gravity="center"/>
+    <TextView
+        android:id="@+id/textViewMediaControlPlayingItemSubTitle"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/textViewMediaControlPlayingItemTitle"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintHeight_percent="0.1429"
+        android:textSize="@dimen/fontSizeVerySmall"
+        android:textAlignment="center"
+        android:singleLine="true"
+        android:ellipsize="marquee"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:scrollHorizontally="true"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:gravity="center"/>
+    <ProgressBar
+        android:id="@+id/progressBarMediaControlLoading"
+        style="?android:attr/progressBarStyleLarge"
+        android:layout_height="0dp"
+        android:layout_width="0dp"
+        app:layout_constraintHeight_percent="0.5"
+        app:layout_constraintWidth_percent="0.5"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:indeterminate="true"
+        android:indeterminateTint="?android:attr/colorAccent"
+        android:indeterminateBehavior="cycle"
+            android:visibility="invisible"/>
+          </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+

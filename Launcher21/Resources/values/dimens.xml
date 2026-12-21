@@ -1,0 +1,9 @@
+<resources>
+	<dimen name="fontSizeMinimal">10sp</dimen>
+	<dimen name="fontSizeVerySmall">12sp</dimen>
+	<dimen name="fontSizeSmall">14sp</dimen>
+	<dimen name="fontSizeMedium">18sp</dimen>
+	<dimen name="fontSizeLarge">26sp</dimen>
+	<dimen name="fontSizeVeryLarge">42sp</dimen>
+  <dimen name="fontSizeVeryLargeNotes">100sp</dimen>
+</resources>

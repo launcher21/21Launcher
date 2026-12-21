@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="24dp"
+    android:viewportWidth="200"
+    android:viewportHeight="24">
+    <!-- 10 vertical bars with increasing height, all in light gray -->
+    <!-- Bar 1 - shortest -->
+    <path android:pathData="M2,20 L2,18 Q2,16 4,16 L14,16 Q16,16 16,18 L16,20 Q16,22 14,22 L4,22 Q2,22 2,20 Z" android:fillColor="#40808080"/>
+    <!-- Bar 2 -->
+    <path android:pathData="M22,20 L22,16 Q22,14 24,14 L34,14 Q36,14 36,16 L36,20 Q36,22 34,22 L24,22 Q22,22 22,20 Z" android:fillColor="#40808080"/>
+    <!-- Bar 3 -->
+    <path android:pathData="M42,20 L42,14 Q42,12 44,12 L54,12 Q56,12 56,14 L56,20 Q56,22 54,22 L44,22 Q42,22 42,20 Z" android:fillColor="#40808080"/>
+    <!-- Bar 4 -->
+    <path android:pathData="M62,20 L62,12 Q62,10 64,10 L74,10 Q76,10 76,12 L76,20 Q76,22 74,22 L64,22 Q62,22 62,20 Z" android:fillColor="#40808080"/>
+    <!-- Bar 5 -->
+    <path android:pathData="M82,20 L82,10 Q82,8 84,8 L94,8 Q96,8 96,10 L96,20 Q96,22 94,22 L84,22 Q82,22 82,20 Z" android:fillColor="#40808080"/>
+    <!-- Bar 6 -->
+    <path android:pathData="M102,20 L102,8 Q102,6 104,6 L114,6 Q116,6 116,8 L116,20 Q116,22 114,22 L104,22 Q102,22 102,20 Z" android:fillColor="#40808080"/>
+    <!-- Bar 7 -->
+    <path android:pathData="M122,20 L122,6 Q122,4 124,4 L134,4 Q136,4 136,6 L136,20 Q136,22 134,22 L124,22 Q122,22 122,20 Z" android:fillColor="#40808080"/>
+    <!-- Bar 8 -->
+    <path android:pathData="M142,20 L142,4 Q142,2 144,2 L154,2 Q156,2 156,4 L156,20 Q156,22 154,22 L144,22 Q142,22 142,20 Z" android:fillColor="#40808080"/>
+    <!-- Bar 9 -->
+    <path android:pathData="M162,20 L162,3 Q162,1 164,1 L174,1 Q176,1 176,3 L176,20 Q176,22 174,22 L164,22 Q162,22 162,20 Z" android:fillColor="#40808080"/>
+    <!-- Bar 10 - tallest -->
+    <path android:pathData="M182,20 L182,2 Q182,0 184,0 L194,0 Q196,0 196,2 L196,20 Q196,22 194,22 L184,22 Q182,22 182,20 Z" android:fillColor="#40808080"/>
+</vector>

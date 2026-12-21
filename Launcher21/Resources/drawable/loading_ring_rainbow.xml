@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer ring with rainbow gradient (Red ? Orange ? Yellow) -->
+    <item>
+        <shape android:shape="ring"
+            android:innerRadiusRatio="2.5"
+            android:thicknessRatio="20"
+            android:useLevel="false">
+            <gradient
+                android:type="sweep"
+                android:startColor="#00FF0000"
+                android:centerColor="#FFFF6600"
+                android:endColor="#FFFFFF00"
+                android:angle="0" />
+        </shape>
+    </item>
+    
+    <!-- Middle ring (Green ? Cyan ? Blue) -->
+    <item
+        android:top="8dp"
+        android:bottom="8dp"
+        android:left="8dp"
+        android:right="8dp">
+        <shape android:shape="ring"
+            android:innerRadiusRatio="2.8"
+            android:thicknessRatio="25"
+            android:useLevel="false">
+            <gradient
+                android:type="sweep"
+                android:startColor="#0000FF00"
+                android:centerColor="#FF00FFFF"
+                android:endColor="#FF0066FF"
+                android:angle="120" />
+        </shape>
+    </item>
+    
+    <!-- Inner ring (Blue ? Purple ? Magenta) -->
+    <item
+        android:top="16dp"
+        android:bottom="16dp"
+        android:left="16dp"
+        android:right="16dp">
+        <shape android:shape="ring"
+            android:innerRadiusRatio="3.2"
+            android:thicknessRatio="30"
+            android:useLevel="false">
+            <gradient
+                android:type="sweep"
+                android:startColor="#000066FF"
+                android:centerColor="#FF9933FF"
+                android:endColor="#FFFF00FF"
+                android:angle="240" />
+        </shape>
+    </item>
+</layer-list>

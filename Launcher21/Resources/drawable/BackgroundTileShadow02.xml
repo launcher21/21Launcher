@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+	<item android:drawable="@drawable/tileshadow"/>
+	<item>
+		<shape
+			android:shape="rectangle">
+			<gradient
+				android:angle="90"
+				android:startColor="#FFFFFF"
+				android:centerColor="#6DD5FA"
+				android:endColor="#2980B9" />
+			<corners android:radius="5dp" />
+		</shape>
+	</item>
+	
+</layer-list>

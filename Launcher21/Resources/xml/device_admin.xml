@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Device Admin Policy for Launcher21.
+    Declares the FORCE_LOCK policy which allows the app to lock the screen
+    (turn off the display) programmatically via DevicePolicyManager.lockNow().
+
+    The user must activate Launcher21 as a device administrator once in:
+    Settings → Security → Device Admin Apps → Launcher21
+-->
+<device-admin>
+    <uses-policies>
+        <force-lock />
+    </uses-policies>
+</device-admin>

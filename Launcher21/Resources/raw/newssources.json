@@ -1,0 +1,2857 @@
+{
+  "Germany": {
+    "TopNews": [
+      {
+        "name": "Tagesschau",
+        "url": "https://www.tagesschau.de/xml/rss2",
+        "type": "public",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "SPIEGEL Online – Schlagzeilen",
+        "url": "https://www.spiegel.de/schlagzeilen/index.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "SPIEGEL Online – Top-Schlagzeilen",
+        "url": "https://www.spiegel.de/schlagzeilen/tops/index.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "n-tv",
+        "url": "https://www.n-tv.de/rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Tagesschau – Innenpolitik",
+        "url": "https://www.tagesschau.de/inland/innenpolitik/index~rss2.xml",
+        "type": "public",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "ZEIT Online – Politik",
+        "url": "https://newsfeed.zeit.de/politik/index",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "n-tv – Politik",
+        "url": "https://www.n-tv.de/politik/rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "SPIEGEL – Politik",
+        "url": "https://www.spiegel.de/politik/index.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "Handelsblatt – Politik",
+        "url": "https://www.handelsblatt.com/contentexport/feed/politik",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Handelsblatt – Schlagzeilen",
+        "url": "https://www.handelsblatt.com/contentexport/feed/schlagzeilen",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "FAZ – Wirtschaft",
+        "url": "https://www.faz.net/rss/aktuell/wirtschaft",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "n-tv – Wirtschaft",
+        "url": "https://www.n-tv.de/wirtschaft/rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "SPIEGEL – Wirtschaft",
+        "url": "https://www.spiegel.de/wirtschaft/index.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "Handelsblatt – Wirtschaft",
+        "url": "https://www.handelsblatt.com/contentexport/feed/wirtschaft",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "kicker – News",
+        "url": "https://newsfeed.kicker.de/news/aktuell",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "Sportschau",
+        "url": "https://www.sportschau.de/sportschauindex100~_type-rss.feed",
+        "type": "public",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "SPIEGEL – Sport",
+        "url": "https://www.spiegel.de/sport/index.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "Fussballdaten",
+        "url": "https://www.fussballdaten.de/rss/",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "FAZ – Sport",
+        "url": "https://www.faz.net/rss/aktuell/sport",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "n-tv – Sport",
+        "url": "https://www.n-tv.de/sport/rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "heise online – News",
+        "url": "https://www.heise.de/rss/heise-atom.xml",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "Golem.de – IT-News",
+        "url": "https://rss.golem.de/rss.php?feed=RSS2.0",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "FAZ – Technik & Motor",
+        "url": "https://www.faz.net/rss/aktuell/technik-motor",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "SPIEGEL – Netzwelt",
+        "url": "https://www.spiegel.de/netzwelt/index.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "CHIP",
+        "url": "https://www.chip.de/rss/chip_komplett.xml",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "Handelsblatt – Technologie",
+        "url": "https://www.handelsblatt.com/contentexport/feed/technologie",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "heise online",
+        "url": "https://www.heise.de/rss/heise.rdf",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "SPIEGEL – Panorama",
+        "url": "https://www.spiegel.de/panorama/index.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "Tagesschau – Inland",
+        "url": "https://www.tagesschau.de/inland/index~rss2.xml",
+        "type": "public",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "n-tv – Leute",
+        "url": "https://www.n-tv.de/leute/rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "FAZ – Feuilleton",
+        "url": "https://www.faz.net/rss/aktuell/feuilleton",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "FAZ – Gesellschaft",
+        "url": "https://www.faz.net/rss/aktuell/gesellschaft",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "Handelsblatt – Panorama",
+        "url": "https://www.handelsblatt.com/contentexport/feed/panorama",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "Stern – Lifestyle",
+        "url": "https://www.stern.de/feed/standard/lifestyle/",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "Deutschlandfunk",
+        "url": "https://www.deutschlandfunk.de/kulturfragen-102.xml",
+        "type": "public",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "SPIEGEL – Kultur",
+        "url": "https://www.spiegel.de/kultur/index.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "Stern – Kultur",
+        "url": "https://www.stern.de/feed/standard/kultur/",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      },
+      {
+        "name": "WELT – Kultur",
+        "url": "https://www.welt.de/feeds/section/kultur.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "DE"
+      }
+    ]
+  },
+  "France": {
+    "TopNews": [
+      {
+        "name": "Le Monde – Une",
+        "url": "https://www.lemonde.fr/rss/une.xml",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "FR"
+      },
+      {
+        "name": "France 24 – Actualités",
+        "url": "https://www.france24.com/fr/rss",
+        "type": "public",
+        "language": "fr",
+        "countryCode": "FR"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Le Figaro – Politique",
+        "url": "https://www.lefigaro.fr/rss/figaro_politique.xml",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "FR"
+      },
+      {
+        "name": "Le Monde – Politique",
+        "url": "https://www.lemonde.fr/politique/rss_full.xml",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "FR"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Le Figaro – Économie",
+        "url": "https://www.lefigaro.fr/rss/figaro_economie.xml",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "FR"
+      },
+      {
+        "name": "Le Monde – Économie",
+        "url": "https://www.lemonde.fr/economie/rss_full.xml",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "FR"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "L’Équipe – Actu",
+        "url": "https://dwh.lequipe.fr/api/edito/rss?path=/",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "FR"
+      },
+      {
+        "name": "France 24 – Sports",
+        "url": "https://www.france24.com/fr/sports/rss",
+        "type": "public",
+        "language": "fr",
+        "countryCode": "FR"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Numerama",
+        "url": "https://www.numerama.com/feed/",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "FR"
+      },
+      {
+        "name": "01net – Actualités",
+        "url": "https://www.01net.com/feed/",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "FR"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Franceinfo – Actualités générales",
+        "url": "https://www.francetvinfo.fr/titres.rss",
+        "type": "public",
+        "language": "fr",
+        "countryCode": "FR"
+      },
+      {
+        "name": "Le Parisien – Faits divers",
+        "url": "https://www.leparisien.fr/faits-divers/rss.xml",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "FR"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "Le Monde – Culture",
+        "url": "https://www.lemonde.fr/culture/rss_full.xml",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "FR"
+      },
+      {
+        "name": "Radio France",
+        "url": "https://www.radiofrance.fr/franceculture/rss",
+        "type": "public",
+        "language": "fr",
+        "countryCode": "FR"
+      }
+    ]
+  },
+  "United States": {
+    "TopNews": [
+      {
+        "name": "The New York Times – Home Page",
+        "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      },
+      {
+        "name": "CNN – Top Stories",
+        "url": "http://rss.cnn.com/rss/cnn_topstories.rss",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "The Washington Post – Politics",
+        "url": "https://feeds.washingtonpost.com/rss/politics",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      },
+      {
+        "name": "Politico – Top Stories",
+        "url": "https://rss.politico.com/politics-news.xml",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Wall Street Journal – Markets",
+        "url": "https://feeds.a.dj.com/rss/RSSMarketsMain.xml",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      },
+      {
+        "name": "Bloomberg – Top Stories",
+        "url": "https://feeds.bloomberg.com/markets/news.rss",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Yahoo Sports",
+        "url": "https://sports.yahoo.com/rss/",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      },
+      {
+        "name": "CBS Sports – Top Stories",
+        "url": "https://www.cbssports.com/rss/headlines/",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "The Verge – Tech",
+        "url": "https://www.theverge.com/rss/index.xml",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      },
+      {
+        "name": "Wired",
+        "url": "https://www.wired.com/feed/rss",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "NPR – News",
+        "url": "https://feeds.npr.org/1001/rss.xml",
+        "type": "public",
+        "language": "en",
+        "countryCode": "US"
+      },
+      {
+        "name": "NPR",
+        "url": "https://feeds.npr.org/1003/rss.xml",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "NPR – Arts & Culture",
+        "url": "https://feeds.npr.org/1045/rss.xml",
+        "type": "public",
+        "language": "en",
+        "countryCode": "US"
+      },
+      {
+        "name": "The New Yorker – Culture",
+        "url": "https://www.newyorker.com/feed/culture",
+        "type": "private",
+        "language": "en",
+        "countryCode": "US"
+      }
+    ]
+  },
+  "Canada": {
+    "TopNews": [
+      {
+        "name": "CBC News – Top Stories",
+        "url": "https://www.cbc.ca/cmlink/rss-topstories",
+        "type": "public",
+        "language": "en",
+        "countryCode": "CA"
+      },
+      {
+        "name": "CBC News",
+        "url": "https://www.cbc.ca/webfeed/rss/rss-topstories",
+        "type": "private",
+        "language": "en",
+        "countryCode": "CA"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "CBC News – Politics",
+        "url": "https://www.cbc.ca/cmlink/rss-politics",
+        "type": "public",
+        "language": "en",
+        "countryCode": "CA"
+      },
+      {
+        "name": "CBC News",
+        "url": "https://www.cbc.ca/webfeed/rss/rss-politics",
+        "type": "private",
+        "language": "en",
+        "countryCode": "CA"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "CBC News",
+        "url": "https://www.cbc.ca/webfeed/rss/rss-business",
+        "type": "private",
+        "language": "en",
+        "countryCode": "CA"
+      },
+      {
+        "name": "CBC – Business",
+        "url": "https://www.cbc.ca/cmlink/rss-business",
+        "type": "public",
+        "language": "en",
+        "countryCode": "CA"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "CBC News",
+        "url": "https://www.cbc.ca/webfeed/rss/rss-sports",
+        "type": "private",
+        "language": "en",
+        "countryCode": "CA"
+      },
+      {
+        "name": "CBC Sports",
+        "url": "https://www.cbc.ca/cmlink/rss-sports",
+        "type": "public",
+        "language": "en",
+        "countryCode": "CA"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "MobileSyrup",
+        "url": "https://mobilesyrup.com/feed/",
+        "type": "private",
+        "language": "en",
+        "countryCode": "CA"
+      },
+      {
+        "name": "CBC News",
+        "url": "https://www.cbc.ca/webfeed/rss/rss-technology",
+        "type": "private",
+        "language": "en",
+        "countryCode": "CA"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "CBC News",
+        "url": "https://www.cbc.ca/webfeed/rss/rss-canada",
+        "type": "private",
+        "language": "en",
+        "countryCode": "CA"
+      },
+      {
+        "name": "Global News – Canada",
+        "url": "https://globalnews.ca/canada/feed/",
+        "type": "private",
+        "language": "en",
+        "countryCode": "CA"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "CBC – Arts & Entertainment",
+        "url": "https://www.cbc.ca/cmlink/rss-arts",
+        "type": "public",
+        "language": "en",
+        "countryCode": "CA"
+      },
+      {
+        "name": "CBC News",
+        "url": "https://www.cbc.ca/webfeed/rss/rss-arts",
+        "type": "private",
+        "language": "en",
+        "countryCode": "CA"
+      }
+    ]
+  },
+  "United Kingdom": {
+    "TopNews": [
+      {
+        "name": "BBC News – Top Stories",
+        "url": "https://feeds.bbci.co.uk/news/rss.xml",
+        "type": "public",
+        "language": "en",
+        "countryCode": "UK"
+      },
+      {
+        "name": "The Guardian – News",
+        "url": "https://www.theguardian.com/uk-news/rss",
+        "type": "private",
+        "language": "en",
+        "countryCode": "UK"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "BBC – Politics",
+        "url": "https://feeds.bbci.co.uk/news/politics/rss.xml",
+        "type": "public",
+        "language": "en",
+        "countryCode": "UK"
+      },
+      {
+        "name": "The Guardian – Politics",
+        "url": "https://www.theguardian.com/politics/rss",
+        "type": "private",
+        "language": "en",
+        "countryCode": "UK"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Financial Times – World",
+        "url": "https://www.ft.com/?format=rss",
+        "type": "private",
+        "language": "en",
+        "countryCode": "UK"
+      },
+      {
+        "name": "BBC – Business",
+        "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+        "type": "public",
+        "language": "en",
+        "countryCode": "UK"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "BBC Sport",
+        "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+        "type": "public",
+        "language": "en",
+        "countryCode": "UK"
+      },
+      {
+        "name": "Sky Sports – Top Stories",
+        "url": "https://www.skysports.com/rss/12040",
+        "type": "private",
+        "language": "en",
+        "countryCode": "UK"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "The Register",
+        "url": "https://www.theregister.com/headlines.atom",
+        "type": "private",
+        "language": "en",
+        "countryCode": "UK"
+      },
+      {
+        "name": "BBC – Technology",
+        "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+        "type": "public",
+        "language": "en",
+        "countryCode": "UK"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Sky News – Home",
+        "url": "https://feeds.skynews.com/feeds/rss/home.xml",
+        "type": "private",
+        "language": "en",
+        "countryCode": "UK"
+      },
+      {
+        "name": "BBC – UK",
+        "url": "https://feeds.bbci.co.uk/news/uk/rss.xml",
+        "type": "public",
+        "language": "en",
+        "countryCode": "UK"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "The Guardian – Culture",
+        "url": "https://www.theguardian.com/culture/rss",
+        "type": "private",
+        "language": "en",
+        "countryCode": "UK"
+      },
+      {
+        "name": "BBC – Entertainment & Arts",
+        "url": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
+        "type": "public",
+        "language": "en",
+        "countryCode": "UK"
+      }
+    ]
+  },
+  "Switzerland": {
+    "TopNews": [
+      {
+        "name": "SRF News",
+        "url": "https://www.srf.ch/news/bnf/rss/1646",
+        "type": "public",
+        "language": "de",
+        "countryCode": "CH"
+      },
+      {
+        "name": "NZZ – News",
+        "url": "https://www.nzz.ch/recent.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "CH"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "SRF – Politik",
+        "url": "https://www.srf.ch/news/bnf/rss/1890",
+        "type": "public",
+        "language": "de",
+        "countryCode": "CH"
+      },
+      {
+        "name": "NZZ – Politik",
+        "url": "https://www.nzz.ch/schweiz.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "CH"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "NZZ – Wirtschaft",
+        "url": "https://www.nzz.ch/wirtschaft.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "CH"
+      },
+      {
+        "name": "SRF – Wirtschaft",
+        "url": "https://www.srf.ch/news/bnf/rss/1926",
+        "type": "public",
+        "language": "de",
+        "countryCode": "CH"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "SRF Sport",
+        "url": "https://www.srf.ch/sport/bnf/rss/718",
+        "type": "public",
+        "language": "de",
+        "countryCode": "CH"
+      },
+      {
+        "name": "watson",
+        "url": "https://www.watson.ch/api/1.0/rss/index.xml?tag=Sport",
+        "type": "private",
+        "language": "de",
+        "countryCode": "CH"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Inside-IT",
+        "url": "https://www.inside-it.ch/rss.xml",
+        "type": "private",
+        "language": "de",
+        "countryCode": "CH"
+      },
+      {
+        "name": "Netzwoche",
+        "url": "https://www.netzwoche.ch/rss.xml",
+        "type": "private",
+        "language": "de",
+        "countryCode": "CH"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "watson",
+        "url": "https://www.watson.ch/api/1.0/rss/index.xml",
+        "type": "private",
+        "language": "de",
+        "countryCode": "CH"
+      },
+      {
+        "name": "20 Minuten – News",
+        "url": "https://partner-feeds.20min.ch/rss/20minuten",
+        "type": "private",
+        "language": "de",
+        "countryCode": "CH"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "SRF Kultur",
+        "url": "https://www.srf.ch/kultur/bnf/rss/454",
+        "type": "public",
+        "language": "de",
+        "countryCode": "CH"
+      },
+      {
+        "name": "NZZ – Feuilleton",
+        "url": "https://www.nzz.ch/feuilleton.rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "CH"
+      }
+    ]
+  },
+  "Austria": {
+    "TopNews": [
+      {
+        "name": "ORF – News",
+        "url": "https://rss.orf.at/news.xml",
+        "type": "public",
+        "language": "de",
+        "countryCode": "AT"
+      },
+      {
+        "name": "Der Standard – Inland",
+        "url": "https://www.derstandard.at/rss/inland",
+        "type": "private",
+        "language": "de",
+        "countryCode": "AT"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Die Presse – Innenpolitik",
+        "url": "https://www.diepresse.com/rss/innenpolitik",
+        "type": "public",
+        "language": "de",
+        "countryCode": "AT"
+      },
+      {
+        "name": "Die Presse – Politik",
+        "url": "https://www.diepresse.com/rss/politik",
+        "type": "private",
+        "language": "de",
+        "countryCode": "AT"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Der Standard – Wirtschaft",
+        "url": "https://www.derstandard.at/rss/wirtschaft",
+        "type": "private",
+        "language": "de",
+        "countryCode": "AT"
+      },
+      {
+        "name": "Kleine Zeitung – Wirtschaft",
+        "url": "https://www.kleinezeitung.at/rss/wirtschaft",
+        "type": "private",
+        "language": "de",
+        "countryCode": "AT"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "ORF – Sport",
+        "url": "https://rss.orf.at/sport.xml",
+        "type": "public",
+        "language": "de",
+        "countryCode": "AT"
+      },
+      {
+        "name": "Kurier – Sport",
+        "url": "https://kurier.at/sport/xml/rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "AT"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Futurezone",
+        "url": "https://futurezone.at/xml/rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "AT"
+      },
+      {
+        "name": "Der Standard – Web",
+        "url": "https://www.derstandard.at/rss/web",
+        "type": "private",
+        "language": "de",
+        "countryCode": "AT"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Kurier – Panorama",
+        "url": "https://kurier.at/xml/rss",
+        "type": "private",
+        "language": "de",
+        "countryCode": "AT"
+      },
+      {
+        "name": "Der Standard",
+        "url": "https://www.derstandard.at/rss/panorama",
+        "type": "private",
+        "language": "de",
+        "countryCode": "AT"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "Die Presse – Kultur",
+        "url": "https://www.diepresse.com/rss/kultur",
+        "type": "public",
+        "language": "de",
+        "countryCode": "AT"
+      },
+      {
+        "name": "Der Standard – Kultur",
+        "url": "https://www.derstandard.at/rss/kultur",
+        "type": "private",
+        "language": "de",
+        "countryCode": "AT"
+      }
+    ]
+  },
+  "Italy": {
+    "TopNews": [
+      {
+        "name": "ANSA – Top News",
+        "url": "https://www.ansa.it/sito/ansait_rss.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      },
+      {
+        "name": "Corriere della Sera – Homepage",
+        "url": "https://xml2.corriereobjects.it/rss/homepage.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "La Repubblica – Politica",
+        "url": "https://www.repubblica.it/rss/politica/rss2.0.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      },
+      {
+        "name": "ANSA – Politica",
+        "url": "https://www.ansa.it/sito/notizie/politica/politica_rss.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Il Sole 24 Ore – Economia",
+        "url": "https://www.ilsole24ore.com/rss/homepage.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      },
+      {
+        "name": "La Repubblica – Economia",
+        "url": "https://www.repubblica.it/rss/economia/rss2.0.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Gazzetta dello Sport",
+        "url": "https://www.gazzetta.it/rss/home.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      },
+      {
+        "name": "Corriere dello Sport",
+        "url": "https://www.corrieredellosport.it/rss/",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "HDblog",
+        "url": "https://www.hdblog.it/feed/",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      },
+      {
+        "name": "Wired Italia – Tech",
+        "url": "https://www.wired.it/feed/rss",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Corriere – Cronache",
+        "url": "https://xml2.corriereobjects.it/rss/cronache.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      },
+      {
+        "name": "La Repubblica – Cronaca",
+        "url": "https://www.repubblica.it/rss/cronaca/rss2.0.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "La Repubblica – Cultura",
+        "url": "https://www.repubblica.it/rss/cultura/rss2.0.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      },
+      {
+        "name": "ANSA – Cultura",
+        "url": "https://www.ansa.it/sito/notizie/cultura/cultura_rss.xml",
+        "type": "private",
+        "language": "it",
+        "countryCode": "IT"
+      }
+    ]
+  },
+  "Spain": {
+    "TopNews": [
+      {
+        "name": "El País – Portada",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      },
+      {
+        "name": "El Mundo – Portada",
+        "url": "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "El Mundo – Política",
+        "url": "https://e00-elmundo.uecdn.es/elmundo/rss/espana.xml",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      },
+      {
+        "name": "El País – Política",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "El País",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      },
+      {
+        "name": "El País",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Marca",
+        "url": "https://e00-marca.uecdn.es/rss/portada.xml",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      },
+      {
+        "name": "AS – Últimas Noticias",
+        "url": "https://feeds.as.com/mrss-s/pages/as/site/as.com/portada",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Xataka",
+        "url": "https://www.xataka.com/feedburner.xml",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      },
+      {
+        "name": "El País – Tecnología",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "20minutos – Noticias",
+        "url": "https://www.20minutos.es/rss/",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      },
+      {
+        "name": "El País – Sociedad",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/sociedad/portada",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "El País – Cultura",
+        "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      },
+      {
+        "name": "ABC – Cultura",
+        "url": "https://www.abc.es/rss/2.0/portada/",
+        "type": "private",
+        "language": "es",
+        "countryCode": "ES"
+      }
+    ]
+  },
+  "Netherlands": {
+    "TopNews": [
+      {
+        "name": "NOS – Nieuws",
+        "url": "https://feeds.nos.nl/nosnieuwsalgemeen",
+        "type": "public",
+        "language": "nl",
+        "countryCode": "NL"
+      },
+      {
+        "name": "NU.nl – Algemeen",
+        "url": "https://www.nu.nl/rss/Algemeen",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "NL"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "NOS – Politiek",
+        "url": "https://feeds.nos.nl/nosnieuwspolitiek",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "NL"
+      },
+      {
+        "name": "Trouw – Politiek",
+        "url": "https://www.trouw.nl/politiek/rss.xml",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "NL"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "FD – Financieele Dagblad",
+        "url": "https://fd.nl/?rss",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "NL"
+      },
+      {
+        "name": "NOS – Economie",
+        "url": "https://feeds.nos.nl/nosnieuwseconomie",
+        "type": "public",
+        "language": "nl",
+        "countryCode": "NL"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "NOS – Sport",
+        "url": "https://feeds.nos.nl/nossportalgemeen",
+        "type": "public",
+        "language": "nl",
+        "countryCode": "NL"
+      },
+      {
+        "name": "AD – Sport",
+        "url": "https://www.ad.nl/sport/rss.xml",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "NL"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Tweakers",
+        "url": "https://feeds.feedburner.com/tweakers/mixed",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "NL"
+      },
+      {
+        "name": "NU.nl",
+        "url": "https://www.nu.nl/rss/Tech",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "NL"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "AD – Panorama",
+        "url": "https://www.ad.nl/rss.xml",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "NL"
+      },
+      {
+        "name": "NU.nl – Binnenland",
+        "url": "https://www.nu.nl/rss/Binnenland",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "NL"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "VPRO – Cultuur",
+        "url": "https://www.vpro.nl/rss.xml",
+        "type": "public",
+        "language": "nl",
+        "countryCode": "NL"
+      },
+      {
+        "name": "NOS – Cultuur en Media",
+        "url": "https://feeds.nos.nl/nosnieuwscultuurenmedia",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "NL"
+      }
+    ]
+  },
+  "Belgium": {
+    "TopNews": [
+      {
+        "name": "La Libre Belgique",
+        "url": "https://www.lalibre.be/arc/outboundfeeds/rss/?outputType=xml",
+        "type": "public",
+        "language": "fr",
+        "countryCode": "BE"
+      },
+      {
+        "name": "VRT NWS – Nieuws",
+        "url": "https://www.vrt.be/vrtnws/nl.rss.articles.xml",
+        "type": "public",
+        "language": "nl",
+        "countryCode": "BE"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "De Morgen – Politiek",
+        "url": "https://www.demorgen.be/politiek/rss.xml",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "BE"
+      },
+      {
+        "name": "La Libre Belgique",
+        "url": "https://www.lalibre.be/arc/outboundfeeds/rss/section/belgique/?outputType=xml",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "BE"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "La Libre Belgique",
+        "url": "https://www.lalibre.be/arc/outboundfeeds/rss/section/economie/?outputType=xml",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "BE"
+      },
+      {
+        "name": "Trends",
+        "url": "https://trends.knack.be/feed/",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "BE"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Sporza",
+        "url": "https://sporza.be/nl.rss.xml",
+        "type": "public",
+        "language": "nl",
+        "countryCode": "BE"
+      },
+      {
+        "name": "RTBF – Sports",
+        "url": "https://rss.rtbf.be/article/rss/highlight_rtbf_sport.xml",
+        "type": "public",
+        "language": "fr",
+        "countryCode": "BE"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "DataNews",
+        "url": "https://datanews.knack.be/feed/",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "BE"
+      },
+      {
+        "name": "La Libre Belgique",
+        "url": "https://www.lalibre.be/arc/outboundfeeds/rss/section/economie/digital/?outputType=xml",
+        "type": "private",
+        "language": "fr",
+        "countryCode": "BE"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "HLN – Nieuws",
+        "url": "https://www.hln.be/rss.xml",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "BE"
+      },
+      {
+        "name": "La Libre Belgique",
+        "url": "https://www.lalibre.be/arc/outboundfeeds/rss/section/belgique/societe/?outputType=xml",
+        "type": "public",
+        "language": "fr",
+        "countryCode": "BE"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "La Libre Belgique",
+        "url": "https://www.lalibre.be/arc/outboundfeeds/rss/section/culture/?outputType=xml",
+        "type": "public",
+        "language": "fr",
+        "countryCode": "BE"
+      },
+      {
+        "name": "HLN – Showbizz",
+        "url": "https://www.hln.be/showbizz/rss.xml",
+        "type": "private",
+        "language": "nl",
+        "countryCode": "BE"
+      }
+    ]
+  },
+  "Denmark": {
+    "TopNews": [
+      {
+        "name": "DR Nyheder – Seneste nyt",
+        "url": "https://www.dr.dk/nyheder/service/feeds/allenyheder",
+        "type": "public",
+        "language": "da",
+        "countryCode": "DK"
+      },
+      {
+        "name": "TV 2",
+        "url": "https://feeds.services.tv2.dk/api/feeds/nyheder/rss",
+        "type": "private",
+        "language": "da",
+        "countryCode": "DK"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Politiken – Politik",
+        "url": "https://politiken.dk/rss/politik.rss",
+        "type": "private",
+        "language": "da",
+        "countryCode": "DK"
+      },
+      {
+        "name": "DR – Politik",
+        "url": "https://www.dr.dk/nyheder/service/feeds/politik",
+        "type": "public",
+        "language": "da",
+        "countryCode": "DK"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Børsen – Nyheder",
+        "url": "https://borsen.dk/rss",
+        "type": "private",
+        "language": "da",
+        "countryCode": "DK"
+      },
+      {
+        "name": "Finans.dk – Nyheder",
+        "url": "https://feeds.finans.dk/topnyheder",
+        "type": "private",
+        "language": "da",
+        "countryCode": "DK"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "DR Sporten",
+        "url": "https://www.dr.dk/nyheder/service/feeds/sporten",
+        "type": "public",
+        "language": "da",
+        "countryCode": "DK"
+      },
+      {
+        "name": "TV 2",
+        "url": "https://feeds.services.tv2.dk/api/feeds/sport/rss",
+        "type": "private",
+        "language": "da",
+        "countryCode": "DK"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Version2 – IT",
+        "url": "https://www.version2.dk/rss",
+        "type": "private",
+        "language": "da",
+        "countryCode": "DK"
+      },
+      {
+        "name": "Computerworld Danmark",
+        "url": "https://www.computerworld.dk/rss/all",
+        "type": "private",
+        "language": "da",
+        "countryCode": "DK"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Ekstra Bladet – Nyheder",
+        "url": "https://ekstrabladet.dk/rssfeed/all/",
+        "type": "private",
+        "language": "da",
+        "countryCode": "DK"
+      },
+      {
+        "name": "BT – Nyheder",
+        "url": "https://www.bt.dk/bt/seneste/rss",
+        "type": "private",
+        "language": "da",
+        "countryCode": "DK"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "DR – Kultur",
+        "url": "https://www.dr.dk/nyheder/service/feeds/kultur",
+        "type": "public",
+        "language": "da",
+        "countryCode": "DK"
+      },
+      {
+        "name": "Politiken – Kultur",
+        "url": "https://politiken.dk/rss/kultur.rss",
+        "type": "private",
+        "language": "da",
+        "countryCode": "DK"
+      }
+    ]
+  },
+  "Sweden": {
+    "TopNews": [
+      {
+        "name": "SVT Nyheter – Senaste nytt",
+        "url": "https://www.svt.se/nyheter/rss.xml",
+        "type": "public",
+        "language": "sv",
+        "countryCode": "SE"
+      },
+      {
+        "name": "Aftonbladet – Nyheter",
+        "url": "https://rss.aftonbladet.se/rss2/small/pages/sections/nyheter/",
+        "type": "private",
+        "language": "sv",
+        "countryCode": "SE"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Altinget",
+        "url": "https://www.altinget.se/rss",
+        "type": "private",
+        "language": "sv",
+        "countryCode": "SE"
+      },
+      {
+        "name": "SVT – Politik",
+        "url": "https://www.svt.se/nyheter/inrikes/rss.xml",
+        "type": "public",
+        "language": "sv",
+        "countryCode": "SE"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Dagens Industri",
+        "url": "https://www.di.se/rss",
+        "type": "private",
+        "language": "sv",
+        "countryCode": "SE"
+      },
+      {
+        "name": "SVT – Ekonomi",
+        "url": "https://www.svt.se/nyheter/ekonomi/rss.xml",
+        "type": "public",
+        "language": "sv",
+        "countryCode": "SE"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "SVT Sport",
+        "url": "https://www.svt.se/sport/rss.xml",
+        "type": "public",
+        "language": "sv",
+        "countryCode": "SE"
+      },
+      {
+        "name": "Aftonbladet – Sport",
+        "url": "https://rss.aftonbladet.se/rss2/small/pages/sections/sportbladet/",
+        "type": "private",
+        "language": "sv",
+        "countryCode": "SE"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Feber – Tech",
+        "url": "https://feber.se/rss/",
+        "type": "private",
+        "language": "sv",
+        "countryCode": "SE"
+      },
+      {
+        "name": "SVT – Vetenskap",
+        "url": "https://www.svt.se/nyheter/vetenskap/rss.xml",
+        "type": "private",
+        "language": "sv",
+        "countryCode": "SE"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Expressen – Nyheter",
+        "url": "https://feeds.expressen.se/nyheter",
+        "type": "private",
+        "language": "sv",
+        "countryCode": "SE"
+      },
+      {
+        "name": "Expressen – Nöje",
+        "url": "https://feeds.expressen.se/noje",
+        "type": "public",
+        "language": "sv",
+        "countryCode": "SE"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "SVT – Kultur",
+        "url": "https://www.svt.se/kultur/rss.xml",
+        "type": "public",
+        "language": "sv",
+        "countryCode": "SE"
+      },
+      {
+        "name": "Dagens Nyheter – Kultur",
+        "url": "https://www.dn.se/rss/kultur",
+        "type": "private",
+        "language": "sv",
+        "countryCode": "SE"
+      }
+    ]
+  },
+  "Norway": {
+    "TopNews": [
+      {
+        "name": "NRK – Toppsaker",
+        "url": "https://www.nrk.no/toppsaker.rss",
+        "type": "public",
+        "language": "no",
+        "countryCode": "NO"
+      },
+      {
+        "name": "VG – Nyheter",
+        "url": "https://www.vg.no/rss/feed/",
+        "type": "private",
+        "language": "no",
+        "countryCode": "NO"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Aftenposten – Politikk",
+        "url": "https://www.aftenposten.no/rss/",
+        "type": "private",
+        "language": "no",
+        "countryCode": "NO"
+      },
+      {
+        "name": "Altinget",
+        "url": "https://www.altinget.no/rss",
+        "type": "public",
+        "language": "no",
+        "countryCode": "NO"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "E24 – Økonomi",
+        "url": "https://e24.no/rss",
+        "type": "private",
+        "language": "no",
+        "countryCode": "NO"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "NRK Sport",
+        "url": "https://www.nrk.no/sport/toppsaker.rss",
+        "type": "public",
+        "language": "no",
+        "countryCode": "NO"
+      },
+      {
+        "name": "VG – Sport",
+        "url": "https://www.vg.no/rss/feed/?format=rss",
+        "type": "private",
+        "language": "no",
+        "countryCode": "NO"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Digi.no",
+        "url": "https://www.digi.no/rss",
+        "type": "private",
+        "language": "no",
+        "countryCode": "NO"
+      },
+      {
+        "name": "Tek.no",
+        "url": "https://www.tek.no/api/rss/rss2/medium/collections",
+        "type": "private",
+        "language": "no",
+        "countryCode": "NO"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Dagbladet – Nyheter",
+        "url": "https://www.dagbladet.no/rss/",
+        "type": "private",
+        "language": "no",
+        "countryCode": "NO"
+      },
+      {
+        "name": "NRK – Norge",
+        "url": "https://www.nrk.no/norge/toppsaker.rss",
+        "type": "public",
+        "language": "no",
+        "countryCode": "NO"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "NRK – Kultur",
+        "url": "https://www.nrk.no/kultur/toppsaker.rss",
+        "type": "public",
+        "language": "no",
+        "countryCode": "NO"
+      },
+      {
+        "name": "Aftenposten – Kultur",
+        "url": "https://www.aftenposten.no/rss/kultur",
+        "type": "private",
+        "language": "no",
+        "countryCode": "NO"
+      }
+    ]
+  },
+  "Finland": {
+    "TopNews": [
+      {
+        "name": "YLE – Uutiset",
+        "url": "https://feeds.yle.fi/uutiset/v1/recent.rss?publisherIds=YLE_NEWS",
+        "type": "public",
+        "language": "fi",
+        "countryCode": "FI"
+      },
+      {
+        "name": "Helsingin Sanomat – Uutiset",
+        "url": "https://www.hs.fi/rss/uutiset.xml",
+        "type": "private",
+        "language": "fi",
+        "countryCode": "FI"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Helsingin Sanomat – Politiikka",
+        "url": "https://www.hs.fi/rss/politiikka.xml",
+        "type": "private",
+        "language": "fi",
+        "countryCode": "FI"
+      },
+      {
+        "name": "YLE – Politiikka",
+        "url": "https://yle.fi/rss/t/18-220306/fi",
+        "type": "public",
+        "language": "fi",
+        "countryCode": "FI"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Kauppalehti",
+        "url": "https://feeds.kauppalehti.fi/rss/main",
+        "type": "private",
+        "language": "fi",
+        "countryCode": "FI"
+      },
+      {
+        "name": "YLE – Talous",
+        "url": "https://yle.fi/rss/t/18-204933/fi",
+        "type": "public",
+        "language": "fi",
+        "countryCode": "FI"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "YLE – Urheilu",
+        "url": "https://yle.fi/rss/urheilu",
+        "type": "public",
+        "language": "fi",
+        "countryCode": "FI"
+      },
+      {
+        "name": "Ilta-Sanomat – Urheilu",
+        "url": "https://www.is.fi/rss/urheilu.xml",
+        "type": "private",
+        "language": "fi",
+        "countryCode": "FI"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Mobiili.fi",
+        "url": "https://mobiili.fi/feed/",
+        "type": "private",
+        "language": "fi",
+        "countryCode": "FI"
+      },
+      {
+        "name": "Tivi.fi",
+        "url": "https://www.tivi.fi/feed",
+        "type": "private",
+        "language": "fi",
+        "countryCode": "FI"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Iltalehti – Uutiset",
+        "url": "https://www.iltalehti.fi/rss.xml",
+        "type": "private",
+        "language": "fi",
+        "countryCode": "FI"
+      },
+      {
+        "name": "YLE – Kotimaa",
+        "url": "https://yle.fi/rss/t/18-34837/fi",
+        "type": "public",
+        "language": "fi",
+        "countryCode": "FI"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "YLE – Kulttuuri",
+        "url": "https://yle.fi/rss/t/18-150067/fi",
+        "type": "public",
+        "language": "fi",
+        "countryCode": "FI"
+      },
+      {
+        "name": "Helsingin Sanomat – Kulttuuri",
+        "url": "https://www.hs.fi/rss/kulttuuri.xml",
+        "type": "private",
+        "language": "fi",
+        "countryCode": "FI"
+      }
+    ]
+  },
+  "Iceland": {
+    "TopNews": [
+      {
+        "name": "RÚV – Fréttir",
+        "url": "https://www.ruv.is/rss/frettir",
+        "type": "public",
+        "language": "is",
+        "countryCode": "IS"
+      },
+      {
+        "name": "Morgunblaðið – Fréttir",
+        "url": "https://www.mbl.is/feeds/fp/",
+        "type": "private",
+        "language": "is",
+        "countryCode": "IS"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "RÚV – Stjórnmál",
+        "url": "https://www.ruv.is/rss/stjornmal",
+        "type": "public",
+        "language": "is",
+        "countryCode": "IS"
+      },
+      {
+        "name": "Heimildin",
+        "url": "https://heimildin.is/rss/",
+        "type": "private",
+        "language": "is",
+        "countryCode": "IS"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Viðskiptablaðið",
+        "url": "https://www.vb.is/rss/",
+        "type": "private",
+        "language": "is",
+        "countryCode": "IS"
+      },
+      {
+        "name": "RÚV – Efnahagsmál",
+        "url": "https://www.ruv.is/rss/efnahagsmal",
+        "type": "public",
+        "language": "is",
+        "countryCode": "IS"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "RÚV – Íþróttir",
+        "url": "https://www.ruv.is/rss/ithrottir",
+        "type": "public",
+        "language": "is",
+        "countryCode": "IS"
+      },
+      {
+        "name": "Morgunblaðið – Íþróttir",
+        "url": "https://www.mbl.is/feeds/sport/",
+        "type": "private",
+        "language": "is",
+        "countryCode": "IS"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "RÚV – Vísindi",
+        "url": "https://www.ruv.is/rss/visindi",
+        "type": "private",
+        "language": "is",
+        "countryCode": "IS"
+      },
+      {
+        "name": "RÚV – Tækni",
+        "url": "https://www.ruv.is/rss/taekni",
+        "type": "public",
+        "language": "is",
+        "countryCode": "IS"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Vísir – Fréttir",
+        "url": "https://www.visir.is/rss/all",
+        "type": "private",
+        "language": "is",
+        "countryCode": "IS"
+      },
+      {
+        "name": "RÚV – Innlent",
+        "url": "https://www.ruv.is/rss/innlent",
+        "type": "public",
+        "language": "is",
+        "countryCode": "IS"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "RÚV – Menning",
+        "url": "https://www.ruv.is/rss/menning",
+        "type": "public",
+        "language": "is",
+        "countryCode": "IS"
+      },
+      {
+        "name": "Morgunblaðið – Menning",
+        "url": "https://www.mbl.is/feeds/menning/",
+        "type": "private",
+        "language": "is",
+        "countryCode": "IS"
+      }
+    ]
+  },
+  "Poland": {
+    "TopNews": [
+      {
+        "name": "TVN24 – Najnowsze",
+        "url": "https://www.tvn24.pl/najnowsze.xml",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      },
+      {
+        "name": "Onet Wiadomości",
+        "url": "https://wiadomosci.onet.pl/.feed",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Gazeta Wyborcza – Polityka",
+        "url": "https://wyborcza.pl/pub/rss/najnowsze_wyborcza.xml",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      },
+      {
+        "name": "TVP Info – Polityka",
+        "url": "http://www.tvp.info/tvp.info/rss+xml.php",
+        "type": "public",
+        "language": "pl",
+        "countryCode": "PL"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Puls Biznesu",
+        "url": "https://www.pb.pl/rss/najnowsze.xml",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      },
+      {
+        "name": "Money.pl – Gospodarka",
+        "url": "https://www.money.pl/rss/",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Przegląd Sportowy",
+        "url": "https://przegladsportowy.onet.pl/.feed",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      },
+      {
+        "name": "Sport.pl",
+        "url": "https://www.sport.pl/pub/rss/sport.xml",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Benchmark.pl – Technologie",
+        "url": "https://www.benchmark.pl/rss/aktualnosci",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      },
+      {
+        "name": "Spider’s Web – Technologie",
+        "url": "https://spidersweb.pl/api/post/feed/feed-gn",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Interia – Wiadomości",
+        "url": "https://wydarzenia.interia.pl/feed",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      },
+      {
+        "name": "Fakt – Wiadomości",
+        "url": "https://www.fakt.pl/rss",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "Polityka – Kultura",
+        "url": "https://www.polityka.pl/rss/articles.xml?list=517",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      },
+      {
+        "name": "Onet – Kultura",
+        "url": "https://kultura.onet.pl/.feed",
+        "type": "private",
+        "language": "pl",
+        "countryCode": "PL"
+      }
+    ]
+  },
+  "Czech Republic": {
+    "TopNews": [
+      {
+        "name": "ČT24 – Zprávy",
+        "url": "https://ct24.ceskatelevize.cz/rss",
+        "type": "public",
+        "language": "cs",
+        "countryCode": "CZ"
+      },
+      {
+        "name": "Novinky.cz – Zprávy",
+        "url": "https://www.novinky.cz/rss",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "iROZHLAS – Domov",
+        "url": "https://www.irozhlas.cz/rss/irozhlas/section/zpravy-domov",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      },
+      {
+        "name": "Seznam Zprávy – Domácí",
+        "url": "https://www.seznamzpravy.cz/rss/sekce/domaci",
+        "type": "public",
+        "language": "cs",
+        "countryCode": "CZ"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Hospodářské noviny",
+        "url": "https://archiv.ihned.cz/?p=000000_rss",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      },
+      {
+        "name": "E15 – Ekonomika",
+        "url": "https://www.e15.cz/rss",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Sport.cz",
+        "url": "https://www.sport.cz/rss",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      },
+      {
+        "name": "iSport.cz",
+        "url": "https://isport.blesk.cz/rss",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Root.cz",
+        "url": "https://www.root.cz/rss/clanky/",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      },
+      {
+        "name": "Živě.cz",
+        "url": "https://www.zive.cz/rss/sc-47/default.aspx",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Blesk.cz – Zprávy",
+        "url": "https://www.blesk.cz/rss",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      },
+      {
+        "name": "Deník.cz – Zprávy",
+        "url": "https://www.denik.cz/rss/zpravy.html",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "iROZHLAS – Kultura",
+        "url": "https://www.irozhlas.cz/rss/irozhlas/section/kultura",
+        "type": "private",
+        "language": "cs",
+        "countryCode": "CZ"
+      },
+      {
+        "name": "ČT Art – Kultura",
+        "url": "https://art.ceskatelevize.cz/rss.xml",
+        "type": "public",
+        "language": "cs",
+        "countryCode": "CZ"
+      }
+    ]
+  },
+  "Slovakia": {
+    "TopNews": [
+      {
+        "name": "SME – Správy",
+        "url": "https://www.sme.sk/rss-title",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      },
+      {
+        "name": "Aktuality.sk – Správy",
+        "url": "https://www.aktuality.sk/rss/",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Pravda – Politika",
+        "url": "https://spravy.pravda.sk/rss/xml/",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      },
+      {
+        "name": "Denník N – Slovensko",
+        "url": "https://dennikn.sk/slovensko/feed/",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "HNonline – Ekonomika",
+        "url": "https://www.hnonline.sk/rss",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      },
+      {
+        "name": "SME Index",
+        "url": "https://index.sme.sk/rss-title",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Šport.sk",
+        "url": "https://sport.aktuality.sk/rss",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      },
+      {
+        "name": "SME – Šport",
+        "url": "https://sport.sme.sk/rss",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Živé.sk",
+        "url": "https://zive.aktuality.sk/rss/najnovsie/",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      },
+      {
+        "name": "TouchIT",
+        "url": "https://touchit.sk/feed",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Topky.sk – Správy",
+        "url": "https://www.topky.sk/rss/8/TOPKY",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      },
+      {
+        "name": "Startitup",
+        "url": "https://www.startitup.sk/feed/",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "Denník N – Kultúra",
+        "url": "https://dennikn.sk/kultura/feed/",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      },
+      {
+        "name": "SME – Kultúra",
+        "url": "https://kultura.sme.sk/rss",
+        "type": "private",
+        "language": "sk",
+        "countryCode": "SK"
+      }
+    ]
+  },
+  "Hungary": {
+    "TopNews": [
+      {
+        "name": "Telex – Hírek",
+        "url": "https://telex.hu/rss",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      },
+      {
+        "name": "Index.hu – Hírek",
+        "url": "https://index.hu/24ora/rss/",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "HVG – Politika",
+        "url": "https://hvg.hu/rss",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      },
+      {
+        "name": "444.hu – Politika",
+        "url": "https://444.hu/feed",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Portfolio.hu – Gazdaság",
+        "url": "https://www.portfolio.hu/rss/all.xml",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      },
+      {
+        "name": "Világgazdaság",
+        "url": "https://www.vg.hu/publicapi/hu/rss/vilaggazdasag/articles",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Nemzeti Sport",
+        "url": "https://www.nemzetisport.hu/publicapi/hu/rss/nso/articles",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      },
+      {
+        "name": "Index – Sport",
+        "url": "https://index.hu/sport/rss/",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "HWSW – Informatika",
+        "url": "https://www.hwsw.hu/feed",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      },
+      {
+        "name": "Index – Tech",
+        "url": "https://index.hu/tech/rss/",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Blikk – Hírek",
+        "url": "https://www.blikk.hu/rss",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      },
+      {
+        "name": "Origo – Itthon",
+        "url": "https://www.origo.hu/publicapi/hu/rss/origo/articles",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "HVG – Kultúra",
+        "url": "https://hvg.hu/rss/kultura",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      },
+      {
+        "name": "Index – Kultúra",
+        "url": "https://index.hu/kultur/rss/",
+        "type": "private",
+        "language": "hu",
+        "countryCode": "HU"
+      }
+    ]
+  },
+  "Romania": {
+    "TopNews": [
+      {
+        "name": "Digi24 – Știri",
+        "url": "https://www.digi24.ro/rss",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      },
+      {
+        "name": "HotNews.ro",
+        "url": "https://www.hotnews.ro/rss",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "G4Media – Politică",
+        "url": "https://www.g4media.ro/feed",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      },
+      {
+        "name": "Digi24 – Politică",
+        "url": "https://www.digi24.ro/rss/politica",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Ziarul Financiar",
+        "url": "https://www.zf.ro/rss",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      },
+      {
+        "name": "Economica.net",
+        "url": "https://www.economica.net/feed",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Gazeta Sporturilor",
+        "url": "https://www.gsp.ro/rss.xml",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      },
+      {
+        "name": "ProSport",
+        "url": "https://www.prosport.ro/feed",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Go4IT.ro",
+        "url": "https://www.go4it.ro/rss",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      },
+      {
+        "name": "Playtech.ro",
+        "url": "https://playtech.ro/feed/",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "Libertatea – Știri",
+        "url": "https://www.libertatea.ro/rss",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      },
+      {
+        "name": "Adevărul – Actualitate",
+        "url": "https://adevarul.ro/rss",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "Dilema Veche – Cultură",
+        "url": "https://dilemaveche.ro/rss/index",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      },
+      {
+        "name": "Adevărul – Cultură",
+        "url": "https://adevarul.ro/cultura/rss",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "RO"
+      }
+    ]
+  },
+  "Bulgaria": {
+    "TopNews": [
+      {
+        "name": "BNT – Новини",
+        "url": "https://bntnews.bg/bg/rss/news.xml",
+        "type": "public",
+        "language": "bg",
+        "countryCode": "BG"
+      },
+      {
+        "name": "Dnevnik – Новини",
+        "url": "https://www.dnevnik.bg/rss/",
+        "type": "private",
+        "language": "bg",
+        "countryCode": "BG"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Сега",
+        "url": "https://www.segabg.com/rss",
+        "type": "private",
+        "language": "bg",
+        "countryCode": "BG"
+      },
+      {
+        "name": "Медиапул",
+        "url": "https://www.mediapool.bg/rss/",
+        "type": "public",
+        "language": "bg",
+        "countryCode": "BG"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Capital.bg – Икономика",
+        "url": "https://www.capital.bg/rss/",
+        "type": "private",
+        "language": "bg",
+        "countryCode": "BG"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Gong.bg – Спорт",
+        "url": "https://gong.bg/rss",
+        "type": "private",
+        "language": "bg",
+        "countryCode": "BG"
+      },
+      {
+        "name": "Sportal.bg",
+        "url": "https://www.sportal.bg/rss",
+        "type": "private",
+        "language": "bg",
+        "countryCode": "BG"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "Kaldata – Технологии",
+        "url": "https://www.kaldata.com/feed",
+        "type": "private",
+        "language": "bg",
+        "countryCode": "BG"
+      },
+      {
+        "name": "TechNews.bg",
+        "url": "https://technews.bg/feed/",
+        "type": "private",
+        "language": "bg",
+        "countryCode": "BG"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "24 Chasa – Новини",
+        "url": "https://www.24chasa.bg/rss",
+        "type": "private",
+        "language": "bg",
+        "countryCode": "BG"
+      },
+      {
+        "name": "Nova.bg – Новини",
+        "url": "https://nova.bg/rss/latest",
+        "type": "private",
+        "language": "bg",
+        "countryCode": "BG"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "Култура",
+        "url": "https://www.kultura.bg/web/feed/",
+        "type": "private",
+        "language": "bg",
+        "countryCode": "BG"
+      }
+    ]
+  },
+  "Ukraine": {
+    "TopNews": [
+      {
+        "name": "Укрінформ – Новини",
+        "url": "https://www.ukrinform.ua/rss/block-lastnews",
+        "type": "public",
+        "language": "uk",
+        "countryCode": "UA"
+      },
+      {
+        "name": "УНІАН – Новини",
+        "url": "https://www.unian.ua/rss",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "Укрінформ – Політика",
+        "url": "https://www.ukrinform.ua/rss/rubric-polytics",
+        "type": "public",
+        "language": "uk",
+        "countryCode": "UA"
+      },
+      {
+        "name": "УНІАН – Політика",
+        "url": "https://rss.unian.ua/site/gplay_52_ukr.rss",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "Економічна Правда",
+        "url": "https://www.epravda.com.ua/rss/",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      },
+      {
+        "name": "УНІАН – Економіка",
+        "url": "https://rss.unian.ua/site/gplay_53_ukr.rss",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Sport.ua",
+        "url": "https://sport.ua/rss/all",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      },
+      {
+        "name": "Укрінформ – Спорт",
+        "url": "https://www.ukrinform.ua/rss/rubric-sports",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "ITC.ua",
+        "url": "https://itc.ua/feed/",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      },
+      {
+        "name": "TechToday.ua",
+        "url": "https://techtoday.in.ua/feed",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "ТСН – Новини",
+        "url": "https://tsn.ua/rss/full.rss",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      },
+      {
+        "name": "Обозреватель – Новости",
+        "url": "https://www.obozrevatel.com/rss.xml",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "Укрінформ – Культура",
+        "url": "https://www.ukrinform.ua/rss/rubric-culture",
+        "type": "public",
+        "language": "uk",
+        "countryCode": "UA"
+      },
+      {
+        "name": "Українська правда. Життя",
+        "url": "https://life.pravda.com.ua/rss/",
+        "type": "private",
+        "language": "uk",
+        "countryCode": "UA"
+      }
+    ]
+  },
+  "Moldova": {
+    "TopNews": [
+      {
+        "name": "Unimedia",
+        "url": "https://unimedia.info/ro/rss/all/",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "MD"
+      },
+      {
+        "name": "TV8 – Știri",
+        "url": "https://tv8.md/rss",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "MD"
+      }
+    ],
+    "Politics": [
+      {
+        "name": "TV8",
+        "url": "https://tv8.md/feed",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "MD"
+      },
+      {
+        "name": "NewsMaker",
+        "url": "https://newsmaker.md/rss/",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "MD"
+      }
+    ],
+    "Economy": [
+      {
+        "name": "BizLaw",
+        "url": "https://bizlaw.md/feed",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "MD"
+      }
+    ],
+    "Sport": [
+      {
+        "name": "Diez – Sport",
+        "url": "https://diez.md/category/sport/feed/",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "MD"
+      }
+    ],
+    "Tech": [
+      {
+        "name": "ICT.md",
+        "url": "https://www.ict.md/feed/",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "MD"
+      },
+      {
+        "name": "Diez.md – Tech",
+        "url": "https://diez.md/feed/",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "MD"
+      }
+    ],
+    "Panorama": [
+      {
+        "name": "NewsMaker",
+        "url": "https://newsmaker.md/feed/",
+        "type": "private",
+        "language": "ro",
+        "countryCode": "MD"
+      }
+    ],
+    "Culture": [
+      {
+        "name": "Diez – Cultură",
+        "url": "https://diez.md/category/cultura/feed/",
+        "type": "public",
+        "language": "ro",
+        "countryCode": "MD"
+      }
+    ]
+  }
+}

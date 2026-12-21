@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<color name="colorNewsHeaderBackground">#70000000</color>
+
+	<color name="colorTextLight">#454545</color>
+	<color name="colorTextDark">#F7F7F7</color>
+	<color name="colorTextMid">#AAAAAA</color>
+
+	<color name="CalendarViewTextLayoutLight">#454545</color>
+	<color name="CalendarViewTextLayoutDark">#F7F7F7</color>
+
+	<!-- Material Design Amber -->
+	<color name="AccentApp">#FFC107</color>
+	<color name="AccentAppDark">#FFA000</color>
+
+	<!-- Sticky note sticker colors (fill / darker top strip / text) -->
+	<color name="StickyNoteYellow">#FFF59D</color>
+	<color name="StickyNoteYellowDark">#FFF176</color>
+	<color name="StickyNoteGreen">#C5E1A5</color>
+	<color name="StickyNoteGreenDark">#AED581</color>
+	<color name="StickyNoteBlue">#B3E5FC</color>
+	<color name="StickyNoteBlueDark">#81D4FA</color>
+	<color name="StickyNotePink">#F8BBD0</color>
+	<color name="StickyNotePinkDark">#F48FB1</color>
+	<color name="StickyNoteOrange">#FFCC80</color>
+	<color name="StickyNoteOrangeDark">#FFB74D</color>
+	<color name="StickyNotePurple">#D1C4E9</color>
+	<color name="StickyNotePurpleDark">#B39DDB</color>
+	<color name="StickyNoteRed">#FFCDD2</color>
+	<color name="StickyNoteRedDark">#EF9A9A</color>
+	<color name="StickyNoteTeal">#B2DFDB</color>
+	<color name="StickyNoteTealDark">#80CBC4</color>
+	<color name="StickyNoteGray">#E0E0E0</color>
+	<color name="StickyNoteGrayDark">#BDBDBD</color>
+	<color name="StickyNoteBrown">#D7CCC8</color>
+	<color name="StickyNoteBrownDark">#BCAAA4</color>
+	<color name="StickyNoteText">#333333</color>
+</resources>
+

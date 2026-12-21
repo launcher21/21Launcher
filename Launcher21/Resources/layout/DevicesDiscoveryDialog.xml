@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/linearLayoutMainDeviceDiscovery"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    
+    <!-- Header -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/constraintLayoutDeviceDiscoveryHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        
+        <ImageButton
+            android:id="@+id/imageButtonDeviceDiscoveryClose"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:src="@drawable/fabback"
+            android:tint="@android:color/white"
+            android:background="@android:color/transparent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:tag="ColorForeground"/>
+        
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:gravity="center_vertical"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+            android:maxLines="2"
+            android:textColor="@android:color/white"
+            android:text="@string/DeviceDiscovery"
+            app:layout_constraintStart_toEndOf="@+id/imageButtonDeviceDiscoveryClose"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Tabs: Lokal / Cloud-APIs -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayoutDeviceDiscovery"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:tabMaxWidth="0dp"
+        app:tabGravity="fill"
+        app:tabMode="fixed"
+        android:tag="nosidemargin"/>
+
+    <!-- Content -->
+    <ScrollView
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fadeScrollbars="false">
+        
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="10dp">
+
+            <!-- Tab 0: Lokal -->
+            <LinearLayout
+                android:id="@+id/linearLayoutDeviceDiscoveryLocal"
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+            <!-- Discovery Options -->
+            <!-- Govee Checkbox with Info Icon -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/checkBoxSearchGovee"
+                    android:minHeight="32dp"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/DeviceDiscoverySearchGovee"
+                    android:checked="true"/>
+
+                <ImageButton
+                    android:id="@+id/imageButtonInfoGovee"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:padding="4dp"
+                    android:src="@drawable/fabinfo"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:tint="?android:attr/textColorSecondary"
+                    android:tag="ColorForeground"
+                    android:contentDescription="@string/LayoutInfoGovee"/>
+            </LinearLayout>
+
+            <!-- Philips Hue Checkbox with Info Icon -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/checkBoxSearchPhilipsHue"
+                    android:minHeight="32dp"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/DeviceDiscoverySearchPhilipsHue"
+                    android:checked="true"/>
+
+                <ImageButton
+                    android:id="@+id/imageButtonInfoPhilipsHue"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:padding="4dp"
+                    android:src="@drawable/fabinfo"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:tint="?android:attr/textColorSecondary"
+                    android:tag="ColorForeground"
+                    android:contentDescription="@string/LayoutInfoHue"/>
+            </LinearLayout>
+
+            <!-- Shelly Checkbox with Info Icon -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/checkBoxSearchShelly"
+                    android:minHeight="32dp"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/DeviceDiscoverySearchShelly"
+                    android:checked="true"/>
+
+                <ImageButton
+                    android:id="@+id/imageButtonInfoShelly"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:padding="4dp"
+                    android:src="@drawable/fabinfo"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:tint="?android:attr/textColorSecondary"
+                    android:tag="ColorForeground"
+                    android:contentDescription="@string/LayoutInfoShelly"/>
+            </LinearLayout>
+
+            <!-- WiZ Checkbox with Info Icon -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/checkBoxSearchWiz"
+                    android:minHeight="32dp"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/DeviceDiscoverySearchWiz"
+                    android:checked="true"/>
+
+                <ImageButton
+                    android:id="@+id/imageButtonInfoWiz"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:padding="4dp"
+                    android:src="@drawable/fabinfo"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:tint="?android:attr/textColorSecondary"
+                    android:tag="ColorForeground"
+                    android:contentDescription="@string/LayoutInfoWiz"/>
+            </LinearLayout>
+
+            <!-- Solarman Checkbox with Info Icon -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/checkBoxSearchSolarman"
+                    android:minHeight="32dp"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/DeviceDiscoverySearchSolarman"
+                    android:checked="true"/>
+
+                <ImageButton
+                    android:id="@+id/imageButtonInfoSolarman"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:padding="4dp"
+                    android:src="@drawable/fabinfo"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:tint="?android:attr/textColorSecondary"
+                    android:tag="ColorForeground"
+                    android:contentDescription="@string/LayoutInfoSolarman"/>
+            </LinearLayout>
+
+            <!-- WLED Checkbox with Info Icon -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/checkBoxSearchWLED"
+                    android:minHeight="32dp"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/DeviceDiscoverySearchWLED"
+                    android:checked="true"/>
+
+                <ImageButton
+                    android:id="@+id/imageButtonInfoWLED"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:padding="4dp"
+                    android:src="@drawable/fabinfo"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:tint="?android:attr/textColorSecondary"
+                    android:tag="ColorForeground"
+                    android:contentDescription="@string/LayoutInfoWled"/>
+            </LinearLayout>
+            
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="6dp"/>
+            
+            <!-- Endless Discovery Mode Checkbox -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/checkBoxEndlessDiscovery"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/DeviceDiscoveryEndlessMode"
+                    android:checked="false"/>
+
+                <ImageButton
+                    android:id="@+id/imageButtonInfoEndless"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:padding="4dp"
+                    android:src="@drawable/fabinfo"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:tag="ColorForeground"
+                    android:contentDescription="@string/DeviceDiscoveryEndlessInfoTitle"/>
+            </LinearLayout>
+            
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="6dp"/>
+            
+            <!-- Start Search Button -->
+            <Button
+                android:id="@+id/buttonStartSearch"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:text="@string/DeviceDiscoveryStartSearch"
+                android:textSize="@dimen/fontSizeSmall"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:minHeight="0dp"/>
+            
+            <!-- Manual IP Entry Button -->
+            <Button
+                android:id="@+id/buttonManualIP"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:text="@string/DeviceDiscoveryManualIP"
+                android:textSize="@dimen/fontSizeSmall"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:minHeight="0dp"
+                android:layout_marginTop="8dp"/>
+
+            <!-- Matter Button -->
+            <Button
+                android:id="@+id/buttonMatterDevices"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:text="@string/DeviceDiscoverySearchMatter"
+                android:textSize="@dimen/fontSizeSmall"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:minHeight="0dp"
+                android:layout_marginTop="24dp"
+                app:icon="@drawable/mattericon" app:iconGravity="textStart"
+                app:iconPadding="8dp"/>
+
+            <!-- Home Assistant Button -->
+            <Button
+                android:id="@+id/buttonHomeAssistantConnect"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:text="@string/HaConnectButton"
+                android:textSize="@dimen/fontSizeSmall"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:minHeight="0dp"
+                android:layout_marginTop="8dp"/>
+
+            </LinearLayout>
+
+            <!-- Tab 1: Cloud-APIs -->
+            <LinearLayout
+                android:id="@+id/linearLayoutDeviceDiscoveryCloud"
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/buttonGoveeCloudConnect"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:text="@string/ConnectionAddGovee"
+                    android:textSize="@dimen/fontSizeSmall"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:minHeight="0dp"
+                    android:layout_marginTop="8dp"/>
+
+                <Button
+                    android:id="@+id/buttonHomeAssistantCloudConnect"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:text="@string/HaConnectCloudButton"
+                    android:textSize="@dimen/fontSizeSmall"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:minHeight="0dp"
+                    android:layout_marginTop="8dp"/>
+
+                <Button
+                    android:id="@+id/buttonShellyCloudConnect"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:text="@string/ScConnectButton"
+                    android:textSize="@dimen/fontSizeSmall"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:minHeight="0dp"
+                    android:layout_marginTop="8dp"/>
+
+                <Button
+                    android:id="@+id/buttonHueCloudConnect"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:text="@string/ConnectionAddHueCloud"
+                    android:textSize="@dimen/fontSizeSmall"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:minHeight="0dp"
+                    android:layout_marginTop="8dp"/>
+
+                <Button
+                    android:id="@+id/buttonSwitchBotConnect"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:text="@string/ConnectionAddSwitchBot"
+                    android:textSize="@dimen/fontSizeSmall"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:minHeight="0dp"
+                    android:layout_marginTop="8dp"/>
+
+                <Button
+                    android:id="@+id/buttonTadoConnect"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:text="@string/ConnectionAddTado"
+                    android:textSize="@dimen/fontSizeSmall"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:minHeight="0dp"
+                    android:layout_marginTop="8dp"/>
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="12dp"/>
+            
+            <!-- Loading View -->
+            <LinearLayout
+                android:id="@+id/linearLayoutDeviceDiscoveryLoading"
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:visibility="gone">
+                
+                <!-- Horizontal Progress Bar for percentage -->
+                <ProgressBar
+                    android:id="@+id/progressBarDeviceDiscoveryHorizontal"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="100"
+                    android:progress="0"
+                    android:visibility="gone"/>
+                
+                <!-- Indeterminate spinner for endless mode -->
+                <ProgressBar
+                    android:id="@+id/progressBarDeviceDiscovery"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
+                    android:indeterminate="true"/>
+                
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="15dp"/>
+            </LinearLayout>
+            
+            <!-- Status Text (separate from loading view) -->
+            <TextView
+                android:id="@+id/textViewDiscoveryStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:textColor="@android:color/white"
+                android:gravity="center"
+                android:visibility="gone"
+                android:text="@string/LayoutSearchingDevices"/>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

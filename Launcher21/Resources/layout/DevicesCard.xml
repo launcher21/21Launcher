@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardViewDevice"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:focusable="false"
+    android:clickable="false">
+    <launcher21.NeoRectView
+        android:id="@+id/neoRectDevice"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:tag="nopadding">
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/constraintDeviceContent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideTextStart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_percent="0.10" />
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideTextEnd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_percent="0.90" />
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintGuide_percent="0.33" />
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintGuide_percent="0.45" />
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideInfo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintGuide_percent="0.60" />
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guidePower"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintGuide_percent="0.60" />
+                            <androidx.constraintlayout.widget.Guideline
+                                android:id="@+id/guideBtnBottom"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                app:layout_constraintGuide_percent="0.96" />
+                            <androidx.constraintlayout.widget.Guideline
+                                android:id="@+id/guideBtnStart"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                app:layout_constraintGuide_percent="0.04" />
+                            <androidx.constraintlayout.widget.Guideline
+                                android:id="@+id/guideBtnEnd"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                    app:layout_constraintGuide_percent="0.96" />
+                                <androidx.constraintlayout.widget.Guideline
+                                    android:id="@+id/guideBtnTop"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal"
+                                    app:layout_constraintGuide_percent="0.08" />
+
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideZoneStart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_percent="0.29" />
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideZoneEnd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_percent="0.71" />
+
+            <!-- Camera snapshot as tile background (only for cameras) -->
+            <ImageView
+                android:id="@+id/imageViewCameraSnapshot"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone"
+                android:tag="nostyle"
+                android:scaleType="centerCrop"
+                android:importantForAccessibility="no"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+
+            <!-- Button background behind the icon for color-capable lights (opens the color picker) -->
+            <launcher21.NeoCircleView
+                android:id="@+id/circleButtonDeviceIcon"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="@id/guideZoneStart"
+                app:layout_constraintEnd_toEndOf="@id/guideZoneEnd"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintTop_toTopOf="@id/guideBtnTop"
+                app:layout_constraintBottom_toTopOf="@id/guideIcon"
+                app:layout_constraintDimensionRatio="W,1:1" />
+
+            <ImageView
+                android:id="@+id/imageViewDeviceIcon"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:tag="ColorForeground"
+                android:src="@drawable/device"
+                android:scaleType="fitCenter"
+                app:layout_constraintStart_toStartOf="@id/guideZoneStart"
+                app:layout_constraintEnd_toEndOf="@id/guideZoneEnd"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintTop_toTopOf="@id/guideBtnTop"
+                app:layout_constraintBottom_toTopOf="@id/guideIcon"
+                app:layout_constraintDimensionRatio="W,1:1" />
+
+            <TextView
+                android:id="@+id/textViewDeviceLabel"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="1sp"
+                android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+                app:layout_constraintStart_toStartOf="@id/guideTextStart"
+                app:layout_constraintEnd_toEndOf="@id/guideTextEnd"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="2dp"
+                app:layout_constraintTop_toBottomOf="@id/guideIcon"
+                app:layout_constraintBottom_toTopOf="@id/guideLabel" />
+
+            <TextView
+                android:id="@+id/textViewDeviceSymbolValue"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:gravity="start|center_vertical"
+                android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="1sp"
+                android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+                android:layout_marginStart="6dp"
+                app:layout_constraintStart_toEndOf="@id/imageViewDeviceIcon"
+                app:layout_constraintEnd_toEndOf="@id/guideTextEnd"
+                app:layout_constraintTop_toTopOf="@id/imageViewDeviceIcon"
+                app:layout_constraintBottom_toBottomOf="@id/imageViewDeviceIcon"
+                app:layout_constraintHeight_percent="0.15" />
+
+            <TextView
+                android:id="@+id/textViewDeviceValue"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="1sp"
+                android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="@id/guideTextStart"
+                app:layout_constraintEnd_toEndOf="@id/guideTextEnd"
+                app:layout_constraintTop_toBottomOf="@id/guidePower"
+                app:layout_constraintBottom_toBottomOf="@id/guideBtnBottom" />
+
+            <!-- Row 5: time since the last state change (binary sensors only, normally hidden) -->
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideSince"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintGuide_percent="0.88" />
+            <TextView
+                android:id="@+id/textViewDeviceSince"
+                android:tag="nostyle"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:includeFontPadding="false"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="1sp"
+                android:autoSizeMaxTextSize="@dimen/fontSizeSmall"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="@id/guideTextStart"
+                app:layout_constraintEnd_toEndOf="@id/guideTextEnd"
+                app:layout_constraintTop_toBottomOf="@id/guideSince"
+                app:layout_constraintBottom_toBottomOf="@id/guideBtnBottom" />
+            <launcher21.SensorBadgesView
+                android:id="@+id/linearLayoutDeviceSensors"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:tag="nostyle"
+                app:layout_constraintStart_toStartOf="@id/guideTextStart"
+                app:layout_constraintEnd_toEndOf="@id/guideTextEnd"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="2dp"
+                app:layout_constraintTop_toBottomOf="@id/guideLabel"
+                app:layout_constraintBottom_toTopOf="@id/guideInfo" />
+
+            <launcher21.NeoCircleView
+                android:id="@+id/circleButtonDeviceBrightness"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintStart_toStartOf="@id/guideBtnStart"
+                app:layout_constraintEnd_toStartOf="@id/circleButtonDevicePower"
+                app:layout_constraintTop_toTopOf="@id/circleButtonDevicePower"
+                app:layout_constraintBottom_toBottomOf="@id/circleButtonDevicePower"
+                app:layout_constraintHeight_percent="0.27"
+                app:layout_constraintDimensionRatio="W,1:1">
+                <ImageButton
+                    android:id="@+id/imageButtonDeviceBrightness"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:adjustViewBounds="true"
+                    android:background="@null"
+                    android:src="@drawable/FABBrightness"
+                    android:tag="ColorForeground"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+            </launcher21.NeoCircleView>
+            <launcher21.NeoCircleView
+                android:id="@+id/circleButtonDevicePower"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/guidePower"
+                app:layout_constraintBottom_toBottomOf="@id/guideBtnBottom"
+                app:layout_constraintDimensionRatio="W,1:1">
+                <ImageView
+                    android:id="@+id/imageViewDevicePower"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:adjustViewBounds="true"
+                    android:src="@drawable/fabpower"
+                    android:tint="?android:attr/colorAccent"
+                    android:scaleType="fitCenter" />
+            </launcher21.NeoCircleView>
+            <launcher21.NeoCircleView
+                android:id="@+id/circleButtonDeviceEffect"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="gone"
+                app:layout_constraintStart_toEndOf="@id/circleButtonDevicePower"
+                app:layout_constraintEnd_toEndOf="@id/guideBtnEnd"
+                app:layout_constraintTop_toTopOf="@id/circleButtonDevicePower"
+                app:layout_constraintBottom_toBottomOf="@id/circleButtonDevicePower"
+                app:layout_constraintHeight_percent="0.27"
+                app:layout_constraintDimensionRatio="W,1:1">
+                <ImageButton
+                    android:id="@+id/imageButtonDeviceEffect"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:adjustViewBounds="true"
+                    android:background="@null"
+                    android:src="@drawable/FABLightEffect"
+                    android:tag="ColorForeground"
+                    android:scaleType="fitCenter" />
+            </launcher21.NeoCircleView>
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideInsetTop"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintGuide_percent="0.04" />
+            <!-- Inflated on demand (geofence / solar / energy tiles only) -->
+            <ViewStub
+                android:id="@+id/stubDeviceGeofenceRadar"
+                android:inflatedId="@+id/radarDeviceGeofence"
+                android:layout="@layout/devicescardgeofenceradar"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_margin="8dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+            <ViewStub
+                android:id="@+id/stubDeviceSolarFlow"
+                android:inflatedId="@+id/solarFlowDevice"
+                android:layout="@layout/devicescardsolarflow"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="14dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintVertical_bias="1"
+                app:layout_constraintHeight_percent="0.32" />
+            <ViewStub
+                android:id="@+id/stubDeviceEnergyFlow"
+                android:inflatedId="@+id/energyFlowDevice"
+                android:layout="@layout/devicescardenergyflow"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_margin="6dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+            <ViewStub
+                android:id="@+id/stubDeviceConsumption"
+                android:inflatedId="@+id/consumptionDevice"
+                android:layout="@layout/devicescardconsumption"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_margin="6dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent" />
+            <ViewStub
+                android:id="@+id/stubDeviceGeofenceMode"
+                android:inflatedId="@+id/circleButtonDeviceGeofenceMode"
+                android:layout="@layout/devicescardgeofencemode"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintWidth_percent="0.2"
+                app:layout_constraintDimensionRatio="1:1" />
+            <ImageView
+                android:id="@+id/imageViewDeviceStatus"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:tag="ColorForeground"
+                android:src="@drawable/faboffline"
+                android:scaleType="fitCenter"
+                app:layout_constraintStart_toStartOf="@id/guideBtnStart"
+                app:layout_constraintTop_toTopOf="@id/guideInsetTop"
+                app:layout_constraintWidth_percent="0.25"
+                app:layout_constraintDimensionRatio="1:1" />
+            <ImageView
+                android:id="@+id/imageViewDeviceSelected"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:tag="ColorForeground"
+                android:src="@drawable/FABCheckboxUnchecked"
+                android:scaleType="fitStart"
+                app:layout_constraintStart_toStartOf="@id/guideBtnStart"
+                app:layout_constraintTop_toTopOf="@id/guideInsetTop"
+                app:layout_constraintWidth_percent="0.25"
+                app:layout_constraintDimensionRatio="1:1" />
+            <ImageButton
+                android:id="@+id/imageButtonDeviceFavorite"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@android:color/transparent"
+                android:tag="ColorAccent"
+                android:src="@drawable/favoriteoff"
+                android:tint="?android:attr/colorAccent"
+                android:contentDescription="@string/Favorite"
+                android:scaleType="fitEnd"
+                app:layout_constraintEnd_toEndOf="@id/guideBtnEnd"
+                app:layout_constraintTop_toTopOf="@id/guideInsetTop"
+                app:layout_constraintWidth_percent="0.25"
+                app:layout_constraintDimensionRatio="1:1" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </launcher21.NeoRectView>
+</FrameLayout>

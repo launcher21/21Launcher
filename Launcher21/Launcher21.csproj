@@ -1,0 +1,1327 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net10.0-android36.0</TargetFramework>
+		<SupportedOSPlatformVersion>28.0</SupportedOSPlatformVersion>
+		<OutputType>Exe</OutputType>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<LangVersion>14.0</LangVersion>
+		<AndroidClassParser>class-parse</AndroidClassParser>
+		<AndroidCodegenTarget>XAJavaInterop1</AndroidCodegenTarget>
+		<NoWarn>$(NoWarn);CS0114;CS8766;BG8401;CA1416;CA1422</NoWarn>
+		<ApplicationId>de.launcher21.launcher21</ApplicationId>
+		<ApplicationVersion>4</ApplicationVersion>
+		<ApplicationDisplayVersion>0.9.3-beta</ApplicationDisplayVersion>
+		<UseMauiEssentials>true</UseMauiEssentials>
+		<PlatformTarget>AnyCPU</PlatformTarget>
+		<AssemblyVersion></AssemblyVersion>
+		<Platforms>AnyCPU;x64;ARM32;ARM64</Platforms>
+		<Configurations>Debug;ReleaseWithoutGoogle;ReleaseWithGoogle</Configurations>
+		<RuntimeIdentifiers>android-arm;android-arm64;android-x86;android-x64</RuntimeIdentifiers>
+		<!-- Strip .NET locale satellite assemblies from the APK.
+				 The app uses Android resources for all UI strings, not .NET resource files.
+				 Without this, Mono probes for de-DE/System.Private.CoreLib.resources.dll
+				 (and a second time as de/) on every start — both lookups always fail because
+				 FastDev never deploys satellite assemblies, adding 4 pointless file-system
+				 round-trips to the startup sequence. -->
+		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+	</PropertyGroup>
+	<!--
+		Startup-Performance fuer Release:
+		- MarshalMethods ersetzt die teure reflection-basierte JNI-Registrierung in mono.android.Runtime.register
+			(war Ursache des "Main looper stall ~2875 ms" bei PlaybackService.<clinit>).
+		- AOT + StripIL + ProfiledAot reduziert First-Use-JIT-Stalls.
+		Greift fuer alle ReleaseWithGoogle|*-Konfigurationen.
+		ReleaseWithGoogle: vollstaendiger Build mit Google Play Services (secrets.xml), fuer die kommerzielle Nutzung.
+	-->
+	<PropertyGroup Condition="'$(Configuration)'=='ReleaseWithGoogle'">
+		<AndroidEnableMarshalMethods>true</AndroidEnableMarshalMethods>
+		<RunAOTCompilation>true</RunAOTCompilation>
+		<AndroidStripILAfterAOT>true</AndroidStripILAfterAOT>
+		<AndroidEnableProfiledAot>true</AndroidEnableProfiledAot>
+	</PropertyGroup>
+
+	<!--
+		ReleaseWithoutGoogle Build-Flavor:
+		- Kein Google Play Services, keine proprietären Google SDKs im APK.
+		- Pexels und Spotify Keys sind aktiv (secrets_withoutgoogle.xml).
+		- Build-Befehl: dotnet publish -c ReleaseWithoutGoogle
+		- Alle Google-spezifischen Code-Blöcke sind mit #if !WITHOUT_GOOGLE guards versehen.
+	-->
+	<PropertyGroup Condition="'$(Configuration)'=='ReleaseWithoutGoogle'">
+		<DefineConstants>$(DefineConstants);WITHOUT_GOOGLE</DefineConstants>
+		<Optimize>true</Optimize>
+		<AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+		<RunAOTCompilation>false</RunAOTCompilation>
+		<AndroidLinkMode>SdkOnly</AndroidLinkMode>
+		<AndroidManifest>AndroidManifestWithoutGoogle.xml</AndroidManifest>
+	</PropertyGroup>
+	<!--
+		Profile-Konfiguration fuer den Visual Studio "Performance Profiler".
+		- UseInterpreter=False:           Interpreter erzeugt keine ETW/EventPipe-Stacks => Profiler bricht ab.
+		- EmbedAssembliesIntoApk=True:    Diagnostic-Pipe kann den .NET-Prozess sonst nicht zuordnen.
+		- AndroidEnableProfiler=True:     Aktiviert die EventPipe / den Diagnostic-Port (sonst kein Attach moeglich).
+		- AndroidLinkMode=None:           Verhindert, dass Linker Symbole entfernt, die der Profiler braucht.
+		- Optimize=True:                  Realistische Messungen (Debug-IL ist nicht repraesentativ).
+		Verwendung: in der VS-Toolbar Konfiguration "Profile" waehlen, dann Alt+F2.
+	-->
+	<PropertyGroup Condition="'$(Configuration)'=='Profile'">
+		<DebugType>portable</DebugType>
+		<DebugSymbols>true</DebugSymbols>
+		<Optimize>true</Optimize>
+		<UseInterpreter>false</UseInterpreter>
+		<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+		<AndroidEnableProfiler>true</AndroidEnableProfiler>
+		<AndroidLinkMode>None</AndroidLinkMode>
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<AndroidKeyStore>True</AndroidKeyStore>
+		<AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+		<AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+		<AndroidSigningStorePass>android</AndroidSigningStorePass>
+		<AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithGoogle|AnyCPU'">
+    <AndroidLinkTool>r8</AndroidLinkTool>
+    <Debugger>Xamarin</Debugger>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidUseAapt2>True</AndroidUseAapt2>
+    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithGoogle|ARM64'">
+    <AndroidLinkTool>r8</AndroidLinkTool>
+    <Debugger>Xamarin</Debugger>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidUseAapt2>True</AndroidUseAapt2>
+    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithGoogle|ARM32'">
+    <AndroidLinkTool>r8</AndroidLinkTool>
+    <Debugger>Xamarin</Debugger>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidUseAapt2>True</AndroidUseAapt2>
+    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithGoogle|x64'">
+    <AndroidLinkTool>r8</AndroidLinkTool>
+    <Debugger>Xamarin</Debugger>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidUseAapt2>True</AndroidUseAapt2>
+    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <Debugger>Xamarin</Debugger>
+    <Optimize>False</Optimize>
+    <EmbedAssembliesIntoApk>False</EmbedAssembliesIntoApk>
+    <AndroidFastDeployment>dexes+assemblies</AndroidFastDeployment>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <UseInterpreter>True</UseInterpreter>
+    <AndroidAttachDebuggerTimeout>600</AndroidAttachDebuggerTimeout>
+    <AndroidAttachDebuggerMaxConnectAttempts>1500</AndroidAttachDebuggerMaxConnectAttempts>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">
+    <Debugger>Xamarin</Debugger>
+    <Optimize>False</Optimize>
+    <EmbedAssembliesIntoApk>False</EmbedAssembliesIntoApk>
+    <AndroidFastDeployment>dexes+assemblies</AndroidFastDeployment>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <UseInterpreter>True</UseInterpreter>
+    <AndroidAttachDebuggerTimeout>600</AndroidAttachDebuggerTimeout>
+    <AndroidAttachDebuggerMaxConnectAttempts>1500</AndroidAttachDebuggerMaxConnectAttempts>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM32'">
+    <Debugger>Xamarin</Debugger>
+    <Optimize>False</Optimize>
+    <EmbedAssembliesIntoApk>False</EmbedAssembliesIntoApk>
+    <AndroidFastDeployment>dexes+assemblies</AndroidFastDeployment>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <UseInterpreter>True</UseInterpreter>
+    <AndroidAttachDebuggerTimeout>600</AndroidAttachDebuggerTimeout>
+    <AndroidAttachDebuggerMaxConnectAttempts>1500</AndroidAttachDebuggerMaxConnectAttempts>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Debugger>Xamarin</Debugger>
+    <Optimize>False</Optimize>
+    <EmbedAssembliesIntoApk>False</EmbedAssembliesIntoApk>
+    <AndroidFastDeployment>dexes+assemblies</AndroidFastDeployment>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <UseInterpreter>True</UseInterpreter>
+    <AndroidAttachDebuggerTimeout>600</AndroidAttachDebuggerTimeout>
+    <AndroidAttachDebuggerMaxConnectAttempts>1500</AndroidAttachDebuggerMaxConnectAttempts>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithoutGoogle|AnyCPU'">
+    <Debugger>Xamarin</Debugger>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidUseAapt2>True</AndroidUseAapt2>
+    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithoutGoogle|ARM64'">
+    <Debugger>Xamarin</Debugger>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidUseAapt2>True</AndroidUseAapt2>
+    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithoutGoogle|ARM32'">
+    <Debugger>Xamarin</Debugger>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidUseAapt2>True</AndroidUseAapt2>
+    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithoutGoogle|x64'">
+    <Debugger>Xamarin</Debugger>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidUseAapt2>True</AndroidUseAapt2>
+    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="!Exists('$(MSBuildProjectDirectory)\debug.keystore')">
+    <AndroidKeyStore>False</AndroidKeyStore>
+  </PropertyGroup>
+  <!--
+    Release-Signatur mit eigenem Keystore (ausserhalb des Repos).
+    - Pfad: Umgebungsvariable LAUNCHER21_KEYSTORE, sonst Standardpfad unten.
+    - Passwort: Umgebungsvariable LAUNCHER21_KEYSTORE_PASS (wird nie im Repo gespeichert).
+  -->
+  <PropertyGroup Condition="'$(Configuration)'=='ReleaseWithoutGoogle' Or '$(Configuration)'=='ReleaseWithGoogle'">
+    <Launcher21KeyStore Condition="'$(LAUNCHER21_KEYSTORE)'!=''">$(LAUNCHER21_KEYSTORE)</Launcher21KeyStore>
+    <Launcher21KeyStore Condition="'$(Launcher21KeyStore)'==''">$(MSBuildProjectDirectory)\..\..\..\Launcher21_Keys\launcher21.keystore</Launcher21KeyStore>
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(Launcher21KeyStore)</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>launcher21</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>env:LAUNCHER21_KEYSTORE_PASS</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>env:LAUNCHER21_KEYSTORE_PASS</AndroidSigningKeyPass>
+    <RuntimeIdentifiers>android-arm;android-arm64</RuntimeIdentifiers>
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <Target Name="Launcher21CheckReleaseSigning" BeforeTargets="_ResolveAndroidSigningKey;SignAndroidPackage" Condition="'$(Configuration)'=='ReleaseWithoutGoogle' Or '$(Configuration)'=='ReleaseWithGoogle'">
+    <Error Condition="!Exists('$(Launcher21KeyStore)')" Text="Release-Keystore nicht gefunden: $(Launcher21KeyStore). Pfad per Umgebungsvariable LAUNCHER21_KEYSTORE setzen." />
+    <Error Condition="'$(LAUNCHER21_KEYSTORE_PASS)'==''" Text="Umgebungsvariable LAUNCHER21_KEYSTORE_PASS (Keystore-Passwort) ist nicht gesetzt." />
+  </Target>
+  <ItemGroup>
+    <None Remove="Launcher21.csproj.Backup %281%29.tmp" />
+    <None Remove="Launcher21.csproj.Backup.tmp" />
+    <None Remove="Resources\anim\blink.xml" />
+    <None Remove="Resources\anim\bounce.xml" />
+    <None Remove="Resources\anim\bounce_quick.xml" />
+    <None Remove="Resources\anim\fade_in.xml" />
+    <None Remove="Resources\anim\fade_in_fast.xml" />
+    <None Remove="Resources\anim\fade_out.xml" />
+    <None Remove="Resources\color\CalendarViewTextLayoutDark.xml" />
+    <None Remove="Resources\color\CalendarViewTextLayoutLight.xml" />
+    <None Remove="Resources\color\ic_launcher_background.xml" />
+    <None Remove="Resources\drawable\AppAll.xml" />
+    <None Remove="Resources\drawable\AppArt.xml" />
+    <None Remove="Resources\drawable\AppBeauty.xml" />
+    <None Remove="Resources\drawable\AppBook.xml" />
+    <None Remove="Resources\drawable\AppCar.xml" />
+    <None Remove="Resources\drawable\AppComic.xml" />
+    <None Remove="Resources\drawable\AppCommunication.xml" />
+    <None Remove="Resources\drawable\AppDating.xml" />
+    <None Remove="Resources\drawable\AppEntertain.xml" />
+    <None Remove="Resources\drawable\AppEvent.xml" />
+    <None Remove="Resources\drawable\AppFavorite.xml" />
+    <None Remove="Resources\drawable\AppFinance.xml" />
+    <None Remove="Resources\drawable\AppFood.xml" />
+    <None Remove="Resources\drawable\AppGame.xml" />
+    <None Remove="Resources\drawable\AppHealth.xml" />
+    <None Remove="Resources\drawable\AppHome.xml" />
+    <None Remove="Resources\drawable\AppLearning.xml" />
+    <None Remove="Resources\drawable\AppLibrary.xml" />
+    <None Remove="Resources\drawable\AppLifestyle.xml" />
+    <None Remove="Resources\drawable\AppMedia.xml" />
+    <None Remove="Resources\drawable\AppMedical.xml" />
+    <None Remove="Resources\drawable\AppMusic.xml" />
+    <None Remove="Resources\drawable\AppNavigation.xml" />
+    <None Remove="Resources\drawable\AppNews.xml" />
+    <None Remove="Resources\drawable\AppOffice.xml" />
+    <None Remove="Resources\drawable\AppParent.xml" />
+    <None Remove="Resources\drawable\AppPersonal.xml" />
+    <None Remove="Resources\drawable\AppPhoto.xml" />
+    <None Remove="Resources\drawable\AppProductivity.xml" />
+    <None Remove="Resources\drawable\AppShopping.xml" />
+    <None Remove="Resources\drawable\AppSocial.xml" />
+    <None Remove="Resources\drawable\AppSport.xml" />
+    <None Remove="Resources\drawable\AppTools.xml" />
+    <None Remove="Resources\drawable\AppTravel.xml" />
+    <None Remove="Resources\drawable\AppVideo.xml" />
+    <None Remove="Resources\drawable\AppWeather.xml" />
+    <None Remove="Resources\drawable\app_icon.png" />
+    <None Remove="Resources\drawable\app_icon_background.xml" />
+    <None Remove="Resources\drawable\app_icon_foreground.xml" />
+    <None Remove="Resources\drawable\BackgroundAlarm.xml" />
+    <None Remove="Resources\drawable\BackgroundSimpleFrame.xml" />
+    <None Remove="Resources\drawable\BackgroundTileShadow01.xml" />
+    <None Remove="Resources\drawable\BackgroundTileShadow02.xml" />
+    <None Remove="Resources\drawable\BackgroundTV.xml" />
+    <None Remove="Resources\drawable\Blank.png" />
+    <None Remove="Resources\drawable\ButtonBackground.xml" />
+    <None Remove="Resources\drawable\CarRear.png" />
+    <None Remove="Resources\drawable\CarSide.png" />
+    <None Remove="Resources\drawable\CheckBox.xml" />
+    <None Remove="Resources\drawable\circle.xml" />
+    <None Remove="Resources\drawable\compassbuttoncalibrate.xml" />
+    <None Remove="Resources\drawable\compassbuttoncompass.xml" />
+    <None Remove="Resources\drawable\compassbuttonhorizon.xml" />
+    <None Remove="Resources\drawable\compassbuttonleveler.xml" />
+    <None Remove="Resources\drawable\compasscrosshair.xml" />
+    <None Remove="Resources\drawable\CompassHorizon.png" />
+    <None Remove="Resources\drawable\CompassHorizonFrame.png" />
+    <None Remove="Resources\drawable\CompassHorizonFrameDark.png" />
+    <None Remove="Resources\drawable\CompassHorizonScale.png" />
+    <None Remove="Resources\drawable\CompassHorizonScaleCenter.png" />
+    <None Remove="Resources\drawable\compasslevelerbackground.xml" />
+    <None Remove="Resources\drawable\compasslevelercrosshair.xml" />
+    <None Remove="Resources\drawable\compasslevelerscale.xml" />
+    <None Remove="Resources\drawable\compassneedle.xml" />
+    <None Remove="Resources\drawable\compassscale.xml" />
+    <None Remove="Resources\drawable\directionferry.xml" />
+    <None Remove="Resources\drawable\directionferrytrain.xml" />
+    <None Remove="Resources\drawable\directionforkleft.xml" />
+    <None Remove="Resources\drawable\directionforkright.xml" />
+    <None Remove="Resources\drawable\directionmerge.xml" />
+    <None Remove="Resources\drawable\directionrampleft.xml" />
+    <None Remove="Resources\drawable\directionrampright.xml" />
+    <None Remove="Resources\drawable\directionroundaboutleft.xml" />
+    <None Remove="Resources\drawable\directionroundaboutright.xml" />
+    <None Remove="Resources\drawable\directionstraight.xml" />
+    <None Remove="Resources\drawable\directionturnleft.xml" />
+    <None Remove="Resources\drawable\directionturnright.xml" />
+    <None Remove="Resources\drawable\directionturnsharpleft.xml" />
+    <None Remove="Resources\drawable\directionturnsharpright.xml" />
+    <None Remove="Resources\drawable\directionturnslightleft.xml" />
+    <None Remove="Resources\drawable\directionturnslightright.xml" />
+    <None Remove="Resources\drawable\directionuturnleft.xml" />
+    <None Remove="Resources\drawable\directionuturnright.xml" />
+    <None Remove="Resources\drawable\drop000.xml" />
+    <None Remove="Resources\drawable\drop010.xml" />
+    <None Remove="Resources\drawable\drop020.xml" />
+    <None Remove="Resources\drawable\drop030.xml" />
+    <None Remove="Resources\drawable\drop040.xml" />
+    <None Remove="Resources\drawable\drop050.xml" />
+    <None Remove="Resources\drawable\drop060.xml" />
+    <None Remove="Resources\drawable\drop070.xml" />
+    <None Remove="Resources\drawable\drop080.xml" />
+    <None Remove="Resources\drawable\drop090.xml" />
+    <None Remove="Resources\drawable\drop100.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_fastforward.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_fullscreen_enter.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_fullscreen_exit.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_next.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_pause.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_play.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_previous.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_repeat_all.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_repeat_off.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_repeat_one.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_rewind.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_shuffle_off.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_shuffle_on.xml" />
+    <None Remove="Resources\drawable\exo_styled_controls_vr.xml" />
+    <None Remove="Resources\drawable\FABAlarm.xml" />
+    <None Remove="Resources\drawable\FABAlarmOff.xml" />
+    <None Remove="Resources\drawable\FABAlarmSnooze.xml" />
+    <None Remove="Resources\drawable\FABApps.xml" />
+    <None Remove="Resources\drawable\FABAppSettings.xml" />
+    <None Remove="Resources\drawable\FABBack.xml" />
+    <None Remove="Resources\drawable\FABBattery0.xml" />
+    <None Remove="Resources\drawable\FABBattery10.xml" />
+    <None Remove="Resources\drawable\FABBattery100.xml" />
+    <None Remove="Resources\drawable\FABBattery20.xml" />
+    <None Remove="Resources\drawable\FABBattery30.xml" />
+    <None Remove="Resources\drawable\FABBattery40.xml" />
+    <None Remove="Resources\drawable\FABBattery50.xml" />
+    <None Remove="Resources\drawable\FABBattery60.xml" />
+    <None Remove="Resources\drawable\FABBattery70.xml" />
+    <None Remove="Resources\drawable\FABBattery80.xml" />
+    <None Remove="Resources\drawable\FABBattery90.xml" />
+    <None Remove="Resources\drawable\FABBike.xml" />
+    <None Remove="Resources\drawable\FABBluetooth.xml" />
+    <None Remove="Resources\drawable\FABBrightness.xml" />
+    <None Remove="Resources\drawable\FABBus.xml" />
+    <None Remove="Resources\drawable\FABCalendar.xml" />
+    <None Remove="Resources\drawable\FABCamera.xml" />
+    <None Remove="Resources\drawable\FABCar.xml" />
+    <None Remove="Resources\drawable\FABClock.xml" />
+    <None Remove="Resources\drawable\FABClose.xml" />
+    <None Remove="Resources\drawable\FABCompass.xml" />
+    <None Remove="Resources\drawable\FABDelete.xml" />
+    <None Remove="Resources\drawable\FABDots.xml" />
+    <None Remove="Resources\drawable\FABDotsVertical.xml" />
+    <None Remove="Resources\drawable\FABEdit.xml" />
+    <None Remove="Resources\drawable\FABEmail.xml" />
+    <None Remove="Resources\drawable\FABEnd.xml" />
+    <None Remove="Resources\drawable\FABFavorites.xml" />
+    <None Remove="Resources\drawable\FABFilter.xml" />
+    <None Remove="Resources\drawable\FABFlashlight.xml" />
+    <None Remove="Resources\drawable\FABFullscreen.xml" />
+    <None Remove="Resources\drawable\FABGroup.xml" />
+    <None Remove="Resources\drawable\FABHome.xml" />
+    <None Remove="Resources\drawable\FABImage.xml" />
+    <None Remove="Resources\drawable\FABInfo.xml" />
+    <None Remove="Resources\drawable\FABMap.xml" />
+    <None Remove="Resources\drawable\FABMapHybrid.xml" />
+    <None Remove="Resources\drawable\FABMapMarkerOff.xml" />
+    <None Remove="Resources\drawable\FABMapPosition.xml" />
+    <None Remove="Resources\drawable\FABMapRoute.xml" />
+    <None Remove="Resources\drawable\FABMapSatellite.xml" />
+    <None Remove="Resources\drawable\FABMapSearch.xml" />
+    <None Remove="Resources\drawable\FABMapTerrain.xml" />
+    <None Remove="Resources\drawable\FABMedia.xml" />
+    <None Remove="Resources\drawable\FABMenu.xml" />
+    <None Remove="Resources\drawable\FABMessage.xml" />
+    <None Remove="Resources\drawable\FABMinus.xml" />
+    <None Remove="Resources\drawable\FABNavigation.xml" />
+    <None Remove="Resources\drawable\FABNews.xml" />
+    <None Remove="Resources\drawable\FABNotes.xml" />
+    <None Remove="Resources\drawable\FABPhone.xml" />
+    <None Remove="Resources\drawable\FABPlus.xml" />
+    <None Remove="Resources\drawable\FABPlusCircle.xml" />
+    <None Remove="Resources\drawable\FABRadio.xml" />
+    <None Remove="Resources\drawable\FABRefresh.xml" />
+    <None Remove="Resources\drawable\FABRoute.xml" />
+    <None Remove="Resources\drawable\FABSave.xml" />
+    <None Remove="Resources\drawable\FABSearch.xml" />
+    <None Remove="Resources\drawable\FABSettings.xml" />
+    <None Remove="Resources\drawable\FABShare.xml" />
+    <None Remove="Resources\drawable\FABSignal.xml" />
+    <None Remove="Resources\drawable\FABSignal0.xml" />
+    <None Remove="Resources\drawable\FABSignal1.xml" />
+    <None Remove="Resources\drawable\FABSignal2.xml" />
+    <None Remove="Resources\drawable\FABSignal3.xml" />
+    <None Remove="Resources\drawable\FABSocialNotes.xml" />
+    <None Remove="Resources\drawable\FABSort.xml" />
+    <None Remove="Resources\drawable\FABSortAlpha.xml" />
+    <None Remove="Resources\drawable\FABSortDate.xml" />
+    <None Remove="Resources\drawable\FABSortRandom.xml" />
+    <None Remove="Resources\drawable\FABSortUsage.xml" />
+    <None Remove="Resources\drawable\FABSortUser.xml" />
+    <None Remove="Resources\drawable\FABSwitch.xml" />
+    <None Remove="Resources\drawable\FABTools.xml" />
+    <None Remove="Resources\drawable\FABTop.xml" />
+    <None Remove="Resources\drawable\FABTransit.xml" />
+    <None Remove="Resources\drawable\FABTV.xml" />
+    <None Remove="Resources\drawable\FABUpCircle.xml" />
+    <None Remove="Resources\drawable\FABWalk.xml" />
+    <None Remove="Resources\drawable\FABWeather.xml" />
+    <None Remove="Resources\drawable\FABWeb.xml" />
+    <None Remove="Resources\drawable\FABWhatsApp.xml" />
+    <None Remove="Resources\drawable\FABWifi.xml" />
+    <None Remove="Resources\drawable\FABWifi0.xml" />
+    <None Remove="Resources\drawable\FABWifi1.xml" />
+    <None Remove="Resources\drawable\FABWifi2.xml" />
+    <None Remove="Resources\drawable\FABWifi3.xml" />
+    <None Remove="Resources\drawable\FABWifi4.xml" />
+    <None Remove="Resources\drawable\FavoriteOff.xml" />
+    <None Remove="Resources\drawable\FavoriteOn.xml" />
+    <None Remove="Resources\drawable\GroupHeader.xml" />
+    <None Remove="Resources\drawable\LaunchScreen.xml" />
+    <None Remove="Resources\drawable\LineBottom.xml" />
+    <None Remove="Resources\drawable\LineBottomSheet.xml" />
+    <None Remove="Resources\drawable\LineBottomThin.xml" />
+    <None Remove="Resources\drawable\LineLeft.xml" />
+    <None Remove="Resources\drawable\LineRight.xml" />
+    <None Remove="Resources\drawable\LineTop.xml" />
+    <None Remove="Resources\drawable\LineTopThin.xml" />
+    <None Remove="Resources\drawable\MediaCinema.xml" />
+    <None Remove="Resources\drawable\MediaNext.xml" />
+    <None Remove="Resources\drawable\MediaNextCircle.xml" />
+    <None Remove="Resources\drawable\MediaPause.xml" />
+    <None Remove="Resources\drawable\MediaPauseCircle.xml" />
+    <None Remove="Resources\drawable\MediaPlay.xml" />
+    <None Remove="Resources\drawable\MediaPlayCircle.xml" />
+    <None Remove="Resources\drawable\MediaPrevious.xml" />
+    <None Remove="Resources\drawable\MediaPreviousCircle.xml" />
+    <None Remove="Resources\drawable\MediaScreenResize.xml" />
+    <None Remove="Resources\drawable\MediaStop.xml" />
+    <None Remove="Resources\drawable\MediaStopCircle.xml" />
+    <None Remove="Resources\drawable\Moon00.png" />
+    <None Remove="Resources\drawable\Moon01.png" />
+    <None Remove="Resources\drawable\Moon02.png" />
+    <None Remove="Resources\drawable\Moon03.png" />
+    <None Remove="Resources\drawable\Moon04.png" />
+    <None Remove="Resources\drawable\Moon05.png" />
+    <None Remove="Resources\drawable\Moon06.png" />
+    <None Remove="Resources\drawable\Moon07.png" />
+    <None Remove="Resources\drawable\Moon08.png" />
+    <None Remove="Resources\drawable\Moon09.png" />
+    <None Remove="Resources\drawable\Moon10.png" />
+    <None Remove="Resources\drawable\Moon11.png" />
+    <None Remove="Resources\drawable\Moon12.png" />
+    <None Remove="Resources\drawable\Moon13.png" />
+    <None Remove="Resources\drawable\Moon14.png" />
+    <None Remove="Resources\drawable\Moon15.png" />
+    <None Remove="Resources\drawable\Moon16.png" />
+    <None Remove="Resources\drawable\Moon17.png" />
+    <None Remove="Resources\drawable\Moon18.png" />
+    <None Remove="Resources\drawable\Moon19.png" />
+    <None Remove="Resources\drawable\Moon20.png" />
+    <None Remove="Resources\drawable\Moon21.png" />
+    <None Remove="Resources\drawable\Moon22.png" />
+    <None Remove="Resources\drawable\Moon23.png" />
+    <None Remove="Resources\drawable\Moon24.png" />
+    <None Remove="Resources\drawable\Moon25.png" />
+    <None Remove="Resources\drawable\Moon26.png" />
+    <None Remove="Resources\drawable\Moon27.png" />
+    <None Remove="Resources\drawable\Moon28.png" />
+    <None Remove="Resources\drawable\NewsAll.xml" />
+    <None Remove="Resources\drawable\NewsCulture.xml" />
+    <None Remove="Resources\drawable\NewsEconomy.xml" />
+    <None Remove="Resources\drawable\NewsPanorama.xml" />
+    <None Remove="Resources\drawable\NewsPolitics.xml" />
+    <None Remove="Resources\drawable\NewsSport.xml" />
+    <None Remove="Resources\drawable\NewsTechnology.xml" />
+    <None Remove="Resources\drawable\NewsTop.xml" />
+    <None Remove="Resources\drawable\Num1.png" />
+    <None Remove="Resources\drawable\Num2.png" />
+    <None Remove="Resources\drawable\pagestyle01land.xml" />
+    <None Remove="Resources\drawable\pagestyle01port.xml" />
+    <None Remove="Resources\drawable\pagestyle02land.xml" />
+    <None Remove="Resources\drawable\pagestyle02port.xml" />
+    <None Remove="Resources\drawable\pagestyle03land.xml" />
+    <None Remove="Resources\drawable\pagestyle03port.xml" />
+    <None Remove="Resources\drawable\pagestyle04land.xml" />
+    <None Remove="Resources\drawable\pagestyle04port.xml" />
+    <None Remove="Resources\drawable\pagestyle05land.xml" />
+    <None Remove="Resources\drawable\pagestyle05port.xml" />
+    <None Remove="Resources\drawable\pagestyle06land.xml" />
+    <None Remove="Resources\drawable\pagestyle06port.xml" />
+    <None Remove="Resources\drawable\pagestyle07land.xml" />
+    <None Remove="Resources\drawable\pagestyle07port.xml" />
+    <None Remove="Resources\drawable\pagestyle08land.xml" />
+    <None Remove="Resources\drawable\pagestyle08port.xml" />
+    <None Remove="Resources\drawable\pagestyle09land.xml" />
+    <None Remove="Resources\drawable\pagestyle09port.xml" />
+    <None Remove="Resources\drawable\pagestyle10land.xml" />
+    <None Remove="Resources\drawable\pagestyle10port.xml" />
+    <None Remove="Resources\drawable\pagestyle11land.xml" />
+    <None Remove="Resources\drawable\pagestyle11port.xml" />
+    <None Remove="Resources\drawable\pagestyle12land.xml" />
+    <None Remove="Resources\drawable\pagestyle12port.xml" />
+    <None Remove="Resources\drawable\pagestyle13land.xml" />
+    <None Remove="Resources\drawable\pagestyle13port.xml" />
+    <None Remove="Resources\drawable\pagestyle14land.xml" />
+    <None Remove="Resources\drawable\pagestyle14port.xml" />
+    <None Remove="Resources\drawable\pagestyle15land.xml" />
+    <None Remove="Resources\drawable\pagestyle15port.xml" />
+    <None Remove="Resources\drawable\pagestyle16land.xml" />
+    <None Remove="Resources\drawable\pagestyle16port.xml" />
+    <None Remove="Resources\drawable\pagestyle17land.xml" />
+    <None Remove="Resources\drawable\pagestyle17port.xml" />
+    <None Remove="Resources\drawable\PlaceAirport.xml" />
+    <None Remove="Resources\drawable\PlaceAttraction.xml" />
+    <None Remove="Resources\drawable\PlaceBakery.xml" />
+    <None Remove="Resources\drawable\PlaceBar.xml" />
+    <None Remove="Resources\drawable\PlaceBus.xml" />
+    <None Remove="Resources\drawable\PlaceBusses.xml" />
+    <None Remove="Resources\drawable\PlaceCafe.xml" />
+    <None Remove="Resources\drawable\PlaceCamping.xml" />
+    <None Remove="Resources\drawable\PlaceClub.xml" />
+    <None Remove="Resources\drawable\PlaceDelivery.xml" />
+    <None Remove="Resources\drawable\PlaceDentist.xml" />
+    <None Remove="Resources\drawable\PlaceDestination.xml" />
+    <None Remove="Resources\drawable\PlaceDoctor.xml" />
+    <None Remove="Resources\drawable\PlaceDrugstore.xml" />
+    <None Remove="Resources\drawable\PlaceForest.xml" />
+    <None Remove="Resources\drawable\PlaceGasStation.xml" />
+    <None Remove="Resources\drawable\PlaceHospital.xml" />
+    <None Remove="Resources\drawable\PlaceHotel.xml" />
+    <None Remove="Resources\drawable\PlaceMarker.png" />
+    <None Remove="Resources\drawable\placemarker.xml" />
+    <None Remove="Resources\drawable\PlaceMovieTheater.xml" />
+    <None Remove="Resources\drawable\PlaceMuseum.xml" />
+    <None Remove="Resources\drawable\PlaceParking.xml" />
+    <None Remove="Resources\drawable\PlacePharmacy.xml" />
+    <None Remove="Resources\drawable\PlacePolice.xml" />
+    <None Remove="Resources\drawable\PlaceRepair.xml" />
+    <None Remove="Resources\drawable\PlaceRestaurant.xml" />
+    <None Remove="Resources\drawable\PlaceStadium.xml" />
+    <None Remove="Resources\drawable\PlaceStart.xml" />
+    <None Remove="Resources\drawable\PlaceStore.xml" />
+    <None Remove="Resources\drawable\PlaceSubway.xml" />
+    <None Remove="Resources\drawable\PlaceSupermarket.xml" />
+    <None Remove="Resources\drawable\PlaceTakeAway.xml" />
+    <None Remove="Resources\drawable\PlaceTaxi.xml" />
+    <None Remove="Resources\drawable\PlaceTrain.xml" />
+    <None Remove="Resources\drawable\PlaceZoo.xml" />
+    <None Remove="Resources\drawable\rain000.xml" />
+    <None Remove="Resources\drawable\rain010.xml" />
+    <None Remove="Resources\drawable\rain020.xml" />
+    <None Remove="Resources\drawable\rain030.xml" />
+    <None Remove="Resources\drawable\rain040.xml" />
+    <None Remove="Resources\drawable\rain050.xml" />
+    <None Remove="Resources\drawable\rain060.xml" />
+    <None Remove="Resources\drawable\rain070.xml" />
+    <None Remove="Resources\drawable\rain080.xml" />
+    <None Remove="Resources\drawable\rain090.xml" />
+    <None Remove="Resources\drawable\rain100.xml" />
+    <None Remove="Resources\drawable\sunrise.xml" />
+    <None Remove="Resources\drawable\sunset.xml" />
+    <None Remove="Resources\drawable\tilebackground00.xml" />
+    <None Remove="Resources\drawable\tilebackground01.xml" />
+    <None Remove="Resources\drawable\tilebackground02.xml" />
+    <None Remove="Resources\drawable\tilebackground03.xml" />
+    <None Remove="Resources\drawable\tilebackground04.xml" />
+    <None Remove="Resources\drawable\tilebackground05.xml" />
+    <None Remove="Resources\drawable\tilebackground06.xml" />
+    <None Remove="Resources\drawable\tilebackground07.xml" />
+    <None Remove="Resources\drawable\tilebackground08.xml" />
+    <None Remove="Resources\drawable\tilebackground09.xml" />
+    <None Remove="Resources\drawable\tilebackground10.xml" />
+    <None Remove="Resources\drawable\tileshadow.9.png" />
+    <None Remove="Resources\drawable\tileshadow00.9.png" />
+    <None Remove="Resources\drawable\tileshadow01.9.png" />
+    <None Remove="Resources\drawable\tileshadow02.9.png" />
+    <None Remove="Resources\drawable\tileshadow03.9.png" />
+    <None Remove="Resources\drawable\tileshadow04.9.png" />
+    <None Remove="Resources\drawable\tileshadow05.9.png" />
+    <None Remove="Resources\drawable\tileshadow06.9.png" />
+    <None Remove="Resources\drawable\tileshadow07.9.png" />
+    <None Remove="Resources\drawable\tileshadow08.9.png" />
+    <None Remove="Resources\drawable\tileshadow09.9.png" />
+    <None Remove="Resources\drawable\tileshadow10.9.png" />
+    <None Remove="Resources\drawable\time005.xml" />
+    <None Remove="Resources\drawable\time010.xml" />
+    <None Remove="Resources\drawable\time015.xml" />
+    <None Remove="Resources\drawable\time020.xml" />
+    <None Remove="Resources\drawable\time025.xml" />
+    <None Remove="Resources\drawable\time030.xml" />
+    <None Remove="Resources\drawable\time035.xml" />
+    <None Remove="Resources\drawable\time040.xml" />
+    <None Remove="Resources\drawable\time045.xml" />
+    <None Remove="Resources\drawable\time050.xml" />
+    <None Remove="Resources\drawable\time055.xml" />
+    <None Remove="Resources\drawable\time060.xml" />
+    <None Remove="Resources\drawable\time065.xml" />
+    <None Remove="Resources\drawable\time070.xml" />
+    <None Remove="Resources\drawable\time075.xml" />
+    <None Remove="Resources\drawable\time080.xml" />
+    <None Remove="Resources\drawable\time085.xml" />
+    <None Remove="Resources\drawable\time090.xml" />
+    <None Remove="Resources\drawable\time095.xml" />
+    <None Remove="Resources\drawable\time100.xml" />
+    <None Remove="Resources\drawable\time105.xml" />
+    <None Remove="Resources\drawable\time110.xml" />
+    <None Remove="Resources\drawable\time115.xml" />
+    <None Remove="Resources\drawable\time120.xml" />
+    <None Remove="Resources\drawable\timeadvent1.xml" />
+    <None Remove="Resources\drawable\timeadvent2.xml" />
+    <None Remove="Resources\drawable\timeadvent3.xml" />
+    <None Remove="Resources\drawable\timeadvent4.xml" />
+    <None Remove="Resources\drawable\timealarm.xml" />
+    <None Remove="Resources\drawable\timeanniversary.xml" />
+    <None Remove="Resources\drawable\timebirthday.xml" />
+    <None Remove="Resources\drawable\timecal01.xml" />
+    <None Remove="Resources\drawable\timecal02.xml" />
+    <None Remove="Resources\drawable\timecal03.xml" />
+    <None Remove="Resources\drawable\timecal04.xml" />
+    <None Remove="Resources\drawable\timecal05.xml" />
+    <None Remove="Resources\drawable\timecal06.xml" />
+    <None Remove="Resources\drawable\timecal07.xml" />
+    <None Remove="Resources\drawable\timecal08.xml" />
+    <None Remove="Resources\drawable\timecal09.xml" />
+    <None Remove="Resources\drawable\timecal10.xml" />
+    <None Remove="Resources\drawable\timecal11.xml" />
+    <None Remove="Resources\drawable\timecal12.xml" />
+    <None Remove="Resources\drawable\timecal13.xml" />
+    <None Remove="Resources\drawable\timecal14.xml" />
+    <None Remove="Resources\drawable\timecal15.xml" />
+    <None Remove="Resources\drawable\timecal16.xml" />
+    <None Remove="Resources\drawable\timecal17.xml" />
+    <None Remove="Resources\drawable\timecal18.xml" />
+    <None Remove="Resources\drawable\timecal19.xml" />
+    <None Remove="Resources\drawable\timecal20.xml" />
+    <None Remove="Resources\drawable\timecal21.xml" />
+    <None Remove="Resources\drawable\timecal22.xml" />
+    <None Remove="Resources\drawable\timecal23.xml" />
+    <None Remove="Resources\drawable\timecal24.xml" />
+    <None Remove="Resources\drawable\timecal25.xml" />
+    <None Remove="Resources\drawable\timecal26.xml" />
+    <None Remove="Resources\drawable\timecal27.xml" />
+    <None Remove="Resources\drawable\timecal28.xml" />
+    <None Remove="Resources\drawable\timecal29.xml" />
+    <None Remove="Resources\drawable\timecal30.xml" />
+    <None Remove="Resources\drawable\timecal31.xml" />
+    <None Remove="Resources\drawable\timecalempty.xml" />
+    <None Remove="Resources\drawable\timecalendar.xml" />
+    <None Remove="Resources\drawable\TimeCalMarker.png" />
+    <None Remove="Resources\drawable\timecar.xml" />
+    <None Remove="Resources\drawable\timecarnival.xml" />
+    <None Remove="Resources\drawable\timechrist.xml" />
+    <None Remove="Resources\drawable\timechristmas.xml" />
+    <None Remove="Resources\drawable\timecinema.xml" />
+    <None Remove="Resources\drawable\timeclock.xml" />
+    <None Remove="Resources\drawable\timeconcert.xml" />
+    <None Remove="Resources\drawable\timedoctor.xml" />
+    <None Remove="Resources\drawable\timeeaster.xml" />
+    <None Remove="Resources\drawable\timefather.xml" />
+    <None Remove="Resources\drawable\timeflight.xml" />
+    <None Remove="Resources\drawable\timehalloween.xml" />
+    <None Remove="Resources\drawable\timehospital.xml" />
+    <None Remove="Resources\drawable\timelunch.xml" />
+    <None Remove="Resources\drawable\timemaintenance.xml" />
+    <None Remove="Resources\drawable\timemarriage.xml" />
+    <None Remove="Resources\drawable\timemartin.xml" />
+    <None Remove="Resources\drawable\timemother.xml" />
+    <None Remove="Resources\drawable\timenewyear.xml" />
+    <None Remove="Resources\drawable\timesanta.xml" />
+    <None Remove="Resources\drawable\timestopwatch.xml" />
+    <None Remove="Resources\drawable\timesylvester.xml" />
+    <None Remove="Resources\drawable\timetheater.xml" />
+    <None Remove="Resources\drawable\timetimer.xml" />
+    <None Remove="Resources\drawable\timetraining.xml" />
+    <None Remove="Resources\drawable\timetravel.xml" />
+    <None Remove="Resources\drawable\timevacation.xml" />
+    <None Remove="Resources\drawable\timevalentine.xml" />
+    <None Remove="Resources\drawable\tv_dark_3sat.xml" />
+    <None Remove="Resources\drawable\tv_dark_anixetv.xml" />
+    <None Remove="Resources\drawable\tv_dark_ardalpha.xml" />
+    <None Remove="Resources\drawable\tv_dark_arte.xml" />
+    <None Remove="Resources\drawable\tv_dark_bildtv.xml" />
+    <None Remove="Resources\drawable\tv_dark_bloombergtv.xml" />
+    <None Remove="Resources\drawable\tv_dark_br.xml" />
+    <None Remove="Resources\drawable\tv_dark_cbnnews.xml" />
+    <None Remove="Resources\drawable\tv_dark_daserste.xml" />
+    <None Remove="Resources\drawable\tv_dark_default.xml" />
+    <None Remove="Resources\drawable\tv_dark_deluxemusic.xml" />
+    <None Remove="Resources\drawable\tv_dark_deutschewelle.xml" />
+    <None Remove="Resources\drawable\tv_dark_deutschewelletv.xml" />
+    <None Remove="Resources\drawable\tv_dark_dmfernsehen.xml" />
+    <None Remove="Resources\drawable\tv_dark_eotv.xml" />
+    <None Remove="Resources\drawable\tv_dark_healthtv.xml" />
+    <None Remove="Resources\drawable\tv_dark_hr.xml" />
+    <None Remove="Resources\drawable\tv_dark_kika.xml" />
+    <None Remove="Resources\drawable\tv_dark_kronehittv.xml" />
+    <None Remove="Resources\drawable\tv_dark_mdr.xml" />
+    <None Remove="Resources\drawable\tv_dark_mtv.xml" />
+    <None Remove="Resources\drawable\tv_dark_muxxtv.xml" />
+    <None Remove="Resources\drawable\tv_dark_mytvplus.xml" />
+    <None Remove="Resources\drawable\tv_dark_ndr.xml" />
+    <None Remove="Resources\drawable\tv_dark_nickelodeon.xml" />
+    <None Remove="Resources\drawable\tv_dark_oe24tv.xml" />
+    <None Remove="Resources\drawable\tv_dark_one.xml" />
+    <None Remove="Resources\drawable\tv_dark_orf.xml" />
+    <None Remove="Resources\drawable\tv_dark_orf1.xml" />
+    <None Remove="Resources\drawable\tv_dark_orf2.xml" />
+    <None Remove="Resources\drawable\tv_dark_orf3.xml" />
+    <None Remove="Resources\drawable\tv_dark_phonix.xml" />
+    <None Remove="Resources\drawable\tv_dark_radiobrementv.xml" />
+    <None Remove="Resources\drawable\tv_dark_rbb.xml" />
+    <None Remove="Resources\drawable\tv_dark_schlagerdeluxe.xml" />
+    <None Remove="Resources\drawable\tv_dark_servustv.xml" />
+    <None Remove="Resources\drawable\tv_dark_sportschau.xml" />
+    <None Remove="Resources\drawable\tv_dark_sr.xml" />
+    <None Remove="Resources\drawable\tv_dark_swr.xml" />
+    <None Remove="Resources\drawable\tv_dark_tagesschau24.xml" />
+    <None Remove="Resources\drawable\tv_dark_wdr.xml" />
+    <None Remove="Resources\drawable\tv_dark_welttv.xml" />
+    <None Remove="Resources\drawable\tv_dark_zdf.xml" />
+    <None Remove="Resources\drawable\tv_dark_zdfinfo.xml" />
+    <None Remove="Resources\drawable\tv_dark_zdfneo.xml" />
+    <None Remove="Resources\drawable\tv_light_3sat.xml" />
+    <None Remove="Resources\drawable\tv_light_anixetv.xml" />
+    <None Remove="Resources\drawable\tv_light_ardalpha.xml" />
+    <None Remove="Resources\drawable\tv_light_arte.xml" />
+    <None Remove="Resources\drawable\tv_light_bildtv.xml" />
+    <None Remove="Resources\drawable\tv_light_bloombergtv.xml" />
+    <None Remove="Resources\drawable\tv_light_br.xml" />
+    <None Remove="Resources\drawable\tv_light_cbnnews.xml" />
+    <None Remove="Resources\drawable\tv_light_daserste.xml" />
+    <None Remove="Resources\drawable\tv_light_default.xml" />
+    <None Remove="Resources\drawable\tv_light_deluxemusic.xml" />
+    <None Remove="Resources\drawable\tv_light_deutschewelle.xml" />
+    <None Remove="Resources\drawable\tv_light_deutschewelletv.xml" />
+    <None Remove="Resources\drawable\tv_light_dmfernsehen.xml" />
+    <None Remove="Resources\drawable\tv_light_eotv.xml" />
+    <None Remove="Resources\drawable\tv_light_healthtv.xml" />
+    <None Remove="Resources\drawable\tv_light_hr.xml" />
+    <None Remove="Resources\drawable\tv_light_kika.xml" />
+    <None Remove="Resources\drawable\tv_light_kronehittv.xml" />
+    <None Remove="Resources\drawable\tv_light_mdr.xml" />
+    <None Remove="Resources\drawable\tv_light_mtv.xml" />
+    <None Remove="Resources\drawable\tv_light_muxxtv.xml" />
+    <None Remove="Resources\drawable\tv_light_mytvplus.xml" />
+    <None Remove="Resources\drawable\tv_light_ndr.xml" />
+    <None Remove="Resources\drawable\tv_light_nickelodeon.xml" />
+    <None Remove="Resources\drawable\tv_light_oe24tv.xml" />
+    <None Remove="Resources\drawable\tv_light_one.xml" />
+    <None Remove="Resources\drawable\tv_light_orf.xml" />
+    <None Remove="Resources\drawable\tv_light_orf1.xml" />
+    <None Remove="Resources\drawable\tv_light_orf2.xml" />
+    <None Remove="Resources\drawable\tv_light_orf3.xml" />
+    <None Remove="Resources\drawable\tv_light_phonix.xml" />
+    <None Remove="Resources\drawable\tv_light_radiobrementv.xml" />
+    <None Remove="Resources\drawable\tv_light_rbb.xml" />
+    <None Remove="Resources\drawable\tv_light_schlagerdeluxe.xml" />
+    <None Remove="Resources\drawable\tv_light_servustv.xml" />
+    <None Remove="Resources\drawable\tv_light_sportschau.xml" />
+    <None Remove="Resources\drawable\tv_light_sr.xml" />
+    <None Remove="Resources\drawable\tv_light_swr.xml" />
+    <None Remove="Resources\drawable\tv_light_tagesschau24.xml" />
+    <None Remove="Resources\drawable\tv_light_wdr.xml" />
+    <None Remove="Resources\drawable\tv_light_welttv.xml" />
+    <None Remove="Resources\drawable\tv_light_zdf.xml" />
+    <None Remove="Resources\drawable\tv_light_zdfinfo.xml" />
+    <None Remove="Resources\drawable\tv_light_zdfneo.xml" />
+    <None Remove="Resources\drawable\weather200.xml" />
+    <None Remove="Resources\drawable\weather201.xml" />
+    <None Remove="Resources\drawable\weather202.xml" />
+    <None Remove="Resources\drawable\weather210.xml" />
+    <None Remove="Resources\drawable\weather211.xml" />
+    <None Remove="Resources\drawable\weather212.xml" />
+    <None Remove="Resources\drawable\weather221.xml" />
+    <None Remove="Resources\drawable\weather230.xml" />
+    <None Remove="Resources\drawable\weather231.xml" />
+    <None Remove="Resources\drawable\weather232.xml" />
+    <None Remove="Resources\drawable\weather300.xml" />
+    <None Remove="Resources\drawable\weather301.xml" />
+    <None Remove="Resources\drawable\weather302.xml" />
+    <None Remove="Resources\drawable\weather310.xml" />
+    <None Remove="Resources\drawable\weather311.xml" />
+    <None Remove="Resources\drawable\weather312.xml" />
+    <None Remove="Resources\drawable\weather313.xml" />
+    <None Remove="Resources\drawable\weather314.xml" />
+    <None Remove="Resources\drawable\weather321.xml" />
+    <None Remove="Resources\drawable\weather500.xml" />
+    <None Remove="Resources\drawable\weather500n.xml" />
+    <None Remove="Resources\drawable\weather501.xml" />
+    <None Remove="Resources\drawable\weather501n.xml" />
+    <None Remove="Resources\drawable\weather502.xml" />
+    <None Remove="Resources\drawable\weather502n.xml" />
+    <None Remove="Resources\drawable\weather503.xml" />
+    <None Remove="Resources\drawable\weather503n.xml" />
+    <None Remove="Resources\drawable\weather504.xml" />
+    <None Remove="Resources\drawable\weather504n.xml" />
+    <None Remove="Resources\drawable\weather511.xml" />
+    <None Remove="Resources\drawable\weather520.xml" />
+    <None Remove="Resources\drawable\weather521.xml" />
+    <None Remove="Resources\drawable\weather522.xml" />
+    <None Remove="Resources\drawable\weather531.xml" />
+    <None Remove="Resources\drawable\weather600.xml" />
+    <None Remove="Resources\drawable\weather601.xml" />
+    <None Remove="Resources\drawable\weather602.xml" />
+    <None Remove="Resources\drawable\weather611.xml" />
+    <None Remove="Resources\drawable\weather612.xml" />
+    <None Remove="Resources\drawable\weather613.xml" />
+    <None Remove="Resources\drawable\weather615.xml" />
+    <None Remove="Resources\drawable\weather616.xml" />
+    <None Remove="Resources\drawable\weather620.xml" />
+    <None Remove="Resources\drawable\weather621.xml" />
+    <None Remove="Resources\drawable\weather622.xml" />
+    <None Remove="Resources\drawable\weather701.xml" />
+    <None Remove="Resources\drawable\weather711.xml" />
+    <None Remove="Resources\drawable\weather721.xml" />
+    <None Remove="Resources\drawable\weather731.xml" />
+    <None Remove="Resources\drawable\weather741.xml" />
+    <None Remove="Resources\drawable\weather751.xml" />
+    <None Remove="Resources\drawable\weather761.xml" />
+    <None Remove="Resources\drawable\weather762.xml" />
+    <None Remove="Resources\drawable\weather771.xml" />
+    <None Remove="Resources\drawable\weather781.xml" />
+    <None Remove="Resources\drawable\weather800.xml" />
+    <None Remove="Resources\drawable\weather800n.xml" />
+    <None Remove="Resources\drawable\weather801.xml" />
+    <None Remove="Resources\drawable\weather801n.xml" />
+    <None Remove="Resources\drawable\weather802.xml" />
+    <None Remove="Resources\drawable\weather802n.xml" />
+    <None Remove="Resources\drawable\weather803.xml" />
+    <None Remove="Resources\drawable\weather803n.xml" />
+    <None Remove="Resources\drawable\weather804.xml" />
+    <None Remove="Resources\drawable\weatherhumidity.xml" />
+    <None Remove="Resources\drawable\weatherpressure.xml" />
+    <None Remove="Resources\drawable\weathertest.png" />
+    <None Remove="Resources\drawable\wind.xml" />
+    <None Remove="Resources\drawable\WP01.png" />
+    <None Remove="Resources\drawable\WP02.png" />
+    <None Remove="Resources\drawable\WP03.png" />
+    <None Remove="Resources\drawable\WP04.png" />
+    <None Remove="Resources\drawable\wsymbol_0001.xml" />
+    <None Remove="Resources\drawable\wsymbol_0001m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0002.xml" />
+    <None Remove="Resources\drawable\wsymbol_0002m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0003.xml" />
+    <None Remove="Resources\drawable\wsymbol_0003m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0004.xml" />
+    <None Remove="Resources\drawable\wsymbol_0004m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0005.xml" />
+    <None Remove="Resources\drawable\wsymbol_0005m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0006.xml" />
+    <None Remove="Resources\drawable\wsymbol_0006m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0007.xml" />
+    <None Remove="Resources\drawable\wsymbol_0007m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0008.xml" />
+    <None Remove="Resources\drawable\wsymbol_0008m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0009.xml" />
+    <None Remove="Resources\drawable\wsymbol_0009m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0010.xml" />
+    <None Remove="Resources\drawable\wsymbol_0010m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0011.xml" />
+    <None Remove="Resources\drawable\wsymbol_0011m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0012.xml" />
+    <None Remove="Resources\drawable\wsymbol_0012m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0013.xml" />
+    <None Remove="Resources\drawable\wsymbol_0013m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0014.xml" />
+    <None Remove="Resources\drawable\wsymbol_0014m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0015.xml" />
+    <None Remove="Resources\drawable\wsymbol_0015m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0016.xml" />
+    <None Remove="Resources\drawable\wsymbol_0016m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0017.xml" />
+    <None Remove="Resources\drawable\wsymbol_0017m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0018.xml" />
+    <None Remove="Resources\drawable\wsymbol_0018m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0019.xml" />
+    <None Remove="Resources\drawable\wsymbol_0019m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0020.xml" />
+    <None Remove="Resources\drawable\wsymbol_0020m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0021.xml" />
+    <None Remove="Resources\drawable\wsymbol_0021m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0022.xml" />
+    <None Remove="Resources\drawable\wsymbol_0022m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0023.xml" />
+    <None Remove="Resources\drawable\wsymbol_0023m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0024.xml" />
+    <None Remove="Resources\drawable\wsymbol_0024m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0025.xml" />
+    <None Remove="Resources\drawable\wsymbol_0025m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0026.xml" />
+    <None Remove="Resources\drawable\wsymbol_0026m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0027.xml" />
+    <None Remove="Resources\drawable\wsymbol_0027m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0028.xml" />
+    <None Remove="Resources\drawable\wsymbol_0028m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0029.xml" />
+    <None Remove="Resources\drawable\wsymbol_0029m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0030.xml" />
+    <None Remove="Resources\drawable\wsymbol_0030m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0031.xml" />
+    <None Remove="Resources\drawable\wsymbol_0031m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0032.xml" />
+    <None Remove="Resources\drawable\wsymbol_0032m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0033.xml" />
+    <None Remove="Resources\drawable\wsymbol_0033m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0034.xml" />
+    <None Remove="Resources\drawable\wsymbol_0034m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0035.xml" />
+    <None Remove="Resources\drawable\wsymbol_0035m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0036.xml" />
+    <None Remove="Resources\drawable\wsymbol_0036m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0037.xml" />
+    <None Remove="Resources\drawable\wsymbol_0037m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0038.xml" />
+    <None Remove="Resources\drawable\wsymbol_0038m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0039.xml" />
+    <None Remove="Resources\drawable\wsymbol_0039m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0040.xml" />
+    <None Remove="Resources\drawable\wsymbol_0040m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0041.xml" />
+    <None Remove="Resources\drawable\wsymbol_0041m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0042.xml" />
+    <None Remove="Resources\drawable\wsymbol_0042m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0043.xml" />
+    <None Remove="Resources\drawable\wsymbol_0043m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0044.xml" />
+    <None Remove="Resources\drawable\wsymbol_0044m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0045.xml" />
+    <None Remove="Resources\drawable\wsymbol_0045m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0046.xml" />
+    <None Remove="Resources\drawable\wsymbol_0046m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0047.xml" />
+    <None Remove="Resources\drawable\wsymbol_0047m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0048.xml" />
+    <None Remove="Resources\drawable\wsymbol_0048m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0049.xml" />
+    <None Remove="Resources\drawable\wsymbol_0049m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0050.xml" />
+    <None Remove="Resources\drawable\wsymbol_0050m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0051.xml" />
+    <None Remove="Resources\drawable\wsymbol_0051m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0052.xml" />
+    <None Remove="Resources\drawable\wsymbol_0052m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0053.xml" />
+    <None Remove="Resources\drawable\wsymbol_0053m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0054.xml" />
+    <None Remove="Resources\drawable\wsymbol_0054m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0055.xml" />
+    <None Remove="Resources\drawable\wsymbol_0055m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0056.xml" />
+    <None Remove="Resources\drawable\wsymbol_0056m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0057.xml" />
+    <None Remove="Resources\drawable\wsymbol_0057m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0058.xml" />
+    <None Remove="Resources\drawable\wsymbol_0058m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0059.xml" />
+    <None Remove="Resources\drawable\wsymbol_0059m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0060.xml" />
+    <None Remove="Resources\drawable\wsymbol_0060m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0061.xml" />
+    <None Remove="Resources\drawable\wsymbol_0061m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0062.xml" />
+    <None Remove="Resources\drawable\wsymbol_0062m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0063.xml" />
+    <None Remove="Resources\drawable\wsymbol_0063m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0064.xml" />
+    <None Remove="Resources\drawable\wsymbol_0064m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0065.xml" />
+    <None Remove="Resources\drawable\wsymbol_0065m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0066.xml" />
+    <None Remove="Resources\drawable\wsymbol_0066m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0067.xml" />
+    <None Remove="Resources\drawable\wsymbol_0067m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0068.xml" />
+    <None Remove="Resources\drawable\wsymbol_0068m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0069.xml" />
+    <None Remove="Resources\drawable\wsymbol_0069m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0070.xml" />
+    <None Remove="Resources\drawable\wsymbol_0070m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0071.xml" />
+    <None Remove="Resources\drawable\wsymbol_0071m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0072.xml" />
+    <None Remove="Resources\drawable\wsymbol_0072m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0073.xml" />
+    <None Remove="Resources\drawable\wsymbol_0073m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0074.xml" />
+    <None Remove="Resources\drawable\wsymbol_0074m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0075.xml" />
+    <None Remove="Resources\drawable\wsymbol_0075m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0076.xml" />
+    <None Remove="Resources\drawable\wsymbol_0076m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0077.xml" />
+    <None Remove="Resources\drawable\wsymbol_0077m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0078.xml" />
+    <None Remove="Resources\drawable\wsymbol_0078m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0079.xml" />
+    <None Remove="Resources\drawable\wsymbol_0079m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0080.xml" />
+    <None Remove="Resources\drawable\wsymbol_0080m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0081.xml" />
+    <None Remove="Resources\drawable\wsymbol_0081m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0082.xml" />
+    <None Remove="Resources\drawable\wsymbol_0082m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0083.xml" />
+    <None Remove="Resources\drawable\wsymbol_0083m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0084.xml" />
+    <None Remove="Resources\drawable\wsymbol_0084m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0085.xml" />
+    <None Remove="Resources\drawable\wsymbol_0085m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0086.xml" />
+    <None Remove="Resources\drawable\wsymbol_0086m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0087.xml" />
+    <None Remove="Resources\drawable\wsymbol_0087m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0088.xml" />
+    <None Remove="Resources\drawable\wsymbol_0088m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0089.xml" />
+    <None Remove="Resources\drawable\wsymbol_0089m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0090.xml" />
+    <None Remove="Resources\drawable\wsymbol_0090m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0091.xml" />
+    <None Remove="Resources\drawable\wsymbol_0091m.xml" />
+    <None Remove="Resources\drawable\wsymbol_0999.xml" />
+    <None Remove="Resources\drawable\wsymbol_0999m.xml" />
+    <None Remove="Resources\font\akayakanadaka.ttf" />
+    <None Remove="Resources\font\aldrich.ttf" />
+    <None Remove="Resources\font\andika.ttf" />
+    <None Remove="Resources\font\anuphan.ttf" />
+    <None Remove="Resources\font\bonbon.ttf" />
+    <None Remove="Resources\font\brawler.ttf" />
+    <None Remove="Resources\font\carme.ttf" />
+    <None Remove="Resources\font\cutivemono.ttf" />
+    <None Remove="Resources\font\dekko.ttf" />
+    <None Remove="Resources\font\didactgothic.ttf" />
+    <None Remove="Resources\font\family_akayakanadaka.xml" />
+    <None Remove="Resources\font\family_aldrich.xml" />
+    <None Remove="Resources\font\family_andika.xml" />
+    <None Remove="Resources\font\family_anuphan.xml" />
+    <None Remove="Resources\font\family_bonbon.xml" />
+    <None Remove="Resources\font\family_brawler.xml" />
+    <None Remove="Resources\font\family_carme.xml" />
+    <None Remove="Resources\font\family_cutivemono.xml" />
+    <None Remove="Resources\font\family_dekko.xml" />
+    <None Remove="Resources\font\family_didactgothic.xml" />
+    <None Remove="Resources\font\family_frankruhllibre.xml" />
+    <None Remove="Resources\font\family_griffy.xml" />
+    <None Remove="Resources\font\family_gruppo.xml" />
+    <None Remove="Resources\font\family_inconsolata.xml" />
+    <None Remove="Resources\font\family_indieflower.xml" />
+    <None Remove="Resources\font\family_kumbhsans.xml" />
+    <None Remove="Resources\font\family_lexendexa.xml" />
+    <None Remove="Resources\font\family_lora.xml" />
+    <None Remove="Resources\font\family_merriweather.xml" />
+    <None Remove="Resources\font\family_montserrat.xml" />
+    <None Remove="Resources\font\family_montserratalternates.xml" />
+    <None Remove="Resources\font\family_nanumgothic.xml" />
+    <None Remove="Resources\font\family_nanumpenscript.xml" />
+    <None Remove="Resources\font\family_pavanam.xml" />
+    <None Remove="Resources\font\family_playfairdisplay.xml" />
+    <None Remove="Resources\font\family_poiretone.xml" />
+    <None Remove="Resources\font\family_quicksand.xml" />
+    <None Remove="Resources\font\family_robotolight.xml" />
+    <None Remove="Resources\font\family_robotoregular.xml" />
+    <None Remove="Resources\font\family_robotothin.xml" />
+    <None Remove="Resources\font\family_rugeboogie.xml" />
+    <None Remove="Resources\font\family_snippet.xml" />
+    <None Remove="Resources\font\family_sofiasanscondensed.xml" />
+    <None Remove="Resources\font\family_specialelite.xml" />
+    <None Remove="Resources\font\family_worksans.xml" />
+    <None Remove="Resources\font\frankruhllibre.ttf" />
+    <None Remove="Resources\font\griffy.ttf" />
+    <None Remove="Resources\font\gruppo.ttf" />
+    <None Remove="Resources\font\inconsolata.ttf" />
+    <None Remove="Resources\font\indieflower.ttf" />
+    <None Remove="Resources\font\kumbhsans.ttf" />
+    <None Remove="Resources\font\lexendexa.ttf" />
+    <None Remove="Resources\font\lora.ttf" />
+    <None Remove="Resources\font\merriweather.ttf" />
+    <None Remove="Resources\font\montserrat.ttf" />
+    <None Remove="Resources\font\montserratalternates.ttf" />
+    <None Remove="Resources\font\nanumgothic.ttf" />
+    <None Remove="Resources\font\nanumpenscript.ttf" />
+    <None Remove="Resources\font\pavanam.ttf" />
+    <None Remove="Resources\font\playfairdisplay.ttf" />
+    <None Remove="Resources\font\poiretone.ttf" />
+    <None Remove="Resources\font\quicksand.ttf" />
+    <None Remove="Resources\font\robotobold.ttf" />
+    <None Remove="Resources\font\robotobolditalic.ttf" />
+    <None Remove="Resources\font\robotoitalic.ttf" />
+    <None Remove="Resources\font\robotolight.ttf" />
+    <None Remove="Resources\font\robotolightitalic.ttf" />
+    <None Remove="Resources\font\robotoregular.ttf" />
+    <None Remove="Resources\font\robotothin.ttf" />
+    <None Remove="Resources\font\robotothinitalic.ttf" />
+    <None Remove="Resources\font\rugeboogie.ttf" />
+    <None Remove="Resources\font\snippet.ttf" />
+    <None Remove="Resources\font\sofiasanscondensed.ttf" />
+    <None Remove="Resources\font\specialelite.ttf" />
+    <None Remove="Resources\font\worksans.ttf" />
+    <None Remove="Resources\layout\Application.xml" />
+    <None Remove="Resources\layout\ApplicationApps.xml" />
+    <None Remove="Resources\layout\ApplicationAppsBottomSheet.xml" />
+    <None Remove="Resources\layout\ApplicationAppsCard.xml" />
+    <None Remove="Resources\layout\ApplicationAppsGroupCard.xml" />
+    <None Remove="Resources\layout\ApplicationWeb.xml" />
+    <None Remove="Resources\layout\App_ActivityMain.xml" />
+    <None Remove="Resources\layout\App_ContentMain.xml" />
+    <None Remove="Resources\layout\App_SplashScreen.xml" />
+    <None Remove="Resources\layout\Home.xml" />
+    <None Remove="Resources\layout\HomeSlideshow.xml" />
+    <None Remove="Resources\layout\HomeStart.xml" />
+    <None Remove="Resources\layout\HomeStartClockConnectivity.xml" />
+    <None Remove="Resources\layout\HomeStartClockLayoutModern.xml" />
+    <None Remove="Resources\layout\HomeStartClockLayoutStandard.xml" />
+    <None Remove="Resources\layout\HomeStartClockNotifications.xml" />
+    <None Remove="Resources\layout\HomeStartClockSunMoon.xml" />
+    <None Remove="Resources\layout\HomeStartClockWeather.xml" />
+    <None Remove="Resources\layout\HomeStartSlideshow.xml" />
+    <None Remove="Resources\layout\HomeTimer.xml" />
+    <None Remove="Resources\layout\Info.xml" />
+    <None Remove="Resources\layout\InfoCalendar.xml" />
+    <None Remove="Resources\layout\InfoCalendarBottomSheet.xml" />
+    <None Remove="Resources\layout\InfoCalendarCard.xml" />
+    <None Remove="Resources\layout\InfoCalendarMonthCard.xml" />
+    <None Remove="Resources\layout\InfoNews.xml" />
+    <None Remove="Resources\layout\InfoNewsButtomSheet.xml" />
+    <None Remove="Resources\layout\InfoNewsCard.xml" />
+    <None Remove="Resources\layout\InfoNewsGroupCard.xml" />
+    <None Remove="Resources\layout\InfoNewsWebView.xml" />
+    <None Remove="Resources\layout\InfoWeather.xml" />
+    <None Remove="Resources\layout\InfoWeatherCard.xml" />
+    <None Remove="Resources\layout\InfoWeatherCardDay.xml" />
+    <None Remove="Resources\layout\InfoWeatherGroup.xml" />
+    <None Remove="Resources\layout\InfoWeatherGroupBottomSheet.xml" />
+    <None Remove="Resources\layout\InputBox.xml" />
+    <None Remove="Resources\layout\Media.xml" />
+    <None Remove="Resources\layout\MediaPhoto.xml" />
+    <None Remove="Resources\layout\MediaPhotoCard.xml" />
+    <None Remove="Resources\layout\MediaPlayerControl.xml" />
+    <None Remove="Resources\layout\MediaRadio.xml" />
+    <None Remove="Resources\layout\MediaTV.xml" />
+    <None Remove="Resources\layout\MediaTVBottomSheet.xml" />
+    <None Remove="Resources\layout\ModuleAdd.xml" />
+    <None Remove="Resources\layout\Navigation.xml" />
+    <None Remove="Resources\layout\NavigationMap.xml" />
+    <None Remove="Resources\layout\NavigationMapBottomSheet.xml" />
+    <None Remove="Resources\layout\NavigationMapTypeSelect.xml" />
+    <None Remove="Resources\layout\NavigationPlaceInfo.xml" />
+    <None Remove="Resources\layout\NavigationRoute.xml" />
+    <None Remove="Resources\layout\NavigationRouteBottomSheet.xml" />
+    <None Remove="Resources\layout\NavigationRouteWayCard.xml" />
+    <None Remove="Resources\layout\NavigationSearchCard.xml" />
+    <None Remove="Resources\layout\NavigationSpinnerLine.xml" />
+    <None Remove="Resources\layout\NavigationTools.xml" />
+    <None Remove="Resources\layout\NavigationToolsCar.xml" />
+    <None Remove="Resources\layout\NavigationToolsCompass.xml" />
+    <None Remove="Resources\layout\NavigationToolsCompassBottomSheet.xml" />
+    <None Remove="Resources\layout\NavigationToolsHorizon.xml" />
+    <None Remove="Resources\layout\PageContainer.xml" />
+    <None Remove="Resources\layout\SettingsApplications.xml" />
+    <None Remove="Resources\layout\SettingsDialogHeader.xml" />
+    <None Remove="Resources\layout\SettingsGeneral.xml" />
+    <None Remove="Resources\layout\SettingsHome.xml" />
+    <None Remove="Resources\layout\SettingsInfo.xml" />
+    <None Remove="Resources\layout\SettingsMedia.xml" />
+    <None Remove="Resources\layout\SettingsNavigation.xml" />
+    <None Remove="Resources\layout\SettingsNavTargets.xml" />
+    <None Remove="Resources\layout\SettingsPage.xml" />
+    <None Remove="Resources\layout\SimpleSelectionBox.xml" />
+    <None Remove="Resources\layout\SimpleSelectionBoxCard.xml" />
+    <None Remove="Resources\layout\SimpleSelectionBoxList.xml" />
+    <None Remove="Resources\layout\SimpleSelectionBoxListExtendedItem.xml" />
+    <None Remove="Resources\layout\SimpleSelectionBoxListItem.xml" />
+    <None Remove="Resources\layout\SortableListCard.xml" />
+    <None Remove="Resources\layout\ViewAlarm.xml" />
+    <None Remove="Resources\layout\ViewLoading.xml" />
+    <None Remove="Resources\layout\ViewNoData.xml" />
+    <None Remove="Resources\menu\MenuActivities.xml" />
+    <None Remove="Resources\menu\MenuNavigation.xml" />
+    <None Remove="Resources\mipmap-anydpi-v26\app_icon.xml" />
+    <None Remove="Resources\mipmap-anydpi-v26\app_icon_round.xml" />
+    <None Remove="Resources\mipmap-hdpi\app_icon.png" />
+    <None Remove="Resources\mipmap-hdpi\app_icon_round.png" />
+    <None Remove="Resources\mipmap-mdpi\app_icon.png" />
+    <None Remove="Resources\mipmap-mdpi\app_icon_round.png" />
+    <None Remove="Resources\mipmap-xhdpi\app_icon.png" />
+    <None Remove="Resources\mipmap-xhdpi\app_icon_round.png" />
+    <None Remove="Resources\mipmap-xxhdpi\app_icon.png" />
+    <None Remove="Resources\mipmap-xxhdpi\app_icon_round.png" />
+    <None Remove="Resources\mipmap-xxxhdpi\app_icon.png" />
+    <None Remove="Resources\mipmap-xxxhdpi\app_icon_round.png" />
+    <None Remove="Resources\raw\newssources.json" />
+    <AndroidResource Include="Resources\raw\newssources.json">
+      <LogicalName>raw/newssources.json</LogicalName>
+    </AndroidResource>
+    <None Remove="Resources\raw\mapstyleaubergine.json" />
+    <None Remove="Resources\raw\mapstyleblue.json" />
+    <None Remove="Resources\raw\mapstyledarkblue.json" />
+    <None Remove="Resources\raw\mapstyledetails.json" />
+    <None Remove="Resources\raw\mapstyleelegant.json" />
+    <None Remove="Resources\raw\mapstylenature.json" />
+    <None Remove="Resources\raw\mapstylenight.json" />
+    <None Remove="Resources\raw\mapstyleretro.json" />
+    <None Remove="Resources\raw\mapstylesilver.json" />
+    <None Remove="Resources\raw\mapstylestandard.json" />
+    <None Remove="Resources\values-large\dimens.xml" />
+    <None Remove="Resources\values\colors.xml" />
+    <None Remove="Resources\values\dimens.xml" />
+    <None Remove="Resources\values\drawables.xml" />
+    <None Remove="Resources\values\secrets.xml" Condition="'$(Configuration)'=='ReleaseWithoutGoogle'" />
+    <None Remove="Resources\values\secrets_withoutgoogle.xml" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
+    <None Remove="Resources\values\secrets_debug.xml" Condition="'$(Configuration)'!='Debug'" />
+    <None Remove="Resources\values\styles.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidAsset Include="Assets\NavigationMapOSM.html" />
+    <AndroidAsset Include="Assets\NavigationMapHERE.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CodeHollow.FeedReader" Version="2.1.1" />
+    <PackageReference Include="GoogleMapsUtils.Android.Maui" Version="1.0.2" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="SpotifyAPI.Web" Version="7.4.2" />
+    <PackageReference Include="SpotifyAPI.Web.Auth" Version="7.4.2" />
+    <PackageReference Include="Tmds.MDns" Version="0.10.1" />
+    <PackageReference Include="WLED" Version="2.0.65" />
+    <PackageReference Include="XAB.FlexboxLayout" Version="3.0.0.2" />
+    <PackageReference Include="Xamarin.Android.Glide" Version="5.0.9" />
+    <PackageReference Include="Xamarin.Android.Glide.GifDecoder" Version="5.0.9" />
+    <PackageReference Include="Xamarin.Android.Google.BillingClient" Version="9.1.0.3" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
+    <PackageReference Include="Xamarin.AndroidX.Lifecycle.Common" Version="2.11.0.1" />
+    <PackageReference Include="Xamarin.AndroidX.Media" Version="1.8.0.1" />
+    <PackageReference Include="Xamarin.AndroidX.Media3.Common" Version="1.11.1" />
+    <PackageReference Include="Xamarin.AndroidX.Media3.ExoPlayer" Version="1.11.1" />
+    <PackageReference Include="Xamarin.AndroidX.Media3.ExoPlayer.Hls" Version="1.11.1" />
+    <PackageReference Include="Xamarin.AndroidX.Media3.ExoPlayer.Rtsp" Version="1.11.1" />
+    <PackageReference Include="Xamarin.AndroidX.Car.App.App" Version="1.7.0.4" />
+    <PackageReference Include="Xamarin.AndroidX.Media3.Session" Version="1.11.1" />
+    <PackageReference Include="Xamarin.AndroidX.Media3.Ui" Version="1.11.1" />
+    <PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Jvm" Version="1.12.1" ExcludeAssets="build;buildTransitive" />
+    <PackageReference Include="Xamarin.AndroidX.SwipeRefreshLayout" Version="1.2.0.3" />
+    <PackageReference Include="Xamarin.Google.Android.Material" Version="1.14.0.6" />
+    <PackageReference Include="Xamarin.GoogleAndroid.Libraries.Places" Version="5.2.0" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Maps" Version="120.1.0" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+
+	<PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.120" />
+	</ItemGroup>
+	<ItemGroup>
+		<!-- Template only – excluded from build to avoid overwriting secrets.xml values -->
+		<AndroidResource Remove="Resources\values\secrets_template.xml" />
+		<!-- ReleaseWithoutGoogle: secrets_withoutgoogle.xml verwenden, secrets.xml ausschließen -->
+		<AndroidResource Remove="Resources\values\secrets_withoutgoogle.xml" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
+		<AndroidResource Include="Resources\values\secrets_withoutgoogle.xml" Condition="'$(Configuration)'=='ReleaseWithoutGoogle'" />
+		<!-- Vollständige secrets.xml für alle anderen Konfigurationen -->
+		<AndroidResource Include="Resources\values\secrets.xml" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
+		<AndroidResource Remove="Resources\values\secrets.xml" Condition="'$(Configuration)'=='ReleaseWithoutGoogle'" />
+		<!-- Debug-only Secrets (z. B. HERE Key) -->
+		<AndroidResource Remove="Resources\values\secrets_debug.xml" Condition="'$(Configuration)'!='Debug'" />
+		<AndroidResource Include="Resources\values\secrets_debug.xml" Condition="'$(Configuration)'=='Debug'" />
+	</ItemGroup>
+</Project>

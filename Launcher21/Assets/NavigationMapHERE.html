@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body, #map { width: 100%; height: 100%; margin: 0; padding: 0; background: #1a1a2e; }
+    @keyframes myLocPulse { 0% { transform:scale(1); opacity:1; } 70% { transform:scale(2.4); opacity:0; } 100% { transform:scale(1); opacity:0; } }
+    .my-loc-pulse { border-radius:50%; background:rgba(66,133,244,0.3); animation:myLocPulse 1.8s ease-out infinite; }
+    .my-loc-dot { background:#4285F4; border:2.5px solid #fff; border-radius:50%; box-shadow:0 1px 4px rgba(0,0,0,.5); }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    var map = L.map("map", { zoomControl: false, attributionControl: false });
+    var currentTileLayer = null;
+    var trafficLayer = null;
+    var routeLayer = null;
+    var markers = [];
+    var myLocationMarker = null;
+    var hereApiKey = "";
+    var currentDark = false;
+    var currentStyle = "standard";
+
+    function hereBaseUrl(dark, style) {
+      if (style === "satellite") return "https://maps.hereapi.com/v3/base/mc/{z}/{x}/{y}/png8?apiKey=" + hereApiKey + "&style=explore.satellite.day";
+      if (style === "reduced")   return "https://maps.hereapi.com/v3/base/mc/{z}/{x}/{y}/png8?apiKey=" + hereApiKey + "&style=" + (dark ? "lite.night" : "lite.day");
+      if (style === "traffic")   return "https://maps.hereapi.com/v3/base/mc/{z}/{x}/{y}/png8?apiKey=" + hereApiKey + "&style=" + (dark ? "explore.night" : "explore.day");
+      return "https://maps.hereapi.com/v3/base/mc/{z}/{x}/{y}/png8?apiKey=" + hereApiKey + "&style=" + (dark ? "explore.night" : "explore.day");
+    }
+
+    function setApiKey(key) {
+      hereApiKey = key;
+      setTileLayer(currentDark, currentStyle);
+    }
+
+    function setTileLayer(dark, style) {
+      currentDark = dark;
+      if (style !== undefined) currentStyle = style;
+      if (!hereApiKey) return;
+      if (currentTileLayer) { map.removeLayer(currentTileLayer); currentTileLayer = null; }
+      if (trafficLayer) { map.removeLayer(trafficLayer); trafficLayer = null; }
+      currentTileLayer = L.tileLayer(hereBaseUrl(currentDark, currentStyle), { maxZoom: 20 });
+      currentTileLayer.addTo(map);
+      if (currentStyle === "traffic") {
+        trafficLayer = L.tileLayer(
+          "https://traffic.maps.hereapi.com/v3/flow/mc/{z}/{x}/{y}/png8?apiKey=" + hereApiKey + "&style=" + (dark ? "explore.night" : "explore.day"),
+          { maxZoom: 20, opacity: 0.85 }
+        );
+        trafficLayer.addTo(map);
+      }
+    }
+
+    function moveToPosition(lat, lng, zoom) {
+      if (zoom > 0) { map.setView([lat, lng], zoom); } else { map.setView([lat, lng], map.getZoom()); }
+    }
+
+    function clearMap() {
+      if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
+      for (var i = 0; i < markers.length; i++) { map.removeLayer(markers[i]); }
+      markers = [];
+    }
+
+    function drawRoute(encodedPoints) {
+      if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
+      var latlngs = decodePolyline(encodedPoints);
+      if (latlngs.length === 0) return;
+      routeLayer = L.polyline(latlngs, { color: "#009688", weight: 5, opacity: 0.85 }).addTo(map);
+      map.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
+    }
+
+    function addMarker(lat, lng, title, colorHex, snippet) {
+      var svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"36\" viewBox=\"0 0 28 36\">"
+        + "<path d=\"M14 0C6.3 0 0 6.3 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.3 21.7 0 14 0z\" fill=\"" + colorHex + "\"/>"
+        + "<circle cx=\"14\" cy=\"14\" r=\"6\" fill=\"white\" opacity=\"0.85\"/>"
+        + "</svg>";
+      var icon = L.divIcon({ className: "", html: svg, iconSize: [28, 36], iconAnchor: [14, 36], popupAnchor: [0, -38] });
+      var m = L.marker([lat, lng], { icon: icon });
+      m.bindPopup("<b>" + escHtml(title) + "</b>");
+      m._snip = snippet;
+      m.on("click", function() { if (window.Android && this._snip) Android.onMarkerClick(decodeURIComponent(this._snip)); });
+      m.addTo(map);
+      markers.push(m);
+    }
+
+    function addTextLabel(lat, lng, text, snippet) {
+      var html = "<div style=\"background:#009688;color:#fff;padding:3px 8px;border-radius:8px;font-size:12px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4);\">" + escHtml(text) + "</div>";
+      var icon = L.divIcon({ className: "", html: html, iconSize: null, iconAnchor: [0, 0] });
+      var m = L.marker([lat, lng], { icon: icon });
+      m._snip = snippet;
+      m.on("click", function() { if (window.Android && this._snip) Android.onMarkerClick(decodeURIComponent(this._snip)); });
+      m.addTo(map);
+      markers.push(m);
+    }
+
+    function setMyLocation(lat, lng) {
+      if (myLocationMarker) { map.removeLayer(myLocationMarker); myLocationMarker = null; }
+      var html = "<div style='position:relative;width:20px;height:20px;'>"
+        + "<div class='my-loc-pulse' style='position:absolute;top:-5px;left:-5px;width:30px;height:30px;'></div>"
+        + "<div class='my-loc-dot' style='position:absolute;top:0;left:0;width:20px;height:20px;'></div>"
+        + "</div>";
+      var icon = L.divIcon({ className: "", html: html, iconSize: [20, 20], iconAnchor: [10, 10] });
+      myLocationMarker = L.marker([lat, lng], { icon: icon, zIndexOffset: 1000 }).addTo(map);
+    }
+
+    function setZoom(zoom) { map.setZoom(zoom); }
+
+    function decodePolyline(enc) {
+      var pts = [], idx = 0, lat = 0, lng = 0;
+      while (idx < enc.length) {
+        var b, shift = 0, res = 0;
+        do { b = enc.charCodeAt(idx++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+        lat += (res & 1) ? ~(res >> 1) : (res >> 1);
+        shift = 0; res = 0;
+        do { b = enc.charCodeAt(idx++) - 63; res |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+        lng += (res & 1) ? ~(res >> 1) : (res >> 1);
+        pts.push([lat / 1e5, lng / 1e5]);
+      }
+      return pts;
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    map.on("moveend", function() {
+      var c = map.getCenter();
+      if (window.Android) Android.onCameraMove(map.getZoom(), c.lat, c.lng);
+    });
+    map.on("dragstart", function() { if (window.Android) Android.onUserDrag(); });
+    map.on("click", function() { if (window.Android) Android.onMapClick(); });
+
+    map.setView([48.0, 11.0], 11);
+    if (window.Android) Android.onMapReady();
+  </script>
+</body>
+</html>

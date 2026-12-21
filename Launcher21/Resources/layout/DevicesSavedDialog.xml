@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/linearLayoutMainDevicesSaved"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    
+    <!-- Header -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/constraintLayoutDevicesSavedHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        
+        <ImageButton
+            android:id="@+id/imageButtonDevicesSavedClose"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:src="@drawable/fabback"
+            android:tint="@android:color/white"
+            android:background="@android:color/transparent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:tag="ColorForeground"/>
+        
+        <TextView
+            android:id="@+id/textViewDevicesSavedTitle"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:gravity="center_vertical"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+            android:maxLines="2"
+            android:textColor="@android:color/white"
+            android:text="@string/SavedDevicesTitle"
+            app:layout_constraintStart_toEndOf="@+id/imageButtonDevicesSavedClose"
+            app:layout_constraintEnd_toStartOf="@+id/imageButtonDevicesSavedRefresh"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <ImageButton
+            android:id="@+id/imageButtonDevicesSavedRefresh"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:src="@drawable/fabrefresh"
+            android:tint="@android:color/white"
+            android:background="@android:color/transparent"
+            android:visibility="gone"
+            app:layout_constraintEnd_toStartOf="@+id/imageButtonDevicesSavedDeleteAll"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:tag="ColorForeground"/>
+
+        <ImageButton
+            android:id="@+id/imageButtonDevicesSavedDeleteAll"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:src="@drawable/fabdelete"
+            android:tint="@android:color/white"
+            android:background="@android:color/transparent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:tag="ColorForeground"/>
+            
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    
+    <!-- Content -->
+    <LinearLayout
+        android:id="@+id/linearLayoutDevicesSavedContent"
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp">
+
+            <Button
+                android:id="@+id/buttonDevicesSavedAdd"
+                android:text="@string/ManageAdd"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:minHeight="0dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:visibility="gone"/>
+
+        </LinearLayout>
+
+        <!-- Device count info -->
+        <TextView
+            android:id="@+id/textViewDevicesSavedCount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+            android:gravity="center"/>
+        
+        <!-- ScrollView for device list -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+            
+            <LinearLayout
+                android:id="@+id/linearLayoutDevicesList"
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"/>
+            
+        </ScrollView>
+        
+    </LinearLayout>
+
+</LinearLayout>

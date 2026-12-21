@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal"
+    android:layout_width="match_parent"
+    android:layout_height="44dp"
+    android:gravity="center_vertical">
+    <ImageView
+        android:id="@+id/imageViewDevicesTabOrderDrag"
+        android:src="@drawable/draghandle"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:padding="6dp"/>
+    <TextView
+        android:id="@+id/textViewDevicesTabOrderTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:paddingStart="8dp"/>
+    <ImageButton
+        android:id="@+id/imageButtonDevicesTabOrderVisible"
+        android:src="@drawable/devicevisible"
+        android:background="@android:color/transparent"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:padding="6dp"
+        android:scaleType="fitCenter"/>
+</LinearLayout>

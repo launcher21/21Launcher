@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="10dp"
+    android:layout_marginBottom="8dp">
+    <TextView
+        android:id="@+id/textViewLibraryName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@android:color/white"
+        android:textStyle="bold"
+        android:textSize="@dimen/fontSizeSmall"/>
+    <TextView
+        android:id="@+id/textViewLibraryAuthor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@android:color/white"
+        android:layout_marginTop="2dp"/>
+    <TextView
+        android:id="@+id/textViewLibraryLicense"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@android:color/white"
+        android:layout_marginTop="2dp"/>
+    <TextView
+        android:id="@+id/textViewLibraryUrl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="?android:attr/colorAccent"
+        android:layout_marginTop="2dp"
+        android:autoLink="web"/>
+</LinearLayout>

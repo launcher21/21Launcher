@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/linearLayoutCalendarEditMain"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+  <androidx.constraintlayout.widget.ConstraintLayout
+      android:id="@+id/constraintLayoutCalendarEditHeader"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content">
+    <ImageButton
+        android:id="@+id/imageButtonCalendarEditClose"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:padding="10dp"
+        android:src="@drawable/fabback"
+        android:tint="@android:color/white"
+        android:background="@android:color/transparent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:tag="ColorForeground" />
+    <TextView
+        android:id="@+id/textViewCalendarEditHeader"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:padding="2dp"
+        android:gravity="center_vertical"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="1sp"
+        android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+        android:maxLines="2"
+        android:textColor="@android:color/white"
+        app:layout_constraintStart_toEndOf="@+id/imageButtonCalendarEditClose"
+        app:layout_constraintEnd_toStartOf="@+id/imageButtonCalendarEditDelete"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+    <ImageButton
+        android:id="@+id/imageButtonCalendarEditDelete"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="10dp"
+        android:src="@drawable/fabdelete"
+        android:tint="@android:color/white"
+        android:background="@android:color/transparent"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:tag="ColorForeground" />
+  </androidx.constraintlayout.widget.ConstraintLayout>
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal"
+      android:gravity="end"
+      android:padding="4dp">
+    <Button
+        android:textSize="@dimen/fontSizeSmall"
+        android:id="@+id/buttonCalendarCancel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="?android:attr/buttonBarButtonStyle"
+        android:text="@string/NotesCancel" />
+    <Button
+        android:textSize="@dimen/fontSizeSmall"
+        android:id="@+id/buttonCalendarSave"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="?android:attr/buttonBarButtonStyle"
+        android:text="@string/NotesSave" />
+  </LinearLayout>
+
+  <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:fadeScrollbars="false"
+      android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="16dp">
+
+      <EditText
+          android:textSize="@dimen/fontSizeSmall"
+          android:id="@+id/editTextCalendarTitle"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:inputType="textCapSentences"
+          android:maxLines="1"
+          android:hint="@string/CalendarEventTitleHint" />
+
+      <EditText
+          android:textSize="@dimen/fontSizeSmall"
+          android:id="@+id/editTextCalendarLocation"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="6dp"
+          android:inputType="textCapSentences"
+          android:maxLines="1"
+          android:hint="@string/CalendarEventLocationHint" />
+
+      <EditText
+          android:textSize="@dimen/fontSizeSmall"
+          android:id="@+id/editTextCalendarDescription"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="6dp"
+          android:layout_marginBottom="12dp"
+          android:minLines="3"
+          android:gravity="top"
+          android:inputType="textMultiLine|textCapSentences"
+          android:hint="@string/CalendarEventDescriptionHint" />
+      <LinearLayout
+          android:id="@+id/linearLayoutCalendarSelect"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="6dp"
+          android:orientation="vertical">
+        <TextView
+            android:textSize="@dimen/fontSizeSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:text="@string/CalendarToUse" />
+        <LinearLayout
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp">
+            <TextView
+                android:textSize="@dimen/fontSizeSmall"
+                android:id="@+id/spinnerCalendarSelect"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:ellipsize="end"/>
+            <ImageButton
+                android:id="@+id/spinnerCalendarSelectButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@drawable/fabdots"
+                android:scaleType="centerInside"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:tag="ColorForeground"/>
+        </LinearLayout>
+      </LinearLayout>
+      <Switch
+          android:textSize="@dimen/fontSizeSmall"
+          android:id="@+id/checkBoxCalendarAllDay"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="6dp"
+          android:text="@string/CalendarEventAllDay" />
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="6dp"
+          android:orientation="horizontal"
+          android:gravity="center_vertical">
+        <TextView
+            android:textSize="@dimen/fontSizeSmall"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:text="@string/EventStart" />
+        <TextView
+            android:textSize="@dimen/fontSizeSmall"
+            android:id="@+id/textViewCalendarStartDate"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:textStyle="bold"
+            android:tag="ColorForeground" />
+        <ImageButton
+            android:id="@+id/buttonCalendarStartDate"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/FABNoteCalendar"
+            android:background="@android:color/transparent"
+            android:tag="ColorForeground" />
+        <TextView
+            android:textSize="@dimen/fontSizeSmall"
+            android:id="@+id/textViewCalendarStartTime"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minWidth="48dp"
+            android:gravity="center"
+            android:textStyle="bold"
+            android:tag="ColorForeground" />
+        <ImageButton
+            android:id="@+id/buttonCalendarStartTime"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/FABClock"
+            android:background="@android:color/transparent"
+            android:tag="ColorForeground" />
+      </LinearLayout>
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical">
+        <TextView
+            android:textSize="@dimen/fontSizeSmall"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:text="@string/EventEnd" />
+        <TextView
+            android:textSize="@dimen/fontSizeSmall"
+            android:id="@+id/textViewCalendarEndDate"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:textStyle="bold"
+            android:tag="ColorForeground" />
+        <ImageButton
+            android:id="@+id/buttonCalendarEndDate"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/FABNoteCalendar"
+            android:background="@android:color/transparent"
+            android:tag="ColorForeground" />
+        <TextView
+            android:textSize="@dimen/fontSizeSmall"
+            android:id="@+id/textViewCalendarEndTime"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minWidth="48dp"
+            android:gravity="center"
+            android:textStyle="bold"
+            android:tag="ColorForeground" />
+        <ImageButton
+            android:id="@+id/buttonCalendarEndTime"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="6dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/FABClock"
+            android:background="@android:color/transparent"
+            android:tag="ColorForeground" />
+      </LinearLayout>
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:gravity="center_vertical"
+          android:minHeight="48dp">
+        <TextView
+            android:textSize="@dimen/fontSizeSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:textStyle="bold"
+            android:text="@string/CalendarRepeat" />
+        <TextView
+            android:textSize="@dimen/fontSizeSmall"
+            android:id="@+id/spinnerCalendarRepeat"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:ellipsize="end"/>
+        <ImageButton
+            android:id="@+id/spinnerCalendarRepeatButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/fabdots"
+            android:scaleType="centerInside"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:tag="ColorForeground"/>
+      </LinearLayout>
+    </LinearLayout>
+  </ScrollView>
+</LinearLayout>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/mainnavigation_1"
+        android:icon="@drawable/fabhome"
+        android:title="@string/Home"/>
+    <item
+        android:id="@+id/mainnavigation_2"
+        android:icon="@drawable/fabnews"
+        android:title="@string/TileNews" />
+    <item
+        android:id="@+id/mainnavigation_3"
+        android:icon="@drawable/fabmedia"
+        android:title="@string/TileMedia" />
+    <item
+        android:id="@+id/mainnavigation_4"
+        android:icon="@drawable/fabnavigation"
+        android:title="@string/TileNavigation" />
+	<item
+        android:id="@+id/mainnavigation_5"
+        android:icon="@drawable/fabapps"
+        android:title="@string/TileApps" />
+	
+</menu>

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/linearLayoutMainSwitchPreset"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    
+    <!-- Header -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/constraintLayoutSwitchPresetHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <ImageButton
+            android:id="@+id/imageButtonSwitchPresetClose"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:src="@drawable/fabback"
+            android:tint="@android:color/white"
+            android:background="@android:color/transparent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:tag="ColorForeground"/>
+        <TextView
+            android:id="@+id/textViewSwitchPresetTitle"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:gravity="center_vertical"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="1sp"
+            android:autoSizeMaxTextSize="@dimen/fontSizeMedium"
+            android:maxLines="2"
+            android:textColor="@android:color/white"
+            android:text="@string/SwitchPresetTitle"
+            app:layout_constraintStart_toEndOf="@+id/imageButtonSwitchPresetClose"
+            app:layout_constraintEnd_toStartOf="@+id/imageButtonSwitchPresetDelete"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+        <ImageButton
+            android:id="@+id/imageButtonSwitchPresetDelete"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="10dp"
+            android:src="@drawable/fabdelete"
+            android:tint="@android:color/white"
+            android:background="@android:color/transparent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:tag="ColorForeground"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    
+    <!-- Content -->
+    <ScrollView
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="10dp">
+            
+            <!-- Hint Text -->
+            <TextView
+                android:id="@+id/textViewSwitchPresetHint"
+                android:text="@string/SwitchPresetHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="@dimen/fontSizeSmall"
+                android:textStyle="italic"
+                android:alpha="0.7"
+                android:paddingBottom="10dp"/>
+            
+            <!-- Preset Name -->
+            <TextView
+                android:text="@string/SwitchPresetName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="8dp"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:tag="ColorText"/>
+            <EditText
+                android:id="@+id/editTextSwitchPresetName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"
+                android:inputType="text"
+                android:hint="@string/SwitchPresetNameHint"/>
+
+            <!-- Devices Section Header -->
+            <TextView
+                android:id="@+id/textViewSwitchPresetDevicesTitle"
+                android:text="@string/SwitchPresetDevices"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:tag="ColorText"/>
+
+            <!-- Devices List Container -->
+            <LinearLayout
+                android:id="@+id/linearLayoutSwitchPresetDevicesList"
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"/>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Save Button (always visible) -->
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="10dp">
+        <Button
+            android:id="@+id/buttonSwitchPresetSave"
+            android:text="@string/Save"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:minHeight="0dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"/>
+    </LinearLayout>
+</LinearLayout>
