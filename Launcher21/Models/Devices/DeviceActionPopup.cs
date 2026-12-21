@@ -66,7 +66,7 @@ namespace Launcher21.Models.Devices
 
         private static Android.Content.Res.ColorStateList AccentTint() => PopupStyle.CheckTint();
 
-        /// <summary>Adds controls for the additional device functions
+        /// <summary>Adds controls for the additional device functions (optionally limited to <paramref name="only"/>).</summary>
         private static void AddFunctions(Context context, LinearLayout layout, DeviceItem device, Action keepOpen, Action closeAfterCommand, Action holdOpen, Func<string, Action, Button> makeButton, List<DeviceFunctionItem>? only = null)
         {
             var functions = only ?? DataPoolDevices.GetPopupFunctions(device);

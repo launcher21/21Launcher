@@ -106,7 +106,7 @@ namespace Launcher21.Models.Devices
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
 
-        /// <summary>Collects Shelly BLU
+        /// <summary>Collects Shelly BLU device addresses from a discovery notification; true if the message was a discovery result.</summary>
         private static bool ParseBluDiscoveryMessage(string json, HashSet<string> result)
         {
             try

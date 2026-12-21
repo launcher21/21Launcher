@@ -303,7 +303,7 @@
         [System.Text.Json.Serialization.JsonIgnore]
         public bool? LastActiveState { get; set; }
 
-        /// <summary>Raw numeric value in the canonical unit
+        /// <summary>Raw numeric value in the canonical unit; null if unknown or not numeric.</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public double? NumericValue => IsUnknown ? null : SensorTypes.ParseNumeric(Value);
 
@@ -1357,7 +1357,7 @@
             }
         }
 
-        /// <summary>Raw numeric main value in <see cref="SensorUnit"/>
+        /// <summary>Raw numeric main value in <see cref="SensorUnit"/>.</summary>
         public double? SensorRawValue { get; set; }
 
         /// <summary>Canonical unit of <see cref="SensorRawValue"/> (e.g. "°C", "hPa", "%").</summary>
@@ -1484,7 +1484,7 @@
         /// <summary>User-selected secondary function shown on the left tile button; null = automatic, "" = none.</summary>
         public string? SecondaryFunctionKey { get; set; }
 
-        /// <summary>Device with an adjustable
+        /// <summary>Device with an adjustable target temperature (TRV, climate, water heater).</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public bool HasTargetTemperature => Type is DeviceType.TRV or DeviceType.Climate or DeviceType.WaterHeater;
 

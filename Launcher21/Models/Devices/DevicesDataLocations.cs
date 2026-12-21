@@ -119,7 +119,7 @@ namespace Launcher21.Models.Devices
             }
         }
 
-        /// <summary>True while a new device waits
+        /// <summary>True while a new device waits for the user's location decision.</summary>
         internal static bool IsPendingDiscovery(string identifier)
         {
             lock (_sessionLock)

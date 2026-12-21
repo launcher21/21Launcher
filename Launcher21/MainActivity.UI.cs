@@ -139,7 +139,7 @@ public partial class MainActivity
 
         IsInitialized = true;
     }
-    /// /// </summary>
+    /// <summary>Subscribes to connectivity changes.</summary>
     private void RegisterConnectivityEvents()
     {
         Microsoft.Maui.Networking.Connectivity.ConnectivityChanged -= Connectivity_ConnectivityChanged!;

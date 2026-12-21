@@ -4353,7 +4353,7 @@ namespace Launcher21.Models.Devices
             device.Sensors?.FirstOrDefault(s => s != null && s.IsDefaultSensor)
             ?? device.Sensors?.FirstOrDefault(s => s != null && s.Type == SensorTypes.Temperature);
 
-        /// <summary>Main sensor explicitly selected
+        /// <summary>Main sensor value as displayed on the tile.</summary>
         private static string GetMainValueWithLastEvent(DeviceItem device) => device.SensorValue;
 
         /// <summary>Shows the time since the last state change in row 5 below the main value (value moves up).</summary>

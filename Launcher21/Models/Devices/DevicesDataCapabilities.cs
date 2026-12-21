@@ -124,7 +124,7 @@ namespace Launcher21.Models.Devices
             /// <summary>Queries the device for its segment layout (e.g. LED strip segments); null = no dynamic layout.</summary>
             public virtual Task<EffectSegmentLayout?> GetEffectSegmentLayoutAsync(DeviceItem device) => Task.FromResult<EffectSegmentLayout?>(null);
             public virtual void StopNativeEffect(DeviceItem device) { }
-            /// <summary>Software
+            /// <summary>Software-rendered custom effects are available for this device.</summary>
             public virtual bool SupportsCustomEffects(DeviceItem device) => SupportsEffects(device);
             /// <summary>Device-native effects/scenes offered in the effect picker (tab = source name).</summary>
             public virtual List<global::Launcher21.SimpleSelectionBoxItem> GetNativeEffects(DeviceItem device) => [];

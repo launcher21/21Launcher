@@ -313,7 +313,7 @@ namespace Launcher21.Models.Devices
             }
             NotifyCustomGroupsChanged();
         }
-        /// </summary>
+        /// <summary>Persists the custom group assignments.</summary>
         private static void SaveCustomGroups()
         {
             if (_context == null) return;
