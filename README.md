@@ -31,7 +31,7 @@ Mindestvoraussetzung: Android 9 (API 28).
 
 ## Build
 
-Voraussetzungen: .NET 10 SDK mit Android-Workload (`dotnet workload install android`), JDK 17, Android SDK (API 36).
+Voraussetzungen: .NET 11 SDK mit Workloads `android` und `maui-android`, JDK 21, Android SDK (API 36).
 
 ```powershell
 # API-Schlüssel anlegen (gitignored)
