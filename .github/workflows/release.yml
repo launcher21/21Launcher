@@ -46,8 +46,8 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Android-Workload installieren
-        run: dotnet workload install android
+      - name: Android-Workloads installieren
+        run: dotnet workload restore "$PROJECT"
 
       - name: Android-SDK-Komponenten installieren
         run: >
