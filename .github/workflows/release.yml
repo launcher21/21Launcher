@@ -44,10 +44,13 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Android-Workloads installieren
-        run: dotnet workload restore "$PROJECT"
+        run: |
+          dotnet --info | head -n 20
+          dotnet workload install android maui-android --skip-sign-check
+          dotnet workload list
 
       - name: Android-SDK-Komponenten installieren
         run: >
