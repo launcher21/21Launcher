@@ -18,7 +18,7 @@
         android:layout_height="120dp"
         android:layout_gravity="center"
         android:src="@drawable/loading_animation_ring_rainbow"
-        android:contentDescription="Loading" />
+        android:contentDescription="@string/LayoutLoading" />
     <Space
         android:layout_width="match_parent"
         android:layout_height="0dp"

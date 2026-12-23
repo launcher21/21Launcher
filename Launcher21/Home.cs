@@ -200,6 +200,9 @@ public sealed class Home : AndroidX.Fragment.App.Fragment
             existingAdapter.Dispose();
         }
 
+        // The manager skips repeated names, so rebuilt children would never be told they are visible
+        _visibilityManager.Clear();
+
         var adapter = new ViewPagerPageAdapter(this);
         var tabItems = new List<TabLayoutItem>();
         var viewCount = 0;
@@ -255,6 +258,8 @@ public sealed class Home : AndroidX.Fragment.App.Fragment
                 }
             );
         }
+
+        if (_visibleToUser) _visibilityManager.SetVisibleFragment(GetVisibleFragment());
     }
 
     private void SubscribeHomeStartEvents()

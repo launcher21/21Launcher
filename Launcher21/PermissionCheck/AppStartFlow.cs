@@ -1,5 +1,6 @@
 ﻿using Android.App;
 using Android.Content;
+using Android.OS;
 using Android.Widget;
 using Launcher21;
 
@@ -24,6 +25,21 @@ namespace Launcher21.PermissionCheck
         // rest of the process lifetime. It resets automatically on the next app start.
         private static bool _permissionsHandled;
 
+        private const int LauncherRequestCode = 1011;
+        private const int NotificationAccessRequestCode = 1012;
+        private const int HomeSwitchDelayMs = 700;
+        private const int ReturnFallbackDelayMs = 1000;
+        private const int PageOpenTimeoutMs = 2500;
+
+        private enum SystemPage { None, Launcher, NotificationAccess, Battery }
+
+        private readonly Handler _handler = new(Looper.MainLooper!);
+        private SystemPage _openPage;
+        private bool _pausedSincePageOpened;
+        private bool _isPaused;
+        private bool _dialogOpen;
+        private bool _completed;
+
         public PermissionManager PermissionManager => _permissionManager;
 
         public AppStartFlow(Activity activity, Action onReady)
@@ -33,11 +49,63 @@ namespace Launcher21.PermissionCheck
             _permissionManager = new PermissionManager(activity);
         }
 
+        /// <summary>Must be called from Activity.OnPause.</summary>
+        public void OnActivityPaused()
+        {
+            _isPaused = true;
+            if (_openPage != SystemPage.None)
+                _pausedSincePageOpened = true;
+        }
+
+        /// <summary>Must be called from Activity.OnDestroy.</summary>
+        public void Dispose()
+        {
+            _completed = true;
+            NLService.ListenerConnected -= OnNotificationAccessGranted;
+            _handler.RemoveCallbacksAndMessages(null);
+        }
+
         /// <summary>
-        /// Startet den gesamten Initialisierungsprozess.
+        /// Startet den gesamten Initialisierungsprozess bzw. setzt ihn fort. Aufruf bei jedem OnResume.
         /// </summary>
         public void Start()
         {
+            _isPaused = false;
+            if (_completed || _dialogOpen || _activity.IsFinishing)
+                return;
+
+            if (_openPage != SystemPage.None)
+            {
+                // The permission result is delivered right before OnResume. A page opened from that callback is
+                // not visible yet, so this resume is no return from it - continuing would stack the next page on top.
+                if (!_pausedSincePageOpened)
+                {
+                    // Still in front after a while: the page did not open, carry on without it
+                    _handler.PostDelayed(() =>
+                    {
+                        if (_isPaused || _pausedSincePageOpened || _openPage == SystemPage.None) return;
+                        _pausedSincePageOpened = true;
+                        Start();
+                    }, PageOpenTimeoutMs);
+                    return;
+                }
+
+                var returnedFrom = _openPage;
+                _openPage = SystemPage.None;
+                NLService.ListenerConnected -= OnNotificationAccessGranted;
+
+                if (returnedFrom == SystemPage.Launcher && LauncherHelper.IsDefaultLauncher(_activity))
+                {
+                    // After the choice Android may start the app again as home screen; that instance then continues
+                    // the flow and removes this one. Wait briefly so that not both open the next page.
+                    _handler.PostDelayed(() =>
+                    {
+                        if (!_isPaused) Start();
+                    }, HomeSwitchDelayMs);
+                    return;
+                }
+            }
+
             var storage = new SimpleStorage("AppFlow");
 
             if (!storage.Get("WelcomeShown", false))
@@ -81,8 +149,10 @@ namespace Launcher21.PermissionCheck
                 {
                     // Prompt once - user can skip by simply coming back without setting it
                     storage.Put("LauncherPromptShown", true);
-                    LauncherHelper.RequestSetAsLauncher(_activity);
-                    return;
+                    MarkPageOpened(SystemPage.Launcher);
+                    if (LauncherHelper.RequestSetAsLauncher(_activity, LauncherRequestCode))
+                        return;
+                    _openPage = SystemPage.None;
                 }
                 // User already saw the prompt and chose not to set this as default - continue
             }
@@ -94,8 +164,13 @@ namespace Launcher21.PermissionCheck
                 {
                     // Prompt once - user can skip by simply coming back without granting it
                     storage.Put("NotificationPromptShown", true);
-                    NotificationAccessHelper.RequestNotificationAccess(_activity);
-                    return;
+                    MarkPageOpened(SystemPage.NotificationAccess);
+                    NLService.ListenerConnected -= OnNotificationAccessGranted;
+                    NLService.ListenerConnected += OnNotificationAccessGranted;
+                    if (NotificationAccessHelper.RequestNotificationAccess(_activity, NotificationAccessRequestCode))
+                        return;
+                    NLService.ListenerConnected -= OnNotificationAccessGranted;
+                    _openPage = SystemPage.None;
                 }
                 // User already saw the prompt and chose not to grant it - continue
             }
@@ -106,20 +181,68 @@ namespace Launcher21.PermissionCheck
                 if (!batteryPromptShown)
                 {
                     storage.Put("BatteryPromptShown", true);
-                    PermissionManager.RequestBatteryOptimization(_activity);
-                    return;
+                    MarkPageOpened(SystemPage.Battery);
+                    if (PermissionManager.RequestBatteryOptimization(_activity))
+                        return;
+                    _openPage = SystemPage.None;
                 }
             }
 
             // Country selection - only show when locale is unreliable and not yet selected
             if (!CountryService.IsLocaleReliable() && !storage.Get("CountrySelected", false))
             {
-                storage.Put("CountrySelected", true);
-                ShowCountrySelectionDialog(() => ContinueAfterCountry(storage));
+                _dialogOpen = true;
+                ShowCountrySelectionDialog(() =>
+                {
+                    _dialogOpen = false;
+                    storage.Put("CountrySelected", true);
+                    ContinueAfterCountry(storage);
+                });
                 return;
             }
 
             ContinueAfterCountry(storage);
+        }
+
+        private void MarkPageOpened(SystemPage page)
+        {
+            _openPage = page;
+            _pausedSincePageOpened = false;
+        }
+
+        /// <summary>
+        /// Closes the notification access page as soon as access was granted, so the user does not have to
+        /// navigate back. OnResume then continues the flow.
+        /// </summary>
+        private void OnNotificationAccessGranted()
+        {
+            NLService.ListenerConnected -= OnNotificationAccessGranted;
+            _handler.Post(() =>
+            {
+                if (_openPage != SystemPage.NotificationAccess || _activity.IsFinishing) return;
+                _activity.FinishActivity(NotificationAccessRequestCode);
+
+                // Some devices show the page in a separate task, which FinishActivity cannot close
+                _handler.PostDelayed(() =>
+                {
+                    if (_openPage != SystemPage.NotificationAccess || _activity.IsFinishing) return;
+                    try
+                    {
+                        Intent intent;
+                        if (_activity is MainActivity)
+                        {
+                            intent = LauncherHelper.CreateShowAppIntent(_activity);
+                        }
+                        else
+                        {
+                            intent = new Intent(_activity, _activity.GetType());
+                            intent.AddFlags(ActivityFlags.ClearTop | ActivityFlags.SingleTop);
+                        }
+                        _activity.StartActivity(intent);
+                    }
+                    catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+                }, ReturnFallbackDelayMs);
+            });
         }
 
         /// <summary>
@@ -138,8 +261,13 @@ namespace Launcher21.PermissionCheck
         {
             if (!storage.Get("SmartHomePromptShown", false))
             {
-                storage.Put("SmartHomePromptShown", true);
-                ShowSmartHomeQuestion(StartApplication);
+                _dialogOpen = true;
+                ShowSmartHomeQuestion(() =>
+                {
+                    _dialogOpen = false;
+                    storage.Put("SmartHomePromptShown", true);
+                    StartApplication();
+                });
                 return;
             }
 
@@ -152,6 +280,8 @@ namespace Launcher21.PermissionCheck
         /// </summary>
         private void StartApplication()
         {
+            if (_completed) return;
+            _completed = true;
             _onReady();
         }
 

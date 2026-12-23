@@ -789,15 +789,8 @@ namespace Launcher21
         {
             try
             {
-                var packageManager = Android.App.Application.Context.PackageManager;
-                if (packageManager is null) return;
-
-                Intent? launchIntent = packageManager.GetLaunchIntentForPackage(Android.App.Application.Context.PackageName!);
-                if (launchIntent is not null)
-                {
-                    launchIntent.SetFlags(ActivityFlags.NewTask | ActivityFlags.ResetTaskIfNeeded);
-                    Android.App.Application.Context.StartActivity(launchIntent);
-                }
+                var context = Android.App.Application.Context;
+                context.StartActivity(PermissionCheck.LauncherHelper.CreateShowAppIntent(context));
             }
             catch (Exception ex)
             {

@@ -244,7 +244,8 @@ namespace Launcher21.PermissionCheck
             }
         }
 
-        public static void RequestBatteryOptimization(Activity activity)
+        /// <summary>Returns false if no page could be opened.</summary>
+        public static bool RequestBatteryOptimization(Activity activity)
         {
             try
             {
@@ -263,7 +264,7 @@ namespace Launcher21.PermissionCheck
                     {
                         activity.StartActivity(new Intent(Android.Provider.Settings.ActionIgnoreBatteryOptimizationSettings));
                     }
-                    return;
+                    return true;
                 }
 
                 var intent = new Intent(Android.Provider.Settings.ActionRequestIgnoreBatteryOptimizations, uri);
@@ -272,8 +273,9 @@ namespace Launcher21.PermissionCheck
                 {
                     activity.StartActivity(new Intent(Android.Provider.Settings.ActionIgnoreBatteryOptimizationSettings));
                 }
+                return true;
             }
-            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); return false; }
         }
 
         public static Task<PermissionStatus> RequestAlarmAsync()

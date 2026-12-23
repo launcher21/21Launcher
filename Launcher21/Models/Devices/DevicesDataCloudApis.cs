@@ -726,7 +726,7 @@ namespace Launcher21.Models.Devices
             if (root is not { } response)
             {
                 // HTTP error of the API (e.g. daily limit exceeded): says nothing about the device, keep its state
-                device.Log(() => "Abfrage SwitchBot: API-Fehler (Limit/Zugang), Status unverändert");
+                device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogSwitchBotApiError));
                 return;
             }
             root = response;
@@ -742,7 +742,7 @@ namespace Launcher21.Models.Devices
                     if (code is 161 or 171) changed = SetCloudOffline(device);
                     else
                     {
-                        device.Log(() => $"Abfrage SwitchBot: statusCode {code}, Status unverändert");
+                        device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogSwitchBotStatus, code?.ToString() ?? string.Empty));
                         changed = false;
                     }
                 }
@@ -1211,15 +1211,21 @@ namespace Launcher21.Models.Devices
                 Id = 1,
                 Type = SensorTypes.Problem,
                 Value = lowBattery || disconnected ? "1" : "0",
-                UserName = lowBattery ? "Batterie" : disconnected ? "Verbindung" : "Batterie/Verbindung",
+                DefaultName = SensorDefaultNames.ForBatteryAndConnection(lowBattery, disconnected),
                 ShowOnDeviceTile = true,
                 WarningOnState = "1"
             };
             var existing = device.Sensors.Find(x => x.Type == SensorTypes.Problem && x.Id == 1);
-            if (existing is null) { device.Sensors.Add(sensor); return true; }
+            if (existing is null)
+            {
+                device.Sensors.Add(sensor);
+                _saveRequired = true;
+                return true;
+            }
             bool changed = DeviceItem.ReportSensorValue(existing, sensor.Value);
-            if (existing.UserName == sensor.UserName) return changed;
-            existing.UserName = sensor.UserName;
+            if (existing.DefaultName == sensor.DefaultName) return changed;
+            existing.DefaultName = sensor.DefaultName;
+            _saveRequired = true;
             return true;
         }
 
@@ -1379,7 +1385,11 @@ namespace Launcher21.Models.Devices
             lock (_lockObject)
                 changed = states.TryGetProperty(zoneId, out var state) ? ApplyTadoState(device, state) : SetCloudOffline(device);
             changed |= await RefreshTadoZoneHealthAsync(device, device.SourceConnectionId, zoneId, token).ConfigureAwait(false);
-            if (changed) NotifyItemUpdated(device.ID);
+            if (changed)
+            {
+                NotifyItemUpdated(device.ID);
+                CheckToSave();
+            }
         }
 
         private static async Task SetTadoDeviceValues(DeviceItem device, DeviceChangeFlags changeFlags)

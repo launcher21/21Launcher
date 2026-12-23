@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="WeatherWmoDescriptions">
+        <item>Klarer Himmel</item>
+        <item>Überwiegend klar</item>
+        <item>Teilweise bewölkt</item>
+        <item>Bedeckt</item>
+        <item>Nebel</item>
+        <item>Reifnebel</item>
+        <item>Leichter Nieselregen</item>
+        <item>Mäßiger Nieselregen</item>
+        <item>Starker Nieselregen</item>
+        <item>Leichter gefrierender Nieselregen</item>
+        <item>Starker gefrierender Nieselregen</item>
+        <item>Leichter Regen</item>
+        <item>Mäßiger Regen</item>
+        <item>Starker Regen</item>
+        <item>Leichter gefrierender Regen</item>
+        <item>Starker gefrierender Regen</item>
+        <item>Leichter Schneefall</item>
+        <item>Mäßiger Schneefall</item>
+        <item>Starker Schneefall</item>
+        <item>Schneekörner</item>
+        <item>Leichte Regenschauer</item>
+        <item>Mäßige Regenschauer</item>
+        <item>Starke Regenschauer</item>
+        <item>Leichte Schneeschauer</item>
+        <item>Starke Schneeschauer</item>
+        <item>Gewitter</item>
+        <item>Gewitter mit leichtem Hagel</item>
+        <item>Gewitter mit starkem Hagel</item>
+    </string-array>
+</resources>

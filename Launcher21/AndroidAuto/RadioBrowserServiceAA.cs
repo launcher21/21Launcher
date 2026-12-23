@@ -28,6 +28,7 @@ public class RadioBrowserServiceAA : MediaLibraryService
     private const string StationPrefix    = "station_";       // Alle Sender
     private const string FavStationPrefix = "favstation_";    // Favoriten
     private const string StartStationPrefix = "startstation_"; // Start (Kacheln)
+    private const string ConnectingHintExtra = "de.launcher21.launcher21.CONNECTING_HINT";
 
     // Number of most-played stations considered when building the "Start" tiles.
     private const int    FrequentMaxCount  = 20;
@@ -738,12 +739,12 @@ public class RadioBrowserServiceAA : MediaLibraryService
             if (_isForeground) return;
 
             var mgr = (Android.App.NotificationManager?)GetSystemService(NotificationService);
-            if (mgr != null && mgr.GetNotificationChannel(ForegroundChannelId) == null)
+            if (mgr != null)
             {
-                var channel = new Android.App.NotificationChannel(
-                    ForegroundChannelId,
-                    "Android Auto Wiedergabe",
-                    Android.App.NotificationImportance.Low);
+                string channelName = GetString(Resource.String.RadioAutoPlaybackChannel);
+                var channel = mgr.GetNotificationChannel(ForegroundChannelId)
+                    ?? new Android.App.NotificationChannel(ForegroundChannelId, channelName, Android.App.NotificationImportance.Low);
+                channel.Name = channelName;
                 mgr.CreateNotificationChannel(channel);
             }
 
@@ -987,7 +988,7 @@ public class RadioBrowserServiceAA : MediaLibraryService
     {
         bool isFavorite = _lastStation?.Favorite == true;
         int icon = isFavorite ? Resource.Drawable.FavoriteOn : Resource.Drawable.FavoriteOff;
-        string label = isFavorite ? "Favorit entfernen" : "Zu Favoriten hinzufügen";
+        string label = GetString(isFavorite ? Resource.String.RemoveFavorite : Resource.String.AddFavorite);
 
         // CommandButton.Builder(int) takes a semantic "icon constant", not a drawable
         // resource id — IconResId must be set explicitly via SetIconResId, otherwise
@@ -1179,9 +1180,9 @@ public class RadioBrowserServiceAA : MediaLibraryService
                         }
                         break;
                     case RootId:
-                        var fri = BuildBrowsableItem(StartId,       "Start", gridChildren: true);
-                        var fi  = BuildBrowsableItem(FavoritesId,   "Favoriten");
-                        var ai  = BuildBrowsableItem(AllStationsId, "Alle Sender");
+                        var fri = BuildBrowsableItem(StartId, _service.GetString(Resource.String.Start), gridChildren: true);
+                        var fi = BuildBrowsableItem(FavoritesId, _service.GetString(Resource.String.LayoutFavorites));
+                        var ai = BuildBrowsableItem(AllStationsId, _service.GetString(Resource.String.RadioAllStations));
                         // "Start" is a browsable container; its children load separately via
                         // AddStartItems once data is ready. Always show it so it doesn't
                         // disappear when the root is queried before DataPoolMedia finished
@@ -1693,7 +1694,12 @@ public class RadioBrowserServiceAA : MediaLibraryService
             // Während des Ladens zeigen wir den Ladehinweis als Title. Sobald der
             // Stream läuft, liefert ICY den echten Titel und überschreibt ihn.
             if (connectingHint)
-                metaBuilder.SetTitle(new Java.Lang.String("Wird geladen…"));
+            {
+                metaBuilder.SetTitle(new Java.Lang.String(Android.App.Application.Context.GetString(Resource.String.LayoutLoading)));
+                var extras = new Bundle();
+                extras.PutBoolean(ConnectingHintExtra, true);
+                metaBuilder.SetExtras(extras);
+            }
 
             metaBuilder.SetSubtitle(new Java.Lang.String(station.Label));
 
@@ -1803,10 +1809,9 @@ public class RadioBrowserServiceAA : MediaLibraryService
                 {
                     try
                     {
-                        var currentMeta = player.MediaMetadata;
-                        var currentTitle = currentMeta?.Title?.ToString();
-                        // Nur ersetzen, wenn der Ladehinweis noch als Title steht.
-                        if (currentTitle != "Wird geladen…") return;
+                        var currentItem = player.CurrentMediaItem;
+                        if (!player.IsPlaying || currentItem?.MediaId != StationPrefix + station.ID ||
+                            currentItem.MediaMetadata?.Extras?.GetBoolean(ConnectingHintExtra) != true) return;
 
                         var item = LibrarySessionCallback.BuildPlayableItem(station, connectingHint: false);
                         if (item == null) return;

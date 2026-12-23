@@ -210,12 +210,8 @@ namespace Launcher21.Models.Devices
         /// <summary>Whether a binary sensor value (raw or localized) represents the active state.</summary>
         public static bool IsActiveState(string? value)
         {
-            if (string.IsNullOrWhiteSpace(value)) return false;
-            string v = value.Trim();
-            if (double.TryParse(v.Replace(',', '.'), NumberStyles.Any, CultureInfo.InvariantCulture, out double num))
-                return num > 0;
-            if (v is "false" or "False" or "off" or "Off" or "clear" or "Clear" or "closed" or "Closed" or "dry" or "Dry" or "quiet" or "Quiet" or "no" or "none" or "inactive" or "unknown" or "unavailable")
-                return false;
+            if (BinarySensorState.TryGetKnownState(value, out bool active)) return active;
+            string v = value!.Trim();
             var ctx = Android.App.Application.Context;
             foreach (int id in new[] { Resource.String.Off, Resource.String.Closed, Resource.String.Dry, Resource.String.Clear, Resource.String.Quiet })
                 if (string.Equals(v, ctx.GetString(id), StringComparison.OrdinalIgnoreCase)) return false;

@@ -593,7 +593,7 @@ namespace Launcher21
                 if (altitudeText is not null)
                 {
                     altitudeText.Text = location.Altitude.HasValue
-                        ? $"{Math.Round(location.Altitude.Value, 0)} m"
+                        ? UnitsService.FormatValue(location.Altitude.Value, "m")
                         : "-";
                 }
             }

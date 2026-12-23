@@ -72,7 +72,7 @@ namespace Launcher21.Models.Devices.Matter
         private static MatterFabricStore CreateStore()
         {
             var directory = Android.App.Application.Context.FilesDir?.AbsolutePath
-                ?? throw new InvalidOperationException("Dateiverzeichnis nicht verfügbar.");
+                ?? throw new InvalidOperationException(Android.App.Application.Context.GetString(Resource.String.MatterFileDirectoryUnavailable));
             return new MatterFabricStore(Path.Combine(directory, FabricFileName), new MatterAndroidKeystoreProtector());
         }
 

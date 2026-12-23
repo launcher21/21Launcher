@@ -514,13 +514,22 @@ namespace Launcher21.Models.Devices
                             await provider.StartPushAsync(device, linkedCts.Token);
                         await provider.PollAsync(device, linkedCts.Token);
                         succeeded = true;
-                        device.Log(() => $"Abfrage {provider.SourceType}: {(device.IsOnline ? "online" : "offline")}, Ein={device.On}"
-                            + (string.IsNullOrEmpty(device.SensorValue) ? "" : $", Hauptwert={device.SensorValue}")
-                            + (device.IsStateUnknown ? " (unbestätigt)" : ""));
+                        device.Log(() =>
+                        {
+                            var context = Android.App.Application.Context;
+                            string message = context.GetString(Resource.String.DeviceLogPoll, provider.SourceType.ToString(),
+                                device.IsOnline ? "online" : "offline", device.On.ToString());
+                            if (!string.IsNullOrEmpty(device.SensorValue))
+                                message += ", " + context.GetString(Resource.String.DeviceLogPollValue, device.SensorValue);
+                            if (device.IsStateUnknown)
+                                message += " (" + context.GetString(Resource.String.DeviceLogUnconfirmed) + ")";
+                            return message;
+                        });
                     }
                     catch (Exception ex)
                     {
-                        device.Log(() => $"Abfrage {provider.SourceType} fehlgeschlagen: {ex.GetType().Name} {ex.Message}");
+                        device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogPollFailed,
+                            provider.SourceType.ToString(), ex.GetType().Name, ex.Message));
                         throw;
                     }
                     finally
@@ -800,7 +809,7 @@ namespace Launcher21.Models.Devices
                     else
                     {
                         // BT device not found on any gateway - it might be out of range or sleeping
-                        device.Log("Lokal: Gerät auf keinem Gateway gefunden");
+                        device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogGatewayNotFound));
                         return;
                     }
                 }
@@ -845,8 +854,14 @@ namespace Launcher21.Models.Devices
                     // Update sensors
                     bool wasUnknown = device.HasUnknownValues;
                     device.Sensors = sensors;
-                    device.Log(() => $"Lokal über Gateway {device.NetworkAddress}: " + string.Join(", ", sensors.Select(s =>
-                        $"{s.Type}={(s.IsUnknown ? "?" : s.Value)}{(s.LastUpdated is { } t ? " (" + t.ToLocalTime().ToString("dd.MM. HH:mm:ss") + ")" : " (ohne Zeitstempel)")}")));
+                    device.Log(() =>
+                    {
+                        var context = Android.App.Application.Context;
+                        string values = string.Join(", ", sensors.Select(s =>
+                            $"{s.Type}={(s.IsUnknown ? "?" : s.Value)} (" +
+                            (s.LastUpdated is { } t ? t.ToLocalTime().ToString("G") : context.GetString(Resource.String.DeviceLogNoTimestamp)) + ")"));
+                        return context.GetString(Resource.String.DeviceLogGatewayValues, device.NetworkAddress, values);
+                    });
                     if (sensors.Max(s => s.LastUpdated) is { } lastUpdated && device.LastReport != lastUpdated.ToLocalTime())
                     {
                         device.LastReport = lastUpdated.ToLocalTime();
@@ -1227,7 +1242,7 @@ namespace Launcher21.Models.Devices
 
             if (status is null)
             {
-                device.Log("Lokal: keine Antwort (Gerät schläft oder nicht erreichbar)");
+                device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogNoResponse));
                 if (ShouldMarkDeviceOffline(device))
                     MarkDeviceOffline(device, "No status response");
                 else

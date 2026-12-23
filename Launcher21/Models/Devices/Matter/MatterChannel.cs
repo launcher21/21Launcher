@@ -4,6 +4,19 @@ using System.Threading.Channels;
 
 namespace Launcher21.Models.Devices.Matter
 {
+    internal static class MatterChannelMessages
+    {
+#if ANDROID
+        internal static string NoResponse => Android.App.Application.Context.GetString(Resource.String.MatterErrorNoResponse);
+        internal static string NoAcknowledgement => Android.App.Application.Context.GetString(Resource.String.MatterErrorNoAcknowledgement);
+        internal static string SendFailed => Android.App.Application.Context.GetString(Resource.String.MatterErrorSendFailed);
+#else
+        internal static string NoResponse => "No response from the Matter device.";
+        internal static string NoAcknowledgement => "Matter device did not acknowledge the message (MRP).";
+        internal static string SendFailed => "Failed to send the Matter message.";
+#endif
+    }
+
     /// <summary>Parameter des Message Reliability Protocol (MRP) eines Peers, normalerweise aus den mDNS-TXT-Feldern SII/SAI/SAT.</summary>
     public sealed class MatterMrpParameters
     {
@@ -85,7 +98,7 @@ namespace Launcher21.Models.Devices.Matter
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
-                throw new TimeoutException("Keine Antwort des Matter-Geräts.");
+                throw new TimeoutException(MatterChannelMessages.NoResponse);
             }
             catch (ChannelClosedException ex) when (ex.InnerException is not null)
             {
@@ -223,7 +236,7 @@ namespace Launcher21.Models.Devices.Matter
                 {
                     _pending.Remove(counter);
                 }
-                pending.Exchange.Inbox.Writer.TryComplete(new TimeoutException("Matter-Gerät bestätigt die Nachricht nicht (MRP)."));
+                pending.Exchange.Inbox.Writer.TryComplete(new TimeoutException(MatterChannelMessages.NoAcknowledgement));
             }
             catch (OperationCanceledException)
             {
@@ -233,7 +246,7 @@ namespace Launcher21.Models.Devices.Matter
             }
             catch (Exception)
             {
-                pending.Exchange.Inbox.Writer.TryComplete(new IOException("Senden der Matter-Nachricht fehlgeschlagen."));
+                pending.Exchange.Inbox.Writer.TryComplete(new IOException(MatterChannelMessages.SendFailed));
             }
         }
 

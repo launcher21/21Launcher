@@ -3,8 +3,6 @@ using Microsoft.Maui.Networking;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Runtime.InteropServices;
-using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Launcher21
 {
@@ -48,19 +46,7 @@ namespace Launcher21
         private static readonly SemaphoreSlim InitSemaphore = new(1, 1);
         private static readonly Android.OS.Handler _mainHandler = new Android.OS.Handler(Android.OS.Looper.MainLooper!);
         private static readonly object _lockObject = new();
-        
-        [GeneratedRegex(@"\s+", RegexOptions.NonBacktracking)]
-        internal static partial Regex WhitespaceRegex();
-        
-        [GeneratedRegex(@"<head.*?</head>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
-        internal static partial Regex HeadTagRegex();
-        
-        [GeneratedRegex(@"<script.*?</script>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
-        internal static partial Regex ScriptTagRegex();
-        
-        [GeneratedRegex(@"<[^>]*>", RegexOptions.NonBacktracking)]
-        internal static partial Regex HtmlTagRegex();
-        
+
         // ? Thread-Safe Properties mit backing fields
         private static DateTime _updateLastTime = DateTime.MinValue;
         private static bool _isInitialized;
@@ -87,21 +73,6 @@ namespace Launcher21
         private static DateTime _updateLastTry = DateTime.MinValue;
         private static bool _isDataChanged;
         private const int PoolID = 4;
-
-        // HTML Entity replacements
-        private static readonly FrozenDictionary<string, string> HtmlEntities = new Dictionary<string, string>
-        {
-            ["&nbsp;"] = " ",
-            ["&amp;"] = "&",
-            ["&quot;"] = "\"",
-            ["&lt;"] = "<",
-            ["&gt;"] = ">",
-            ["&reg;"] = "\u00AE",   // - registered trademark
-            ["&copy;"] = "\u00A9",  // - copyright
-            ["&bull;"] = "\u2022",  // - bullet
-            ["&trade;"] = "\u2122", // - trademark
-            ["&#39;"] = "'"
-        }.ToFrozenDictionary();
 
         /// <summary>
         /// Clears all cached news so the next <see cref="Init"/> call
@@ -304,7 +275,9 @@ namespace Launcher21
                 
                 for (int i = 0; i < oldSpan.Length; i++)
                 {
-                    if (!string.Equals(oldSpan[i].Header, newSpan[i].Header, StringComparison.Ordinal) 
+                    if (!string.Equals(oldSpan[i].Header, newSpan[i].Header, StringComparison.Ordinal)
+                        || !string.Equals(oldSpan[i].Content, newSpan[i].Content, StringComparison.Ordinal)
+                        || !string.Equals(oldSpan[i].ImageLink, newSpan[i].ImageLink, StringComparison.Ordinal)
                         || oldSpan[i].PubDate != newSpan[i].PubDate)
                     {
                         return true;
@@ -372,7 +345,7 @@ namespace Launcher21
                     newsSource.Category,
                     feedItemAtom.Title,
                     feedItemAtom.Summary,
-                    GetNewsImageLink(feedItemAtom.Content),
+                    NewsImageExtractor.FindInMarkup(feedItemAtom.Content, feedItemAtom.Summary),
                     feedItemAtom.Link,
                     newsSource.Name,
                     feedItemAtom.PublishedDate ?? DateTime.Now);
@@ -387,15 +360,13 @@ namespace Launcher21
             var mediarssfeed = (CodeHollow.FeedReader.Feeds.MediaRssFeed)feedContent.SpecificFeed;
             foreach (CodeHollow.FeedReader.Feeds.MediaRssFeedItem feedItemMediaRSS in mediarssfeed.Items)
             {
-                string imageLink = feedItemMediaRSS.Enclosure?.Url 
-                    ?? (feedItemMediaRSS.Media?.Count > 0 ? feedItemMediaRSS.Media.FirstOrDefault()?.Url : null)
-                    ?? GetNewsImageLink(feedItemMediaRSS.Description);
+                string imageLink = GetMediaRssImageLink(feedItemMediaRSS);
 
                 var newsItem = CreateNewsItem(
                     idOffset + curNewsList.Count,
                     newsSource.Category,
                     feedItemMediaRSS.Title,
-                    OptimizeNewsContent(feedItemMediaRSS.Description),
+                    feedItemMediaRSS.Description,
                     imageLink,
                     feedItemMediaRSS.Link,
                     newsSource.Name,
@@ -416,7 +387,7 @@ namespace Launcher21
                     newsSource.Category,
                     feedItem91.Title,
                     feedItem91.Description,
-                    GetNewsImageLink(feedItem91.ToString()),
+                    NewsImageExtractor.FindInMarkup(feedItem91.Description, feedItem91.ToString()),
                     feedItem91.Link,
                     newsSource.Name,
                     feedItem91.PublishingDate ?? DateTime.Now);
@@ -431,8 +402,7 @@ namespace Launcher21
             var rss92feed = (CodeHollow.FeedReader.Feeds.Rss092Feed)feedContent.SpecificFeed;
             foreach (CodeHollow.FeedReader.Feeds.Rss092FeedItem feedItem92 in rss92feed.Items)
             {
-                string imageLink = feedItem92.Enclosure?.Url 
-                    ?? GetNewsImageLink(feedItem92.Enclosure?.ToString() ?? string.Empty);
+                string imageLink = NewsImageExtractor.Select(feedItem92.Enclosure?.Url, feedItem92.Description);
 
                 var newsItem = CreateNewsItem(
                     idOffset + curNewsList.Count,
@@ -459,7 +429,7 @@ namespace Launcher21
                     newsSource.Category,
                     feedItem10.Title,
                     feedItem10.Description,
-                    GetNewsImageLink(feedItem10.ToString()),
+                    NewsImageExtractor.FindInMarkup(feedItem10.Description, feedItem10.ToString()),
                     feedItem10.Link,
                     newsSource.Name,
                     feedItem10.DC?.Date ?? DateTime.Now);
@@ -474,14 +444,13 @@ namespace Launcher21
             var rss20feed = (CodeHollow.FeedReader.Feeds.Rss20Feed)feedContent.SpecificFeed;
             foreach (CodeHollow.FeedReader.Feeds.Rss20FeedItem feedItem2 in rss20feed.Items)
             {
-                string imageLink = feedItem2.Enclosure?.Url 
-                    ?? GetNewsImageLink(feedItem2.Content);
+                string imageLink = NewsImageExtractor.Select(feedItem2.Enclosure?.Url, feedItem2.Content, feedItem2.Description);
 
                 var newsItem = CreateNewsItem(
                     idOffset + curNewsList.Count,
                     newsSource.Category,
                     feedItem2.Title,
-                    OptimizeNewsContent(feedItem2.Description),
+                    feedItem2.Description,
                     imageLink,
                     feedItem2.Link,
                     newsSource.Name,
@@ -501,7 +470,7 @@ namespace Launcher21
                     newsSource.Category,
                     feedItem.Title,
                     feedItem.Description,
-                    GetNewsImageLink(feedItem.Content),
+                    NewsImageExtractor.FindInMarkup(feedItem.Content, feedItem.Description),
                     feedItem.Link,
                     newsSource.Name,
                     feedItem.PublishingDate ?? DateTime.Now);
@@ -511,22 +480,15 @@ namespace Launcher21
             }
         }
 
-        private const int MaxContentLength = 500;
-
         private static News? CreateNewsItem(int id, string category, string header, string content, 
             string? imageLink, string link, string source, DateTime pubDate)
         {
+            header = NewsTextFormatter.FormatTitle(header);
+            content = NewsTextFormatter.FormatContent(content);
+
             // Skip news items that have no meaningful content beyond the header
             if (string.IsNullOrWhiteSpace(content) && string.IsNullOrWhiteSpace(imageLink))
                 return null;
-
-            // Truncate overly long content to keep cards readable
-            if (content is not null && content.Length > MaxContentLength)
-            {
-                int cutoff = content.LastIndexOf(' ', MaxContentLength);
-                if (cutoff <= 0) cutoff = MaxContentLength;
-                content = string.Concat(content.AsSpan(0, cutoff), "...");
-            }
 
             string optimizedImageLink = string.IsNullOrEmpty(imageLink) 
                 ? string.Empty 
@@ -639,30 +601,36 @@ namespace Launcher21
             new("culture", "https://www.welt.de/feeds/section/kultur.rss")
         ];
 
-        private static string GetNewsImageLink(string? sourceText)
+        private static string GetMediaRssImageLink(CodeHollow.FeedReader.Feeds.MediaRssFeedItem item)
         {
-            if (string.IsNullOrWhiteSpace(sourceText))
-                return string.Empty;
+            string enclosureUrl = item.Enclosure?.Url ?? string.Empty;
+            if (NewsImageExtractor.IsUsable(enclosureUrl))
+                return NewsImageExtractor.Normalize(enclosureUrl);
 
-            try
+            foreach (var media in item.Media ?? [])
             {
-                return TryExtractUrl(sourceText, "<img src=\"", 10)
-                    ?? TryExtractUrl(sourceText, "<enclosure url=\"", 16)
-                    ?? string.Empty;
+                var thumbnails = media.Thumbnails;
+                if (thumbnails is not null)
+                {
+                    foreach (var thumbnail in thumbnails)
+                    {
+                        if (NewsImageExtractor.IsUsable(thumbnail.Url))
+                            return NewsImageExtractor.Normalize(thumbnail.Url);
+                    }
+                }
+
+                if (media.Medium == CodeHollow.FeedReader.Feeds.MediaRSS.Medium.Image
+                    && NewsImageExtractor.IsUsable(media.Url))
+                    return NewsImageExtractor.Normalize(media.Url);
             }
-            catch { return string.Empty; }
-        }
 
-        private static string? TryExtractUrl(string text, string marker, int offset)
-        {
-            int startPos = text.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-            if (startPos < 0) 
-                return null;
+            foreach (var media in item.Media ?? [])
+            {
+                if (NewsImageExtractor.IsUsable(media.Url))
+                    return NewsImageExtractor.Normalize(media.Url);
+            }
 
-            startPos += offset;
-            int endPos = text.IndexOf('"', startPos);
-            
-            return endPos > startPos ? text[startPos..endPos] : null;
+            return NewsImageExtractor.FindInMarkup(item.Description, item.Content);
         }
 
         private static string OptimizeNewsImageLink(string imageURL) =>
@@ -679,51 +647,5 @@ namespace Launcher21
                 _ => imageURL
             };
 
-        private static string OptimizeNewsContent(string? newsText)
-        {
-            if (string.IsNullOrWhiteSpace(newsText))
-                return string.Empty;
-
-            try
-            {
-                string newText = newsText;
-                
-                if (newsText.Length > 10 && 
-                    newsText.Contains("chip.de", StringComparison.OrdinalIgnoreCase) &&
-                    newsText.StartsWith("<img", StringComparison.OrdinalIgnoreCase))
-                {
-                    int endTagPos = newsText.IndexOf("\">", StringComparison.Ordinal);
-                    if (endTagPos > 0)
-                        newText = newsText[(endTagPos + 2)..].Trim();
-                }
-                
-                return HTMLToText(newText).Trim();
-            }
-            catch { return newsText; }
-        }
-
-        private static string HTMLToText(string htmlCode)
-        {
-            try
-            {
-                htmlCode = htmlCode.Replace("\n", " ", StringComparison.Ordinal)
-                                  .Replace("\t", " ", StringComparison.Ordinal);
-                htmlCode = WhitespaceRegex().Replace(htmlCode, " ");
-                htmlCode = HeadTagRegex().Replace(htmlCode, string.Empty);
-                htmlCode = ScriptTagRegex().Replace(htmlCode, string.Empty);
-                
-                var sbHTML = new StringBuilder(htmlCode);
-                
-                foreach (var (entity, replacement) in HtmlEntities)
-                    sbHTML.Replace(entity, replacement);
-                
-                sbHTML.Replace("<br>", "\n<br>")
-                      .Replace("<br ", "\n<br ")
-                      .Replace("<p ", "\n<p ");
-                
-                return HtmlTagRegex().Replace(sbHTML.ToString(), string.Empty);
-            }
-            catch { return htmlCode; }
-        }
     }
 }

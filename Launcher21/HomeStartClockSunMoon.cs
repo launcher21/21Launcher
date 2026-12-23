@@ -87,7 +87,6 @@ namespace Launcher21
         private void ResetState()
         {
             _viewIsDrawn = false;
-            _isVisibleToUser = false;
             _isInitialized = false;
             _isDisposed = false;
             _updateLastTime = DateTime.MinValue;
@@ -573,20 +572,11 @@ namespace Launcher21
             void AddRow(LinearLayout rows, string label, string value) =>
                 AddAutoSizeRow(activity, rows, label, value);
 
-            string Inv(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-
-            string RainText(Weather w)
-            {
-                string amount = (w.RainMin, w.RainMax) switch
-                {
-                    (0, 0) when w.Rain == 0 => res?.GetString(Resource.String.NoRain) ?? "No rain",
-                    (0, 0) => $"{Inv(w.Rain)} {w.RainUnit}",
-                    var (mn, mx) when mn == mx => $"{Inv(mn)} {w.RainUnit}",
-                    (0, var mx) => $"{res?.GetString(Resource.String.RainUpTo) ?? "up to"} {Inv(mx)} {w.RainUnit}",
-                    var (mn, mx) => $"{Inv(mn)}\u2013{Inv(mx)} {w.RainUnit}"
-                };
-                return w.RainProbability > 0 ? $"{amount} ({w.RainProbability}%)" : amount;
-            }
+            string RainText(Weather w) => WeatherValueFormatter.RainSummary(
+                w.Rain, w.RainMin, w.RainMax, w.RainUnit, w.RainProbability,
+                res?.GetString(Resource.String.NoRain) ?? "No rain",
+                res?.GetString(Resource.String.RainUpTo) ?? "up to",
+                System.Globalization.CultureInfo.CurrentCulture);
 
             string WindText(Weather w) => w.WindMin == w.WindMax || w.WindMax == 0
                 ? $"{w.Wind} {w.WindUnit}"
@@ -1088,7 +1078,8 @@ namespace Launcher21
                         nameParams.MarginStart = (int)(12 * density);
                         row.AddView(name, nameParams);
 
-                        var date = CreateAutoSizeTextView(activity, $"{time:ddd, dd.MM.yyyy  HH:mm}", GravityFlags.End, 1);
+                        string timeText = Android.Text.Format.DateFormat.GetTimeFormat(activity).Format(new Java.Util.Date(new DateTimeOffset(time).ToUnixTimeMilliseconds()));
+                        var date = CreateAutoSizeTextView(activity, $"{time:ddd}, {time:d}  {timeText}", GravityFlags.End, 1);
                         row.AddView(date, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MatchParent, 5f));
 
                         list.AddView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1f));
@@ -1166,13 +1157,13 @@ namespace Launcher21
 
         public void SetVisibleToUser(bool visible)
         {
+            _isVisibleToUser = visible;
+
             if (_isDisposed || Activity is null || _view is null)
                 return;
 
             try
             {
-                _isVisibleToUser = visible;
-
                 if (!_isVisibleToUser)
                     return;
 

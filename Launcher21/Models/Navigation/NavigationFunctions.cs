@@ -635,9 +635,7 @@ private static string GetCurrentLanguage()
                 {
                     var myLoc = await new NavigationFunctions().GetLastKnownLocation();
                     double distM = myNavigationFunctions.GetDistanceBetweenCoordinates(new LatLng(myLoc.Latitude, myLoc.Longitude), new LatLng(placeInfo.LocationLat, placeInfo.LocationLng));
-                    string distText = distM >= 1000
-                        ? $"{distM / 1000:0.#} km"
-                        : $"{(int)distM} m";
+                    string distText = UnitsService.FormatNavigationDistance(distM);
                     var tvDist = popupDialog.FindViewById<TextView>(Resource.Id.NavigationPlaceInfoDistance);
                     if (tvDist is not null) { SetTextWithIcon(tvDist, Resource.Drawable.FABNavigation, distText); tvDist.Visibility = ViewStates.Visible; }
                 }
@@ -1042,28 +1040,34 @@ private static string GetCurrentLanguage()
                     bool is3D = mySettings.Get("NavigationMap3D", false);
                     bool isTraffic = mySettings.Get("NavigationMapTraffic", false);
                     items.Add(new SimpleSelectionBoxItem(101, "3D", selected: is3D,
-                        subTitle: is3D ? "Ein" : "Aus"));
+                        subTitle: context.GetString(is3D ? Resource.String.On : Resource.String.Off)));
                     items.Add(new SimpleSelectionBoxItem(102, context.GetString(Resource.String.Traffic),
-                        selected: isTraffic, subTitle: isTraffic ? "Ein" : "Aus"));
+                        selected: isTraffic, subTitle: context.GetString(isTraffic ? Resource.String.On : Resource.String.Off)));
 
-                    List<(int id, string title)> nativeEntries =
-                        [(201,"Standard"),(202,"Satellite"),(203,"Hybrid"),(204,"Terrain")];
+                    List<(int id, int title)> nativeEntries =
+                        [(201, Resource.String.MapStyleStandard), (202, Resource.String.MapStyleSatellite),
+                         (203, Resource.String.MapStyleHybrid), (204, Resource.String.MapStyleTerrain)];
                     foreach (var (id, title) in nativeEntries)
-                        items.Add(new SimpleSelectionBoxItem(id, title, selected: myMapStyle == id));
+                        items.Add(new SimpleSelectionBoxItem(id, context.GetString(title), selected: myMapStyle == id));
 
-                    List<(int id, string title)> customEntries =
-                        [(2,"Night"),(3,"Elegant"),(4,"Blue"),(5,"Aubergine"),
-                         (6,"Details"),(7,"Nature"),(8,"Retro"),(9,"Dark Blue"),(10,"Silver")];
+                    List<(int id, int title)> customEntries =
+                        [(2, Resource.String.MapStyleNight), (3, Resource.String.MapStyleElegant),
+                         (4, Resource.String.MapStyleBlue), (5, Resource.String.MapStyleAubergine),
+                         (6, Resource.String.Details), (7, Resource.String.MapStyleNature),
+                         (8, Resource.String.MapStyleRetro), (9, Resource.String.MapStyleDarkBlue),
+                         (10, Resource.String.MapStyleSilver)];
                     foreach (var (id, title) in customEntries)
-                        items.Add(new SimpleSelectionBoxItem(id, title, selected: myMapStyle == id));
+                        items.Add(new SimpleSelectionBoxItem(id, context.GetString(title), selected: myMapStyle == id));
                 }
                 else
                 {
-                    List<(int id, string title)> styleEntries = isStandard
-                        ? [(1,"Standard"),(2,"Satellite"),(3,"Reduced"),(4,"Traffic")]
-                        : [(1,"Standard"),(3,"Voyager"),(4,"Terrain"),(5,"Light")];
+                    List<(int id, int title)> styleEntries = isStandard
+                        ? [(1, Resource.String.MapStyleStandard), (2, Resource.String.MapStyleSatellite),
+                           (3, Resource.String.MapStyleReduced), (4, Resource.String.Traffic)]
+                        : [(1, Resource.String.MapStyleStandard), (3, Resource.String.MapStyleVoyager),
+                           (4, Resource.String.MapStyleTerrain), (5, Resource.String.MapStyleLight)];
                     foreach (var (id, title) in styleEntries)
-                        items.Add(new SimpleSelectionBoxItem(id, title, selected: myMapStyle == id));
+                        items.Add(new SimpleSelectionBoxItem(id, context.GetString(title), selected: myMapStyle == id));
                 }
 
                 var box = new SimpleSelectionBox(context, context.GetString(Resource.String.MapView),

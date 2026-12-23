@@ -64,7 +64,6 @@ namespace Launcher21
                 base.OnCreate(savedInstanceState);
 
                 myViewIsDrawn = false;
-                VisibleToUser = false;
                 UpdateLastTime = DateTime.MinValue;
                 UpdateRunning = false;
             }
@@ -379,9 +378,9 @@ namespace Launcher21
         {
             try
             {
+                VisibleToUser = visible;
                 if (Activity != null && myView != null)
                 {
-                    VisibleToUser = visible;
                     Activity.RunOnUiThread(() =>
                     {
                         try

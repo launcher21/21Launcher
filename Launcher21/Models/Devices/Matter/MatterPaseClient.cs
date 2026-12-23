@@ -52,7 +52,7 @@ namespace Launcher21.Models.Devices.Matter
             int iterations = checked((int)pbkdf.Get(1).UnsignedValue);
             byte[] salt = pbkdf.Get(2).BytesValue;
             if (iterations < 1000 || iterations > 100_000 || salt.Length < 16 || salt.Length > 32)
-                throw new MatterPaseException("Ungültige PBKDF-Parameter des Geräts.");
+                throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.InvalidParameters));
 
             var (w0, w1) = MatterPase.DeriveW(passcode, salt, iterations);
             var context = MatterPase.ComputeContext(request, response.Payload);
@@ -76,13 +76,13 @@ namespace Launcher21.Models.Devices.Matter
             }
             catch (CryptographicException)
             {
-                throw new MatterPaseException("Ungültiger Punkt im Pake2 des Geräts.");
+                throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.InvalidPakePoint));
             }
             var confirmationB = pake2Tree.Get(2).BytesValue;
 
             var result = MatterPase.FinishProver(x, w0, w1, shareX, shareY, context);
             if (!CryptographicOperations.FixedTimeEquals(confirmationB, result.ConfirmationFromVerifier))
-                throw new MatterPaseException("Bestätigung des Geräts ungültig (falscher Setup-Code?).");
+                throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.InvalidConfirmation));
 
             // 4. Pake3 -> StatusReport
             var pake3 = new TlvWriter()
@@ -94,7 +94,7 @@ namespace Launcher21.Models.Devices.Matter
 
             var status = await ReceiveExpectedAsync(exchange, SecureChannelOpcode.StatusReport, ct).ConfigureAwait(false);
             if (!IsSuccess(status.Payload))
-                throw new MatterPaseException("PASE vom Gerät abgelehnt.");
+                throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.PaseRejected));
 
             exchange.Close();
 
@@ -122,12 +122,12 @@ namespace Launcher21.Models.Devices.Matter
             }
             catch (TimeoutException ex)
             {
-                throw new TimeoutException($"PASE (warte auf Opcode 0x{opcode:X2}): {ex.Message}", ex);
+                throw new TimeoutException(MatterSessionMessages.Format(MatterSessionMessage.Timeout, opcode, ex.Message), ex);
             }
             if (message.Protocol.ProtocolId == MatterProtocolId.SecureChannel && message.Protocol.Opcode == SecureChannelOpcode.StatusReport && opcode != SecureChannelOpcode.StatusReport)
-                throw new MatterPaseException("Gerät hat den PASE-Handshake mit einem StatusReport abgebrochen.");
+                throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.HandshakeAborted));
             if (message.Protocol.ProtocolId != MatterProtocolId.SecureChannel || message.Protocol.Opcode != opcode)
-                throw new MatterPaseException($"Unerwartete Nachricht (Opcode 0x{message.Protocol.Opcode:X2}).");
+                throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.UnexpectedMessage, message.Protocol.Opcode));
             return message;
         }
     }

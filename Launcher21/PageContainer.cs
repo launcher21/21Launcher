@@ -676,7 +676,19 @@ public class PageContainer : AndroidX.Fragment.App.Fragment
                             }
                         }
                         catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+
+        NotifyNewModulesVisible();
     }
+
+    // Posted behind the pending fragment commits, so the new modules already exist when they are notified
+    private void NotifyNewModulesVisible()
+    {
+        myView?.Post(() =>
+        {
+            if (VisibleToUser) SetVisibleToUser(true);
+        });
+    }
+
     private void RemoveAllModules()
     {
         try
@@ -1282,13 +1294,13 @@ public class PageContainer : AndroidX.Fragment.App.Fragment
     {
         try
         {
+            VisibleToUser = visible;
             if (Activity != null && myView != null)
             {
                 Activity.RunOnUiThread(() =>
                 {
                     try
                     {
-                        VisibleToUser = visible;
                         if (myHomeModules is not null) { foreach (Home myHomeModule in myHomeModules) { myHomeModule.SetVisibleToUser(visible); } }
                         if (myInfoModules is not null) { foreach (Info myInfoModule in myInfoModules) { myInfoModule.SetVisibleToUser(visible); } }
                         if (myMediaModules is not null) { foreach (Media myMediaModule in myMediaModules) { myMediaModule.SetVisibleToUser(visible); } }

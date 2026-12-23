@@ -405,18 +405,18 @@
         "countryCode": "US"
       },
       {
-        "name": "CNN – Top Stories",
-        "url": "http://rss.cnn.com/rss/cnn_topstories.rss",
-        "type": "private",
+        "name": "NBC News – Top Stories",
+        "url": "https://feeds.nbcnews.com/nbcnews/public/news",
+        "type": "public",
         "language": "en",
         "countryCode": "US"
       }
     ],
     "Politics": [
       {
-        "name": "The Washington Post – Politics",
-        "url": "https://feeds.washingtonpost.com/rss/politics",
-        "type": "private",
+        "name": "NPR – Politics",
+        "url": "https://feeds.npr.org/1014/rss.xml",
+        "type": "public",
         "language": "en",
         "countryCode": "US"
       },
@@ -430,9 +430,9 @@
     ],
     "Economy": [
       {
-        "name": "Wall Street Journal – Markets",
-        "url": "https://feeds.a.dj.com/rss/RSSMarketsMain.xml",
-        "type": "private",
+        "name": "CNBC – Top News",
+        "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+        "type": "public",
         "language": "en",
         "countryCode": "US"
       },
@@ -453,9 +453,9 @@
         "countryCode": "US"
       },
       {
-        "name": "CBS Sports – Top Stories",
-        "url": "https://www.cbssports.com/rss/headlines/",
-        "type": "private",
+        "name": "ESPN – News",
+        "url": "https://www.espn.com/espn/rss/news",
+        "type": "public",
         "language": "en",
         "countryCode": "US"
       }
@@ -485,9 +485,9 @@
         "countryCode": "US"
       },
       {
-        "name": "NPR",
-        "url": "https://feeds.npr.org/1003/rss.xml",
-        "type": "private",
+        "name": "ABC News – Top Stories",
+        "url": "https://feeds.abcnews.com/abcnews/topstories",
+        "type": "public",
         "language": "en",
         "countryCode": "US"
       }

@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CodeHollow.FeedReader" Version="2.1.1" />
     <PackageReference Include="coverlet.collector" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -26,7 +27,35 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\Launcher21\Resources\values\strings.xml" Link="Localization\en.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values-de\strings.xml" Link="Localization\de.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values\weather_descriptions.xml" Link="Localization\weather-en.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values-de\weather_descriptions.xml" Link="Localization\weather-de.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values\color_names.xml" Link="Localization\colors-en.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values-de\color_names.xml" Link="Localization\colors-de.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Models\Devices\DeviceTypeNames.cs" Link="Localization\DeviceTypeNames.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Models\Devices\DevicesModels.cs" Link="Localization\DevicesModels.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Models\Devices\LightEffectEngine.cs" Link="Localization\LightEffectEngine.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Layout\AppLayout.SettingValues.cs" Link="Localization\AppLayout.SettingValues.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Launcher21\Helpers\NavigationDistanceFormatter.cs" Link="Navigation\NavigationDistanceFormatter.cs" />
+    <Compile Include="..\Launcher21\Helpers\NavigationTimeFormatter.cs" Link="Navigation\NavigationTimeFormatter.cs" />
+    <Compile Include="..\Launcher21\Helpers\TemperatureDisplayFormatter.cs" Link="Devices\TemperatureDisplayFormatter.cs" />
+    <Compile Include="..\Launcher21\Helpers\RegionalNumericText.cs" Link="Devices\RegionalNumericText.cs" />
+    <Compile Include="..\Launcher21\Models\News\NewsTextFormatter.cs" Link="News\NewsTextFormatter.cs" />
+    <Compile Include="..\Launcher21\Models\News\NewsImageExtractor.cs" Link="News\NewsImageExtractor.cs" />
+    <Compile Include="..\Launcher21\Models\Calendar\CalendarWeekLayout.cs" Link="Calendar\CalendarWeekLayout.cs" />
+    <Compile Include="..\Launcher21\Models\Weather\WeatherWmoDescriptions.cs" Link="Weather\WeatherWmoDescriptions.cs" />
+    <Compile Include="..\Launcher21\Models\Weather\WeatherValueFormatter.cs" Link="Weather\WeatherValueFormatter.cs" />
+    <Compile Include="..\Launcher21\Controls\WeatherChartLabels.cs" Link="Weather\WeatherChartLabels.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\BinarySensorState.cs" Link="Devices\BinarySensorState.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\DeviceFunctionNameFormatter.cs" Link="Devices\DeviceFunctionNameFormatter.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\SensorDefaultNames.cs" Link="Devices\SensorDefaultNames.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\SensorThresholdInput.cs" Link="Devices\SensorThresholdInput.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterTlv.cs" Link="Matter\MatterTlv.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterTlvMessages.cs" Link="Matter\MatterTlvMessages.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterMessage.cs" Link="Matter\MatterMessage.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterSetupPayload.cs" Link="Matter\MatterSetupPayload.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterUdpTransport.cs" Link="Matter\MatterUdpTransport.cs" />
@@ -38,10 +67,13 @@
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterController.cs" Link="Matter\MatterController.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterClusters.cs" Link="Matter\MatterClusters.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterCommissioner.cs" Link="Matter\MatterCommissioner.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterCommissioningMessages.cs" Link="Matter\MatterCommissioningMessages.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterInteraction.cs" Link="Matter\MatterInteraction.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterInteractionMessages.cs" Link="Matter\MatterInteractionMessages.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterCase.cs" Link="Matter\MatterCase.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterFabricStore.cs" Link="Matter\MatterFabricStore.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterPaseClient.cs" Link="Matter\MatterPaseClient.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\Matter\MatterSessionMessages.cs" Link="Matter\MatterSessionMessages.cs" />
     <Compile Include="..\Launcher21\Models\Devices\EnergyFlowData.cs" Link="Devices\EnergyFlowData.cs" />
     <Compile Include="..\Launcher21\Models\Devices\ConsumptionData.cs" Link="Devices\ConsumptionData.cs" />
     <Compile Include="..\Launcher21\Models\Apps\AppGroups.cs" Link="Apps\AppGroups.cs" />

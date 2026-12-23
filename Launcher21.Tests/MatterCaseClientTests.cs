@@ -113,8 +113,9 @@ namespace Launcher21.Tests
             using var device = new FakeDevice(fabric, 0x2A, controller.LocalPort, foreign);
             controller.Start();
 
-            await Assert.ThrowsAsync<MatterPaseException>(() =>
+            var error = await Assert.ThrowsAsync<MatterPaseException>(() =>
                 MatterCaseClient.EstablishAsync(controller, new IPEndPoint(IPAddress.Loopback, device.Transport.LocalPort), fabric, 0x2A));
+            Assert.Equal("Device certificate does not match the fabric.", error.Message);
         }
     }
 }

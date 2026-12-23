@@ -14,8 +14,6 @@ namespace Launcher21
     /// </summary>
     internal static class InfoNotesEditDialog
     {
-        private const string DateFormat = "dd.MM.yyyy";
-
         private static readonly StickyNoteColor[] ColorOrder =
         [
             StickyNoteColor.Yellow,
@@ -78,7 +76,7 @@ namespace Launcher21
             subjectEdit.Text = note.Subject;
             textEdit.Text = note.Text;
 
-            void UpdateFromButton() => fromText.Text = showFrom.ToString(DateFormat);
+            void UpdateFromButton() => fromText.Text = showFrom.ToShortDateString();
             bool suppressUntilCheckedChange = false;
             void UpdateUntilUi()
             {
@@ -89,7 +87,7 @@ namespace Launcher21
                 untilRow.Visibility = forever ? ViewStates.Gone : ViewStates.Visible;
                 untilText.Text = forever
                     ? string.Empty
-                    : showUntil!.Value.ToString(DateFormat);
+                    : showUntil!.Value.ToShortDateString();
             }
 
             UpdateFromButton();

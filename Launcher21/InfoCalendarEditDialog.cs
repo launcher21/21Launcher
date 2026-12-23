@@ -10,8 +10,6 @@ namespace Launcher21
     /// </summary>
     internal static class InfoCalendarEditDialog
     {
-        private const string DateFormat = "ddd, dd.MM.yyyy";
-        private const string TimeFormat = "HH:mm";
         private const string StorageGroup = "CalendarEditDialog";
         private const string LastCalendarKey = "LastCalendarId";
 
@@ -106,10 +104,11 @@ namespace Launcher21
 
             void UpdateUi()
             {
-                startDateText.Text = start.ToString(DateFormat);
-                endDateText.Text = end.ToString(DateFormat);
-                startTimeText.Text = start.ToString(TimeFormat);
-                endTimeText.Text = end.ToString(TimeFormat);
+                startDateText.Text = $"{start:ddd}, {start:d}";
+                endDateText.Text = $"{end:ddd}, {end:d}";
+                var timeFormat = Android.Text.Format.DateFormat.GetTimeFormat(activity);
+                startTimeText.Text = timeFormat.Format(new Java.Util.Date(new DateTimeOffset(start).ToUnixTimeMilliseconds()));
+                endTimeText.Text = timeFormat.Format(new Java.Util.Date(new DateTimeOffset(end).ToUnixTimeMilliseconds()));
                 var timeVisibility = allDay ? ViewStates.Gone : ViewStates.Visible;
                 startTimeText.Visibility = timeVisibility;
                 endTimeText.Visibility = timeVisibility;
@@ -286,7 +285,7 @@ namespace Launcher21
         {
             var picker = new TimePickerDialog(context,
                 (s, e) => onPicked(new TimeSpan(e.HourOfDay, e.Minute, 0)),
-                initial.Hour, initial.Minute, true);
+                initial.Hour, initial.Minute, Android.Text.Format.DateFormat.Is24HourFormat(context));
             AppLayout.StylePickerDialog(picker);
             picker.Show();
         }

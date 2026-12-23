@@ -775,7 +775,7 @@ namespace Launcher21
             // Pressure data
             if (!string.IsNullOrEmpty(w.PressureUnit))
             {
-                views.PressureText!.Text = $"{w.Pressure.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}\n{w.PressureUnit}";
+                views.PressureText!.Text = $"{WeatherValueFormatter.Pressure(w.Pressure, System.Globalization.CultureInfo.CurrentCulture)}\n{w.PressureUnit}";
             }
 
             SetDetailLayoutPadding();
@@ -791,9 +791,9 @@ namespace Launcher21
             rainText.Text = (w.RainMin, w.RainMax) switch
             {
                 (0, 0) => Android.App.Application.Context?.Resources?.GetString(Resource.String.NoRain) ?? "No Rain",
-                var (min, max) when min == max => $"{min.ToString(System.Globalization.CultureInfo.InvariantCulture)}\n{w.RainUnit}",
-                (0, var max) => $"{Android.App.Application.Context?.Resources?.GetString(Resource.String.RainUpTo) ?? "Up to"} \n{max.ToString(System.Globalization.CultureInfo.InvariantCulture)} {w.RainUnit}",
-                var (min, max) => $"{min.ToString(System.Globalization.CultureInfo.InvariantCulture)}-{max.ToString(System.Globalization.CultureInfo.InvariantCulture)}\n{w.RainUnit}"
+                var (min, max) when min == max => $"{WeatherValueFormatter.Rain(min, System.Globalization.CultureInfo.CurrentCulture)}\n{w.RainUnit}",
+                (0, var max) => $"{Android.App.Application.Context?.Resources?.GetString(Resource.String.RainUpTo) ?? "Up to"} \n{WeatherValueFormatter.Rain(max, System.Globalization.CultureInfo.CurrentCulture)} {w.RainUnit}",
+                var (min, max) => $"{WeatherValueFormatter.Rain(min, System.Globalization.CultureInfo.CurrentCulture)}-{WeatherValueFormatter.Rain(max, System.Globalization.CultureInfo.CurrentCulture)}\n{w.RainUnit}"
             };
 
             double rainMaxMm = UnitsService.GetUnitSystem() == UnitsService.UnitSystemImperial
@@ -902,6 +902,7 @@ namespace Launcher21
                     dataPoints.Add(new WeatherChartView.DataPoint
                     {
                         TimeLabel = item.WeatherDateTextShort ?? "",
+                        Time = item.WeatherDateTime,
                         Value1 = item.Clouds,
                         Value2 = item.RainProbability
                     });
@@ -940,6 +941,7 @@ namespace Launcher21
                     dataPoints.Add(new WeatherChartView.DataPoint
                     {
                         TimeLabel = item.WeatherDateTextShort ?? "",
+                        Time = item.WeatherDateTime,
                         Value1 = item.Temp,
                         Value2 = item.TempFeelsLike
                     });
@@ -977,6 +979,7 @@ namespace Launcher21
                     dataPoints.Add(new WeatherChartView.DataPoint
                     {
                         TimeLabel = item.WeatherDateTextShort ?? "",
+                        Time = item.WeatherDateTime,
                         Value1 = item.Rain
                     });
                 }
@@ -1012,6 +1015,7 @@ namespace Launcher21
                     dataPoints.Add(new WeatherChartView.DataPoint
                     {
                         TimeLabel = item.WeatherDateTextShort ?? "",
+                        Time = item.WeatherDateTime,
                         Value1 = item.Wind,
                         Value2 = item.WindMax > item.Wind ? item.WindMax : null
                     });
@@ -1052,6 +1056,7 @@ namespace Launcher21
                     dataPoints.Add(new WeatherChartView.DataPoint
                     {
                         TimeLabel = item.WeatherDateTextShort ?? "",
+                        Time = item.WeatherDateTime,
                         Value1 = item.Humidity
                     });
                 }
@@ -1087,6 +1092,7 @@ namespace Launcher21
                     dataPoints.Add(new WeatherChartView.DataPoint
                     {
                         TimeLabel = item.WeatherDateTextShort ?? "",
+                        Time = item.WeatherDateTime,
                         Value1 = item.Pressure
                     });
                 }
@@ -1226,9 +1232,9 @@ namespace Launcher21
                 string rainAmount = (item.RainMin, item.RainMax) switch
                 {
                     (0, 0) => noRainLabel,
-                    var (mn, mx) when mn == mx => $"{mn.ToString(System.Globalization.CultureInfo.InvariantCulture)} {item.RainUnit}",
-                    (0, var mx) => $"{rainUpToLabel} {mx.ToString(System.Globalization.CultureInfo.InvariantCulture)} {item.RainUnit}",
-                    var (mn, mx) => $"{mn.ToString(System.Globalization.CultureInfo.InvariantCulture)}\u2013{mx.ToString(System.Globalization.CultureInfo.InvariantCulture)} {item.RainUnit}"
+                    var (mn, mx) when mn == mx => $"{WeatherValueFormatter.Rain(mn, System.Globalization.CultureInfo.CurrentCulture)} {item.RainUnit}",
+                    (0, var mx) => $"{rainUpToLabel} {WeatherValueFormatter.Rain(mx, System.Globalization.CultureInfo.CurrentCulture)} {item.RainUnit}",
+                    var (mn, mx) => $"{WeatherValueFormatter.Rain(mn, System.Globalization.CultureInfo.CurrentCulture)}\u2013{WeatherValueFormatter.Rain(mx, System.Globalization.CultureInfo.CurrentCulture)} {item.RainUnit}"
                 };
                 rainText.Text = item.RainProbability > 0
                     ? $"{rainAmount}\n{probabilityLabel}: {item.RainProbability}%"
@@ -1252,7 +1258,7 @@ namespace Launcher21
             }
 
             if (view.FindViewById<TextView>(Resource.Id.textViewWeatherDetailPressure) is { } pressureText)
-                pressureText.Text = $"{item.Pressure.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} {item.PressureUnit}";
+                pressureText.Text = $"{WeatherValueFormatter.Pressure(item.Pressure, System.Globalization.CultureInfo.CurrentCulture)} {item.PressureUnit}";
         }
     }
 }

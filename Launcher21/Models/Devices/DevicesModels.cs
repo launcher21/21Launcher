@@ -296,6 +296,7 @@
         public string? UserName { get; set; }
         /// <summary>Name reported by the device source (e.g. HA entity name); used when no UserName is set.</summary>
         public string? SourceName { get; set; }
+        public SensorDefaultName DefaultName { get; set; }
 
         /// <summary>Time of the last inactive-to-active transition (binary sensors only).</summary>
         public DateTime? LastTriggered { get; set; }
@@ -579,7 +580,11 @@
                 return $"{displayValue}{displayUnit}";
             }
         }
-        
+
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string DisplayValue => IsBinarySensor ? FullValue :
+            RegionalNumericText.FormatSensorReading(FullValue, System.Globalization.CultureInfo.CurrentCulture);
+
         // ? NEW: Localized sensor value based on Type string
         public string LocalizedValue => DataPoolDevices.GetLocalizedSensorValueByType(Type, Value);
 
@@ -1281,7 +1286,7 @@
             {
                 if (LogAlways) _sourceLog ??= [];
                 if (_sourceLog is null) return;
-                _sourceLog.Add($"{DateTime.Now:HH:mm:ss} {message}");
+                _sourceLog.Add($"{DateTime.Now.ToLongTimeString()} {message}");
                 if (_sourceLog.Count > 100) _sourceLog.RemoveAt(0);
             }
         }
@@ -1362,6 +1367,11 @@
 
         /// <summary>Canonical unit of <see cref="SensorRawValue"/> (e.g. "°C", "hPa", "%").</summary>
         public string? SensorUnit { get; set; }
+
+        [System.Text.Json.Serialization.JsonIgnore]
+        public string DisplaySensorValue => SensorRawValue.HasValue
+            ? RegionalNumericText.FormatSensorReading(SensorValue, System.Globalization.CultureInfo.CurrentCulture)
+            : SensorValue;
 
         /// <summary>
         /// Sets the numeric main value in its canonical unit and derives the display text

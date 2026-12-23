@@ -197,11 +197,11 @@ namespace Launcher21
                         {
                             _ = DataPoolDevices.ForceSave();
                             DataPoolDevices.NotifyItemsBulkUpdated();
-                            
-                            string message = $"{assignedCount} Gerät(e) zur Gruppe hinzugefügt";
+
+                            string message = string.Format(Activity!.GetString(Resource.String.DevicesAddedToGroup), assignedCount);
                             Toast.MakeText(Activity, message, ToastLength.Short)?.Show();
                         }
-                        
+
                         InitData(forceReload: true);
                     }
                     catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }

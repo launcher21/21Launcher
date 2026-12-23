@@ -115,7 +115,8 @@ namespace Launcher21
                 ?? extras?.GetCharSequence(Android.App.Notification.ExtraText)?.ToString()
                 ?? string.Empty;
             DateTime posted = DateTimeOffset.FromUnixTimeMilliseconds(sbn.PostTime).LocalDateTime;
-            string time = posted.Date == DateTime.Today ? posted.ToString("HH:mm") : posted.ToString("dd.MM. HH:mm");
+            string time = Android.Text.Format.DateFormat.GetTimeFormat(_context).Format(new Java.Util.Date(sbn.PostTime));
+            if (posted.Date != DateTime.Today) time = posted.ToShortDateString() + " " + time;
 
             var texts = new LinearLayout(_context) { Orientation = Android.Widget.Orientation.Vertical };
             texts.SetPadding(pad, 0, pad / 2, 0);

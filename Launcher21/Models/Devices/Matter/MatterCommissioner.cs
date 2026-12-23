@@ -79,7 +79,7 @@ namespace Launcher21.Models.Devices.Matter
             }
 
             var endpoint = await resolver(fabric.CompressedFabricId, nodeId, ct).ConfigureAwait(false)
-                ?? throw new MatterCommissioningException("Gerät im Betriebsnetz nicht gefunden (mDNS _matter._tcp).");
+                ?? throw new MatterCommissioningException(MatterCommissioningMessages.Format(MatterCommissioningMessage.DeviceNotFound));
 
             using var session = await MatterCaseClient.EstablishAsync(transport, endpoint, fabric, nodeId, mrp, ct).ConfigureAwait(false);
             var operational = new MatterInteractionClient(session.Channel);
@@ -122,10 +122,10 @@ namespace Launcher21.Models.Devices.Matter
                     .PutUnsigned(4, fabric.VendorId)
                     .EndContainer(), ct, StepTimeout)).ConfigureAwait(false);
 
-            var fields = addNoc.Fields ?? throw new MatterCommissioningException("AddNOC ohne Antwortdaten.");
+            var fields = addNoc.Fields ?? throw new MatterCommissioningException(MatterCommissioningMessages.Format(MatterCommissioningMessage.AddNocEmpty));
             byte status = (byte)(fields.GetUInt(0, 0xFF));
             if (status != 0)
-                throw new MatterCommissioningException($"AddNOC abgelehnt (StatusCode {status}).");
+                throw new MatterCommissioningException(MatterCommissioningMessages.Format(MatterCommissioningMessage.AddNocRejected, status));
             return (byte)(fields.GetUInt(1, 0));
         }
 
@@ -133,25 +133,25 @@ namespace Launcher21.Models.Devices.Matter
         public static byte[] ParseCsrResponse(TlvNode? fields, byte[] expectedNonce)
         {
             if (fields == null)
-                throw new MatterCommissioningException("CSRResponse ohne Daten.");
+                throw new MatterCommissioningException(MatterCommissioningMessages.Format(MatterCommissioningMessage.CsrEmpty));
 
             var elements = TlvNode.Parse(fields.Get(0).BytesValue);
             var csr = elements.Get(1).BytesValue;
             var echoedNonce = elements.Get(2).BytesValue;
             if (!CryptographicOperations.FixedTimeEquals(echoedNonce, expectedNonce))
-                throw new MatterCommissioningException("CSR-Nonce stimmt nicht überein.");
+                throw new MatterCommissioningException(MatterCommissioningMessages.Format(MatterCommissioningMessage.CsrNonceMismatch));
 
             try
             {
                 var request = CertificateRequest.LoadSigningRequest(csr, HashAlgorithmName.SHA256, CertificateRequestLoadOptions.Default);
                 var key = request.PublicKey.EncodedKeyValue.RawData;
                 if (key.Length != 65 || key[0] != 0x04)
-                    throw new MatterCommissioningException("CSR enthält keinen P-256-Schlüssel.");
+                    throw new MatterCommissioningException(MatterCommissioningMessages.Format(MatterCommissioningMessage.CsrInvalidKey));
                 return key;
             }
             catch (CryptographicException ex)
             {
-                throw new MatterCommissioningException("CSR ungültig.", ex);
+                throw new MatterCommissioningException(MatterCommissioningMessages.Format(MatterCommissioningMessage.CsrInvalid), ex);
             }
         }
 
@@ -169,7 +169,7 @@ namespace Launcher21.Models.Devices.Matter
                 var connect = await client.InvokeCheckedAsync(0, NetworkCommissioningCluster, 6,
                     w => w.StartStructure(1).PutBytes(0, ssid).EndContainer(), ct, StepTimeout).ConfigureAwait(false);
                 if (connect.Fields?.Find(0)?.UnsignedValue == 7)
-                    throw new MatterWifiAuthException("WLAN-Passwort wurde vom Gerät abgelehnt (AuthFailure).");
+                    throw new MatterWifiAuthException(MatterCommissioningMessages.Format(MatterCommissioningMessage.WifiRejected));
                 CheckErrorCode(connect.Fields, "ConnectNetwork");
             }
             catch (Exception ex) when (ex is TimeoutException or IOException or ObjectDisposedException && !ct.IsCancellationRequested)
@@ -182,7 +182,7 @@ namespace Launcher21.Models.Devices.Matter
         {
             byte code = (byte)(fields?.Find(0)?.UnsignedValue ?? 0);
             if (code != 0)
-                throw new MatterCommissioningException($"{step} fehlgeschlagen (ErrorCode {code}).");
+                throw new MatterCommissioningException(MatterCommissioningMessages.Format(MatterCommissioningMessage.StepFailed, step, code));
         }
 
         private static async Task TryDisarmAsync(MatterInteractionClient client)

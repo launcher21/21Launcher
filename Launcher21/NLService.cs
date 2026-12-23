@@ -15,10 +15,14 @@ namespace Launcher21
         /// <summary>Currently connected listener instance (null if notification access is not granted/connected).</summary>
         public static NLService? Instance { get; private set; }
 
+        /// <summary>Raised when the system has connected the listener, i.e. right after access was granted.</summary>
+        public static event Action? ListenerConnected;
+
         public override void OnListenerConnected()
         {
             base.OnListenerConnected();
             Instance = this;
+            try { ListenerConnected?.Invoke(); } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
             // Sync stored counts with the real state (notifications may have changed while disconnected)
             try { CheckActualNotifications(); } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }

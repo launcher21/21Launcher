@@ -32,16 +32,38 @@ public class WelcomeActivity : AppCompatActivity
             {
                 new SimpleStorage("AppFlow").Put("WelcomeShown", true);
                 btnContinue.Visibility = ViewStates.Gone;
-                _startFlow ??= new PermissionCheck.AppStartFlow(this, () => RunOnUiThread(Finish));
-                _startFlow.Start();
+                CreateStartFlow().Start();
             };
         }
+
+        // Recreated while a system page was open: "Continue" was already pressed, so carry on in OnResume
+        if (new SimpleStorage("AppFlow").Get("WelcomeShown", false))
+        {
+            if (btnContinue is not null)
+                btnContinue.Visibility = ViewStates.Gone;
+            CreateStartFlow();
+        }
     }
+
+    private PermissionCheck.AppStartFlow CreateStartFlow() =>
+        _startFlow ??= new PermissionCheck.AppStartFlow(this, () => RunOnUiThread(Finish));
 
     protected override void OnResume()
     {
         base.OnResume();
         _startFlow?.Start();
+    }
+
+    protected override void OnPause()
+    {
+        _startFlow?.OnActivityPaused();
+        base.OnPause();
+    }
+
+    protected override void OnDestroy()
+    {
+        _startFlow?.Dispose();
+        base.OnDestroy();
     }
 
     public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Permission[] grantResults)

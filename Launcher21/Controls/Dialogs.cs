@@ -869,6 +869,15 @@ namespace Launcher21
                     listView.Post(() => adapter.NotifyDataSetChanged());
                 };
 
+                adapter.ItemSelectedCallback = position =>
+                {
+                    if (position >= 0 && position < adapter.Count)
+                    {
+                        alertDialog.Cancel();
+                        tcs.TrySetResult(adapter[position]);
+                    }
+                };
+
                 listView.ItemClick += (_, args) =>
                 {
                     if (args.Position >= 0 && args.Position < adapter.Count)
@@ -906,6 +915,7 @@ namespace Launcher21
             private readonly List<int> _originalIndices;
 
             public Action? ItemDeletedCallback { get; set; }
+            public Action<int>? ItemSelectedCallback { get; set; }
 
             public SelectionWithDeleteAdapter(Context context, List<string> items, int deletableFromIndex, Action<int> onDelete)
             {
@@ -939,7 +949,7 @@ namespace Launcher21
 
                     textView = view.FindViewById<TextView>(Resource.Id.textViewSimpleSelectionBoxListItemWithDelete)!;
                     deleteButton = view.FindViewById<ImageButton>(Resource.Id.imageButtonSimpleSelectionBoxListItemDelete)!;
-                    deleteButton.Tag = position;
+                    deleteButton.Tag = new Java.Lang.Integer(position);
                     deleteButton.Click -= OnDeleteClick;
                     deleteButton.Click += OnDeleteClick;
 
@@ -959,11 +969,22 @@ namespace Launcher21
                 }
 
                 textView.Text = _items[position];
+                textView.Clickable = true;
+                textView.Click -= OnItemTextClick;
+                textView.Tag = new Java.Lang.Integer(position);
+                textView.Click += OnItemTextClick;
                 if (AppLayout.AppStyle is not null)
                     textView.SetTextColor(AppLayout.AppStyle.ColorText);
 
                 view.SetBackgroundColor(AppLayout.AppStyle?.ColorBackground ?? Android.Graphics.Color.Transparent);
                 return view;
+            }
+
+            private void OnItemTextClick(object? sender, EventArgs e)
+            {
+                if (sender is not View view || view.Tag is not Java.Lang.Integer tag)
+                    return;
+                ItemSelectedCallback?.Invoke(tag.IntValue());
             }
 
             private void OnDeleteClick(object? sender, EventArgs e)

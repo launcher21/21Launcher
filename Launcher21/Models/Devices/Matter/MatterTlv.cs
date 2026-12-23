@@ -137,7 +137,7 @@ namespace Launcher21.Models.Devices.Matter
         public TlvWriter EndContainer()
         {
             if (_depth == 0)
-                throw new InvalidOperationException("Kein offener TLV-Container.");
+                throw new InvalidOperationException(MatterTlvMessages.Format(MatterTlvMessage.NoOpenContainer));
             _depth--;
             _stream.WriteByte(TlvConst.End);
             return this;
@@ -189,7 +189,7 @@ namespace Launcher21.Models.Devices.Matter
                     }
                     break;
                 default:
-                    throw new NotSupportedException("Tag-Art wird vom Writer nicht unterstützt.");
+                    throw new NotSupportedException(MatterTlvMessages.Format(MatterTlvMessage.UnsupportedTag));
             }
         }
 
@@ -243,7 +243,7 @@ namespace Launcher21.Models.Devices.Matter
         public bool IsContainerStart => Type is TlvType.Structure or TlvType.Array or TlvType.List;
 
         private InvalidDataException Wrong(TlvType expected) =>
-            new($"TLV-Element ist {Type}, erwartet {expected}.");
+            new(MatterTlvMessages.Format(MatterTlvMessage.WrongType, Type, expected));
 
         public bool Read()
         {
@@ -285,7 +285,7 @@ namespace Launcher21.Models.Devices.Matter
                 case TlvConst.List: Type = TlvType.List; break;
                 case TlvConst.End: Type = TlvType.EndOfContainer; break;
                 default:
-                    throw new InvalidDataException($"Unbekannter TLV-Elementtyp 0x{elementType:X2}.");
+                    throw new InvalidDataException(MatterTlvMessages.Format(MatterTlvMessage.UnknownElement, elementType));
             }
             return true;
         }
@@ -301,7 +301,7 @@ namespace Launcher21.Models.Devices.Matter
                 else if (Type == TlvType.EndOfContainer) depth--;
             }
             if (depth != 0)
-                throw new InvalidDataException("TLV-Container nicht abgeschlossen.");
+                throw new InvalidDataException(MatterTlvMessages.Format(MatterTlvMessage.UnclosedContainer));
         }
 
         private ulong ReadLength(int sizeIndex) => sizeIndex switch
@@ -338,7 +338,7 @@ namespace Launcher21.Models.Devices.Matter
         private ReadOnlySpan<byte> Take(int count)
         {
             if (count < 0 || _position + count > _data.Length)
-                throw new InvalidDataException("TLV-Daten abgeschnitten.");
+                throw new InvalidDataException(MatterTlvMessages.Format(MatterTlvMessage.TruncatedData));
             var span = new ReadOnlySpan<byte>(_data, _position, count);
             _position += count;
             return span;
@@ -365,7 +365,7 @@ namespace Launcher21.Models.Devices.Matter
         {
             var reader = new TlvReader(data);
             if (!reader.Read())
-                throw new InvalidDataException("Leere TLV-Daten.");
+                throw new InvalidDataException(MatterTlvMessages.Format(MatterTlvMessage.EmptyData));
             return ReadNode(reader);
         }
 
@@ -390,7 +390,7 @@ namespace Launcher21.Models.Devices.Matter
                         return node;
                     node.Children.Add(ReadNode(r));
                 }
-                throw new InvalidDataException("TLV-Container nicht abgeschlossen.");
+                throw new InvalidDataException(MatterTlvMessages.Format(MatterTlvMessage.UnclosedContainer));
             }
             return node;
         }
@@ -399,7 +399,7 @@ namespace Launcher21.Models.Devices.Matter
             Children.FirstOrDefault(c => c.Tag.Kind == TlvTagKind.Context && c.Tag.Value == contextTag);
 
         public TlvNode Get(byte contextTag) =>
-            Find(contextTag) ?? throw new InvalidDataException($"TLV-Feld {contextTag} fehlt.");
+            Find(contextTag) ?? throw new InvalidDataException(MatterTlvMessages.Format(MatterTlvMessage.MissingField, contextTag));
 
         public ulong GetUInt(byte contextTag, ulong defaultValue = 0) =>
             Find(contextTag)?.UnsignedValue ?? defaultValue;

@@ -392,7 +392,8 @@ namespace Launcher21
                             var textView = myView.FindViewById<TextView>(Resource.Id.textViewDeviceControllerTRVTemp);
                             int trvMax = DataPoolDevices.GetTargetTemperatureMax(selectedTRVs);
                             if (seekBar != null) { seekBar.Max = trvMax; seekBar.Progress = Math.Clamp(avgTemp, 0, trvMax); }
-                            if (textView != null) textView.Text = $"{avgTemp}\u00B0C";  // °C
+                            if (textView != null)
+                                textView.Text = $"{UnitsService.ToDisplayTemp(avgTemp)}{UnitsService.GetTempUnit()}";
                         }
                     }
                     else if (hasBrightness)

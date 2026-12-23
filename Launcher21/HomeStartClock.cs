@@ -158,8 +158,8 @@ namespace Launcher21
             {
                 base.OnCreate(savedInstanceState);
 
+                // VisibleToUser is kept: the host may set it before the fragment is created
                 myViewIsDrawn = false;
-                VisibleToUser = false;
                 UpdateLastTime = DateTime.MinValue;
                 EventsUpdateLastTime = DateTime.MinValue;
 
@@ -596,13 +596,13 @@ namespace Launcher21
         {
             try
             {
+                VisibleToUser = visible;
                 if (Activity != null && myView != null)
                 {
                     Activity.RunOnUiThread(() =>
                     {
                         try
                         {
-                            VisibleToUser = visible;
                             if (VisibleToUser)
                             {
                                 RefreshClockAndDay();
@@ -1113,7 +1113,7 @@ namespace Launcher21
                             {
                                 try
                                 {
-                                    SetVisibleToUserForChilds(GetVisibleFragment());
+                                    SetVisibleToUserForChilds(VisibleToUser ? GetVisibleFragment() : "");
                                 }
                                 catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
                             }, 50);

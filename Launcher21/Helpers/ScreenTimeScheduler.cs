@@ -246,9 +246,7 @@ public static class ScreenTimeScheduler
                 // Ensure the launcher (home) activity is brought to the front so
                 // MainActivity's own scheduling logic (CheckScheduledScreenStateOnStartup)
                 // re-validates and keeps the screen on for the remainder of the window.
-                var launchIntent = new Intent(context, typeof(MainActivity));
-                launchIntent.SetFlags(ActivityFlags.NewTask | ActivityFlags.ReorderToFront);
-                context.StartActivity(launchIntent);
+                context.StartActivity(PermissionCheck.LauncherHelper.CreateShowAppIntent(context));
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }

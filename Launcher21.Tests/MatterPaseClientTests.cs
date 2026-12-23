@@ -103,8 +103,9 @@ namespace Launcher21.Tests
             using var device = new FakeDevice(20202021, controller.LocalPort);
             controller.Start();
 
-            await Assert.ThrowsAsync<MatterPaseException>(() =>
+            var error = await Assert.ThrowsAsync<MatterPaseException>(() =>
                 MatterPaseClient.EstablishAsync(controller, new IPEndPoint(IPAddress.Loopback, device.Transport.LocalPort), 12345678));
+            Assert.Equal("Invalid device confirmation (incorrect setup code?).", error.Message);
         }
     }
 }

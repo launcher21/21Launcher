@@ -269,7 +269,7 @@
                         android:src="@drawable/FABAlert"
                         android:tint="?android:attr/textColorPrimary"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Hilfe"
+                        android:contentDescription="@string/AccessibilityHelp"
                         android:padding="4dp"/>
                 </LinearLayout>
                 <LinearLayout

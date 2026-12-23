@@ -149,26 +149,26 @@ namespace Launcher21.Models.Devices.Matter
             var responderEphemeral = tree.Get(3).BytesValue;
             var encrypted2 = tree.Get(4).BytesValue;
             if (responderEphemeral.Length != 65 || responderEphemeral[0] != 4)
-                throw new MatterPaseException("Ungültiger ephemerer Schlüssel im Sigma2.");
+                throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.InvalidSigmaKey));
 
             byte[] secret;
             try { secret = MatterCase.SharedSecret(ephemeral, responderEphemeral); }
-            catch (CryptographicException) { throw new MatterPaseException("Ungültiger ephemerer Schlüssel im Sigma2."); }
+            catch (CryptographicException) { throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.InvalidSigmaKey)); }
 
             var sigma1Hash = MatterCase.Hash(sigma1);
             var s2k = MatterCase.Derive(secret, MatterCase.Concat(ipk, responderRandom, responderEphemeral, sigma1Hash), "Sigma2", 16);
 
             TlvNode inner;
             try { inner = TlvNode.Parse(MatterCase.CcmDecrypt(s2k, "NCASE_Sigma2N", encrypted2)); }
-            catch (CryptographicException) { throw new MatterPaseException("Sigma2 konnte nicht entschlüsselt werden."); }
+            catch (CryptographicException) { throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.SigmaDecryptFailed)); }
 
             var responderNoc = inner.Get(1).BytesValue;
             var responderSignature = inner.Get(3).BytesValue;
             var cert = MatterCertificate.Decode(responderNoc);
             if (!cert.Verify(fabric.RootPublicKey) || cert.NodeId != peerNodeId || cert.FabricId != fabric.FabricId)
-                throw new MatterPaseException("Zertifikat des Geräts passt nicht zur Fabric.");
+                throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.CertificateMismatch));
             if (!MatterCase.VerifySignature(cert.PublicKey, MatterCase.Tbs(responderNoc, responderEphemeral, ephemeralPublic), responderSignature))
-                throw new MatterPaseException("Signatur des Geräts ungültig.");
+                throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.InvalidSignature));
 
             var s3k = MatterCase.Derive(secret, MatterCase.Concat(ipk, MatterCase.Hash(sigma1, sigma2)), "Sigma3", 16);            var signature = MatterCase.Sign(fabric.ControllerKey, MatterCase.Tbs(fabric.ControllerNoc, ephemeralPublic, responderEphemeral));
             var plain3 = new TlvWriter().StartStructure(TlvTag.Anonymous)
@@ -179,7 +179,7 @@ namespace Launcher21.Models.Devices.Matter
 
             var status = await MatterPaseClient.ReceiveExpectedAsync(exchange, SecureChannelOpcode.StatusReport, ct).ConfigureAwait(false);
             if (!MatterPaseClient.IsSuccess(status.Payload))
-                throw new MatterPaseException("CASE vom Gerät abgelehnt.");
+                throw new MatterPaseException(MatterSessionMessages.Format(MatterSessionMessage.CaseRejected));
             exchange.Close();
 
             var keys = MatterCase.SessionKeys(secret, ipk, MatterCase.Hash(sigma1, sigma2, sigma3));

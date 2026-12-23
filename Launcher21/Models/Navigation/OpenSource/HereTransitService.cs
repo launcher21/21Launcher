@@ -142,7 +142,7 @@ namespace Launcher21
                     polyline = new Polyline { points = polylinePoints },
                     start_location = new StartLocation { lat = startLat, lng = startLng },
                     end_location = new EndLocation { lat = endLat, lng = endLng },
-                    transit_details = section.type == "transit" ? BuildTransitDetails(section) : null!
+                    transit_details = section.type == "transit" ? BuildTransitDetails(section, language) : null!
                 };
 
                 steps.Add(step);
@@ -188,7 +188,7 @@ namespace Launcher21
             {
                 overview_polyline = new OverviewPolyline { points = overviewPolyline },
                 legs = [leg],
-                summary = "ÖPNV",
+                summary = language == "de" ? "ÖPNV" : "Transit",
                 copyrights = "© HERE",
                 bounds = new Bounds
                 {
@@ -204,14 +204,14 @@ namespace Launcher21
             };
         }
 
-        private static TransitDetails BuildTransitDetails(HereTransitSection section)
+        private static TransitDetails BuildTransitDetails(HereTransitSection section, string language)
         {
             var transport = section.transport;
             string lineName = transport?.name ?? "";
             string lineShortName = transport?.shortName ?? transport?.name ?? "";
             string headsign = transport?.headsign ?? "";
             string vehicleType = MapVehicleType(transport?.mode ?? "");
-            string vehicleName = GetVehicleName(transport?.mode ?? "");
+            string vehicleName = GetVehicleName(transport?.mode ?? "", language);
             int numStops = section.intermediateStops?.Count ?? 0;
             string color = transport?.color ?? "";
             string textColor = transport?.textColor ?? "";
@@ -322,18 +322,27 @@ namespace Launcher21
             _ => "BUS"
         };
 
-        private static string GetVehicleName(string hereMode) => hereMode switch
+        private static string GetVehicleName(string hereMode, string language) => (hereMode, language == "de") switch
         {
-            "highSpeedTrain" => "Schnellzug",
-            "intercityTrain" => "Fernzug",
-            "interRegionalTrain" => "Interregio",
-            "regionalTrain" => "Regionalbahn",
-            "cityTrain" or "commuter" => "S-Bahn",
-            "subway" or "metro" => "U-Bahn",
-            "lightRail" or "tram" => "Straßenbahn",
-            "bus" or "busRapid" => "Bus",
-            "ferry" or "waterTransport" => "Fähre",
-            _ => "ÖPNV"
+            ("highSpeedTrain", true) => "Schnellzug",
+            ("intercityTrain", true) => "Fernzug",
+            ("interRegionalTrain", true) => "Interregio",
+            ("regionalTrain", true) => "Regionalbahn",
+            ("cityTrain" or "commuter", true) => "S-Bahn",
+            ("subway" or "metro", true) => "U-Bahn",
+            ("lightRail" or "tram", true) => "Straßenbahn",
+            ("ferry" or "waterTransport", true) => "Fähre",
+            ("bus" or "busRapid", _) => "Bus",
+            ("highSpeedTrain", _) => "High-speed train",
+            ("intercityTrain", _) => "Intercity train",
+            ("interRegionalTrain", _) => "Interregional train",
+            ("regionalTrain", _) => "Regional train",
+            ("cityTrain" or "commuter", _) => "Commuter train",
+            ("subway" or "metro", _) => "Metro",
+            ("lightRail" or "tram", _) => "Tram",
+            ("ferry" or "waterTransport", _) => "Ferry",
+            (_, true) => "ÖPNV",
+            _ => "Transit"
         };
 
         private static DepartureTime BuildDepartureTimeObject(DateTime dt) => new()

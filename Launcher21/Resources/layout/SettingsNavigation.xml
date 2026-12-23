@@ -154,7 +154,7 @@
                                 android:background="@android:color/transparent"
                                 android:tint="?android:attr/textColorSecondary"
                                 android:padding="8dp"
-                                android:contentDescription="HERE API Key Info"/>
+                                android:contentDescription="@string/AccessibilityHereKeyInfo"/>
                             <ImageButton
                                 android:id="@+id/NavigationServiceTierEditStandard"
                                 android:layout_width="wrap_content"
@@ -163,7 +163,7 @@
                                 android:background="@android:color/transparent"
                                 android:tint="?android:attr/textColorSecondary"
                                 android:padding="8dp"
-                                android:contentDescription="HERE API Key bearbeiten"/>
+                                android:contentDescription="@string/AccessibilityHereKeyEdit"/>
                         </LinearLayout>
                     </RelativeLayout>
                     <!-- Google Maps: RadioButton with inline edit button -->
@@ -192,7 +192,7 @@
                                 android:background="@android:color/transparent"
                                 android:tint="?android:attr/textColorSecondary"
                                 android:padding="8dp"
-                                android:contentDescription="Google Maps API Key Info"/>
+                                android:contentDescription="@string/AccessibilityGoogleKeyInfo"/>
                             <ImageButton
                                 android:id="@+id/NavigationServiceTierEditPremium"
                                 android:layout_width="wrap_content"
@@ -201,7 +201,7 @@
                                 android:background="@android:color/transparent"
                                 android:tint="?android:attr/textColorSecondary"
                                 android:padding="8dp"
-                                android:contentDescription="Google Maps API Key bearbeiten"/>
+                                android:contentDescription="@string/AccessibilityGoogleKeyEdit"/>
                         </LinearLayout>
                     </RelativeLayout>
                 </LinearLayout>
@@ -228,7 +228,7 @@
                         android:background="@android:color/transparent"
                         android:tint="?android:attr/textColorSecondary"
                         android:padding="8dp"
-                        android:contentDescription="HERE API Key Info"/>
+                        android:contentDescription="@string/AccessibilityHereKeyInfo"/>
                     <ImageButton
                         android:id="@+id/NavigationServiceTierAddStandard"
                         android:layout_width="wrap_content"
@@ -237,7 +237,7 @@
                         android:background="@android:color/transparent"
                         android:tint="?android:attr/textColorSecondary"
                         android:padding="8dp"
-                        android:contentDescription="HERE API Key hinzufügen"/>
+                        android:contentDescription="@string/AccessibilityHereKeyAdd"/>
                 </LinearLayout>
                 <!-- Google Maps no-key row (visible when no key) -->
                 <LinearLayout
@@ -262,7 +262,7 @@
                         android:background="@android:color/transparent"
                         android:tint="?android:attr/textColorSecondary"
                         android:padding="8dp"
-                        android:contentDescription="Google Maps API Key Info"/>
+                        android:contentDescription="@string/AccessibilityGoogleKeyInfo"/>
                     <ImageButton
                         android:id="@+id/NavigationServiceTierAddPremium"
                         android:layout_width="wrap_content"
@@ -271,7 +271,7 @@
                         android:background="@android:color/transparent"
                         android:tint="?android:attr/textColorSecondary"
                         android:padding="8dp"
-                        android:contentDescription="Google Maps API Key hinzufügen"/>
+                        android:contentDescription="@string/AccessibilityGoogleKeyAdd"/>
                 </LinearLayout>
                 </LinearLayout>
                 <TextView

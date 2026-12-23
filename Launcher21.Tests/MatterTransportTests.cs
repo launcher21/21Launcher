@@ -67,7 +67,18 @@ namespace Launcher21.Tests
 
             var exchange = channel.CreateExchange();
             await exchange.SendAsync(MatterProtocolId.InteractionModel, 0x01, new byte[] { 1 });
-            await Assert.ThrowsAsync<TimeoutException>(() => exchange.ReceiveAsync(TimeSpan.FromSeconds(5)));
+            var error = await Assert.ThrowsAsync<TimeoutException>(() => exchange.ReceiveAsync(TimeSpan.FromSeconds(5)));
+            Assert.Equal("Matter device did not acknowledge the message (MRP).", error.Message);
+        }
+
+        [Fact]
+        public async Task ReceiveWithoutResponseReportsTimeout()
+        {
+            using var transport = new MatterUdpTransport();
+            using var channel = new MatterChannel(transport, new IPEndPoint(IPAddress.Loopback, 5540));
+            var exchange = channel.CreateExchange();
+            var error = await Assert.ThrowsAsync<TimeoutException>(() => exchange.ReceiveAsync(TimeSpan.FromMilliseconds(50), TestContext.Current.CancellationToken));
+            Assert.Equal("No response from the Matter device.", error.Message);
         }
     }
 }

@@ -544,7 +544,7 @@ android:alpha="0.7"
 						android:layout_gravity="center_vertical"
 						android:src="@drawable/FABKey"
 						android:background="?attr/selectableItemBackgroundBorderless"
-						android:contentDescription="Spotify Client-ID bearbeiten"
+						android:contentDescription="@string/AccessibilitySpotifyIdEdit"
 						android:tag="ColorForeground"/>
 					<ImageButton
 						android:id="@+id/imageButtonSpotifyClientIdInfo"
@@ -553,7 +553,7 @@ android:alpha="0.7"
 						android:layout_gravity="center_vertical"
 						android:src="@drawable/FABInfo"
 						android:background="?attr/selectableItemBackgroundBorderless"
-						android:contentDescription="Spotify Client-ID Info"
+						android:contentDescription="@string/AccessibilitySpotifyIdInfo"
 						android:tag="ColorForeground"/>
 				</LinearLayout>
 				<com.google.android.material.checkbox.MaterialCheckBox

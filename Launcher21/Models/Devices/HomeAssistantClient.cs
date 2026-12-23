@@ -811,7 +811,8 @@ namespace Launcher21.Models.Devices
 
                 string body = isCallback
                     ? "<html><body style=\"font-family:sans-serif;text-align:center;padding-top:40px\"><h2>Launcher21</h2><p>" +
-                      (code is not null ? "Anmeldung erfolgreich. Du kannst zur App zur&uuml;ckkehren." : "Anmeldung fehlgeschlagen.") +
+                      WebUtility.HtmlEncode(Android.App.Application.Context.GetString(code is not null
+                          ? Resource.String.HaBrowserLoginSuccess : Resource.String.HaBrowserLoginFailed)) +
                       "</p></body></html>"
                     : string.Empty;
                 string status = isCallback ? "200 OK" : "404 Not Found";

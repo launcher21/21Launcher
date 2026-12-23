@@ -653,7 +653,8 @@ namespace Launcher21.Models.Devices
                     if (reported)
                     {
                         device.LastReport = DateTime.Now;
-                        device.Log(() => "WebSocket-Meldung vom Gateway: " + string.Join(", ", device.Sensors.Where(s => s is not null).Select(s => $"{s.Type}={s.Value}")));
+                        device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogGatewayWebSocket,
+                            string.Join(", ", device.Sensors.Where(s => s is not null).Select(s => $"{s.Type}={s.Value}"))));
                     }
                     if (!changed && !reported) continue;
 

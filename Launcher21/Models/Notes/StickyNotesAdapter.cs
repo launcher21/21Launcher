@@ -143,7 +143,7 @@ namespace Launcher21.Models.Notes
 
             if (vh.WeekDays is not null)
             {
-                var weekDaysText = BuildWeekDaysText(note);
+                var weekDaysText = BuildWeekDaysText(note, context);
                 if (string.IsNullOrEmpty(weekDaysText))
                 {
                     vh.WeekDays.Visibility = ViewStates.Gone;
@@ -182,30 +182,30 @@ namespace Launcher21.Models.Notes
 
         private static string BuildDateRange(StickyNote note)
         {
-            var from = note.ShowFrom.ToString("dd.MM.yyyy");
+            var from = note.ShowFrom.ToShortDateString();
             if (note.ShowUntil is null)
             {
                 return from;
             }
-            return $"{from} – {note.ShowUntil.Value.ToString("dd.MM.yyyy")}";
+            return $"{from} – {note.ShowUntil.Value.ToShortDateString()}";
         }
 
-        private static readonly (StickyNoteWeekDays Day, string Short)[] WeekDayOrder =
+        private static readonly (StickyNoteWeekDays Day, int LabelResId)[] WeekDayOrder =
         [
-            (StickyNoteWeekDays.Monday, "Mo"),
-            (StickyNoteWeekDays.Tuesday, "Di"),
-            (StickyNoteWeekDays.Wednesday, "Mi"),
-            (StickyNoteWeekDays.Thursday, "Do"),
-            (StickyNoteWeekDays.Friday, "Fr"),
-            (StickyNoteWeekDays.Saturday, "Sa"),
-            (StickyNoteWeekDays.Sunday, "So")
+            (StickyNoteWeekDays.Monday, Resource.String.WeekDayMonShort),
+            (StickyNoteWeekDays.Tuesday, Resource.String.WeekDayTueShort),
+            (StickyNoteWeekDays.Wednesday, Resource.String.WeekDayWedShort),
+            (StickyNoteWeekDays.Thursday, Resource.String.WeekDayThuShort),
+            (StickyNoteWeekDays.Friday, Resource.String.WeekDayFriShort),
+            (StickyNoteWeekDays.Saturday, Resource.String.WeekDaySatShort),
+            (StickyNoteWeekDays.Sunday, Resource.String.WeekDaySunShort)
         ];
 
         /// <summary>
         /// Builds a short, comma-separated list of the weekdays a note is restricted to,
         /// or an empty string if the note is shown on all days (no restriction to display).
         /// </summary>
-        private static string BuildWeekDaysText(StickyNote note)
+        private static string BuildWeekDaysText(StickyNote note, Android.Content.Context context)
         {
             if (note.WeekDays == StickyNoteWeekDays.None || note.WeekDays == StickyNoteWeekDays.All)
             {
@@ -218,7 +218,7 @@ namespace Launcher21.Models.Notes
                 return string.Empty;
             }
 
-            return string.Join(",", selected.Select(d => d.Short));
+            return string.Join(",", selected.Select(d => context.GetString(d.LabelResId)));
         }
 
         // ---- ItemTouchHelperAdapter (drag & drop) ----

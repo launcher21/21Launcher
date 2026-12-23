@@ -60,12 +60,21 @@ namespace Launcher21.Models.Devices
         // Get display name for a sensor: UserName if set, otherwise localized type without trailing numbers
         public static string GetSensorDisplayName(SensorItem sensor)
         {
-            // If user has set a custom name, use it
-            if (!string.IsNullOrEmpty(sensor.UserName))
-                return sensor.UserName;
-            if (!string.IsNullOrWhiteSpace(sensor.SourceName))
-                return sensor.SourceName;
-            
+            var preferredName = SensorDefaultNames.PreferredName(sensor.UserName, sensor.SourceName);
+            if (preferredName is not null)
+                return preferredName;
+
+            var context = Android.App.Application.Context;
+            int nameResource = sensor.DefaultName switch
+            {
+                SensorDefaultName.Battery => Resource.String.DevicesBattery,
+                SensorDefaultName.Connection => Resource.String.SensorNameConnection,
+                SensorDefaultName.BatteryAndConnection => Resource.String.SensorNameBatteryAndConnection,
+                _ => 0
+            };
+            if (nameResource != 0)
+                return context.GetString(nameResource);
+
             // Extract the base type without numbers (e.g., "Battery 201" -> "Battery")
             string baseType = System.Text.RegularExpressions.Regex.Replace(sensor.Type, @"\s*\d+\s*$", "").Trim();
             
@@ -163,8 +172,11 @@ namespace Launcher21.Models.Devices
             
             // Fallback for non-numeric strings
             string lowerValue = rawValue.ToLowerInvariant();
-            return lowerValue != "false" && 
-                   lowerValue != "ruhe" && 
+            return lowerValue != "false" &&
+                   lowerValue != "off" &&
+                   lowerValue != "aus" &&
+                   lowerValue != "ruhe" &&
+                   lowerValue != "ruhig" &&
                    lowerValue != "quiet";
         }
 

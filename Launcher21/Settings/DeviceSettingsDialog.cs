@@ -89,8 +89,9 @@ namespace Launcher21.Settings
             public string? NewUserName { get; set; }
             public bool NameChanged { get; set; }
             public LinearLayout? ExpandedContent { get; set; }
+            public TextView? ExpandIndicator { get; set; }
             public bool IsExpanded { get; set; }
-            
+
             // Warning controls for numeric sensors
             public EditText? WarningMinEdit { get; set; }
             public EditText? WarningMaxEdit { get; set; }
@@ -731,10 +732,9 @@ namespace Launcher21.Settings
                     connectedVia.Text = via;
                 }
 
-                // ? Show DeviceType + ShellyModelType (right-aligned in header row)
                 if (_deviceTypeInfo is not null)
                 {
-                    _deviceTypeInfo.Text = $"{_device.Type}";
+                    _deviceTypeInfo.Text = DeviceTypeNames.Get(_context, _device.Type);
                 }
 
                 FillDeviceInfoExtra();
@@ -789,7 +789,7 @@ namespace Launcher21.Settings
                 {
                     string? ssid = _device.WifiSSID?.Trim('"');
                     bool hasSsid = !string.IsNullOrEmpty(ssid) && !ssid.Contains("unknown", StringComparison.OrdinalIgnoreCase);
-                    _wifiSsidTextView.Text = hasSsid ? $"WLAN: {ssid}" : string.Empty;
+                    _wifiSsidTextView.Text = hasSsid ? _context.GetString(Resource.String.DeviceWifiSsid, ssid) : string.Empty;
                     _wifiSsidTextView.Visibility = hasSsid ? ViewStates.Visible : ViewStates.Gone;
                 }
 
@@ -1481,7 +1481,8 @@ namespace Launcher21.Settings
             expandIndicator.SetTextSize(Android.Util.ComplexUnitType.Sp, 14);
             expandIndicator.SetPadding(0, 0, 24, 0);
             headerRow.AddView(expandIndicator);
-            
+            entry.ExpandIndicator = expandIndicator;
+
             // Sensor name and current value
             var nameValueLayout = new LinearLayout(_context) { Orientation = Orientation.Vertical };
             nameValueLayout.LayoutParameters = new LinearLayout.LayoutParams(
@@ -1492,8 +1493,8 @@ namespace Launcher21.Settings
             nameText.SetTextSize(Android.Util.ComplexUnitType.Sp, 16);
             nameText.SetTypeface(null, Android.Graphics.TypefaceStyle.Bold);
             nameValueLayout.AddView(nameText);
-            
-            var valueText = new TextView(_context) { Text = sensor.FullValue };
+
+            var valueText = new TextView(_context) { Text = sensor.DisplayValue };
             valueText.SetTextColor(sensor.IsWarningActive 
                 ? Android.Graphics.Color.ParseColor("#FF5252") // Material Red
                 : AppLayout.AppStyle.ColorSubText);
@@ -1510,7 +1511,7 @@ namespace Launcher21.Settings
             renameIcon.ContentDescription = _context.GetString(Resource.String.DeviceFunctionRename);
             renameIcon.Click += async (_, _) =>
             {
-                string original = DataPoolDevices.GetSensorDisplayName(new SensorItem { Type = sensor.Type, Id = sensor.Id, SourceName = sensor.SourceName });
+                string original = DataPoolDevices.GetSensorDisplayName(new SensorItem { Type = sensor.Type, Id = sensor.Id, SourceName = sensor.SourceName, DefaultName = sensor.DefaultName });
                 var result = await new Dialogs(_context).InputBox(
                     _context.GetString(Resource.String.DeviceFunctionRename)!, original,
                     nameText.Text ?? original, _context.GetString(Resource.String.Save)!, hint: original);
@@ -1983,8 +1984,10 @@ namespace Launcher21.Settings
             entry.WarningMinEdit = new EditText(_context)
             {
                 InputType = Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal | Android.Text.InputTypes.NumberFlagSigned,
-                Hint = defaultMin?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "-"
+                Hint = defaultMin.HasValue ? SensorThresholdInput.Format(defaultMin.Value, System.Globalization.CultureInfo.CurrentCulture) : "-"
             };
+            entry.WarningMinEdit.KeyListener = Android.Text.Method.DigitsKeyListener.GetInstance("0123456789-+.,Ee");
+            entry.WarningMinEdit.SetRawInputType(Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal | Android.Text.InputTypes.NumberFlagSigned);
             if (AppLayout.AppStyle is not null)
             {
                 entry.WarningMinEdit.SetTextColor(AppLayout.AppStyle.ColorText);
@@ -1993,7 +1996,7 @@ namespace Launcher21.Settings
             entry.WarningMinEdit.LayoutParameters = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f);
             if (sensor.WarningMinValue.HasValue)
             {
-                entry.WarningMinEdit.Text = sensor.WarningMinValue.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                entry.WarningMinEdit.Text = SensorThresholdInput.Format(sensor.WarningMinValue.Value, System.Globalization.CultureInfo.CurrentCulture);
             }
             entry.WarningMinEdit.TextChanged += (s, e) => _isDirty = true;
 
@@ -2033,14 +2036,16 @@ namespace Launcher21.Settings
             entry.WarningMaxEdit = new EditText(_context)
             {
                 InputType = Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal | Android.Text.InputTypes.NumberFlagSigned,
-                Hint = defaultMax?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "-"
+                Hint = defaultMax.HasValue ? SensorThresholdInput.Format(defaultMax.Value, System.Globalization.CultureInfo.CurrentCulture) : "-"
             };
+            entry.WarningMaxEdit.KeyListener = Android.Text.Method.DigitsKeyListener.GetInstance("0123456789-+.,Ee");
+            entry.WarningMaxEdit.SetRawInputType(Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal | Android.Text.InputTypes.NumberFlagSigned);
             entry.WarningMaxEdit.SetTextColor(AppLayout.AppStyle.ColorText);
             entry.WarningMaxEdit.SetHintTextColor(AppLayout.AppStyle.ColorSubText);
             entry.WarningMaxEdit.LayoutParameters = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f);
             if (sensor.WarningMaxValue.HasValue)
             {
-                entry.WarningMaxEdit.Text = sensor.WarningMaxValue.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                entry.WarningMaxEdit.Text = SensorThresholdInput.Format(sensor.WarningMaxValue.Value, System.Globalization.CultureInfo.CurrentCulture);
             }
             entry.WarningMaxEdit.TextChanged += (s, e) => _isDirty = true;
 
@@ -2167,7 +2172,7 @@ namespace Launcher21.Settings
                     }
                     if (logEnableButton is not null)
                         logEnableButton.Text = _device.IsLogActive && _device.LogActiveUntil is { } until
-                            ? _context.GetString(Resource.String.DeviceLogActive, until.ToString("HH:mm"))
+                            ? _context.GetString(Resource.String.DeviceLogActive, until.ToShortTimeString())
                             : _context.GetString(Resource.String.DeviceLogEnable);
                 }
                 if (logEnableButton is not null)
@@ -2175,8 +2180,11 @@ namespace Launcher21.Settings
                     logEnableButton.Click += (s, e) =>
                     {
                         _device.EnableLog(TimeSpan.FromMinutes(5));
-                        _device.Log($"Log gestartet: Quelle {_device.SourceType}, {(_device.IsOnline ? "online" : "offline")}, "
-                            + (_device.IsStateUnknown ? "Zustand unbekannt" : "Wert " + _device.SensorValue));
+                        string state = _device.IsStateUnknown
+                            ? _context.GetString(Resource.String.DeviceLogStateUnknown)!
+                            : _context.GetString(Resource.String.DeviceLogValue, _device.SensorValue)!;
+                        _device.Log(_context.GetString(Resource.String.DeviceLogStarted,
+                            _device.SourceType.ToString(), _device.IsOnline ? "online" : "offline", state)!);
                         UpdateLogButtons();
                     };
                 }
@@ -2691,6 +2699,29 @@ namespace Launcher21.Settings
 
             try
             {
+                var thresholds = new Dictionary<SensorControlEntry, (float? Min, float? Max)>();
+                foreach (var entry in _sensorControls)
+                {
+                    if (entry.WarningMinEdit is null || entry.WarningMaxEdit is null) continue;
+                    var culture = System.Globalization.CultureInfo.CurrentCulture;
+                    bool minValid = SensorThresholdInput.TryParse(entry.WarningMinEdit.Text, culture, out var min);
+                    bool maxValid = SensorThresholdInput.TryParse(entry.WarningMaxEdit.Text, culture, out var max);
+                    if (!minValid || !maxValid)
+                    {
+                        string error = _context.GetString(Resource.String.SensorWarningInvalidNumber);
+                        if (entry.ExpandedContent is not null) entry.ExpandedContent.Visibility = ViewStates.Visible;
+                        entry.IsExpanded = true;
+                        if (entry.ExpandIndicator is not null) entry.ExpandIndicator.Text = "\u25BC";
+                        if (entry.WarningThresholdContainer is not null) entry.WarningThresholdContainer.Visibility = ViewStates.Visible;
+                        var invalid = minValid ? entry.WarningMaxEdit : entry.WarningMinEdit;
+                        invalid.Error = error;
+                        invalid.RequestFocus();
+                        Toast.MakeText(_context, error, ToastLength.Long)?.Show();
+                        return;
+                    }
+                    thresholds.Add(entry, (min, max));
+                }
+
                 bool changed = false;
                 bool categoryChanged = false;
 
@@ -2959,10 +2990,9 @@ namespace Launcher21.Settings
                             }
                         }
                         
-                        // Update warning settings for binary sensors (including InputAnalog with OnOff type)
-                        bool isBinaryOrAnalogOnOff = entry.Sensor.IsBinarySensor || 
-                            (entry.Sensor.Type == global::Launcher21.Models.Devices.SensorTypes.InputAnalog && entry.Sensor.AnalogType == AnalogInputType.OnOff);
-                        
+                        // Update warning settings according to the currently displayed controls
+                        bool isBinaryOrAnalogOnOff = entry.WarningState0CheckBox is not null || entry.WarningState1CheckBox is not null;
+
                         if (isBinaryOrAnalogOnOff)
                         {
                             string? newWarningState = null;
@@ -2979,30 +3009,12 @@ namespace Launcher21.Settings
                                 sensorChanged = true;
                             }
                         }
-                        else
+                        else if (thresholds.TryGetValue(entry, out var threshold))
                         {
                             // Update warning settings for numeric sensors
-                            float? newMin = null;
-                            float? newMax = null;
-                            
-                            if (entry.WarningMinEdit is not null && !string.IsNullOrWhiteSpace(entry.WarningMinEdit.Text))
-                            {
-                                if (float.TryParse(entry.WarningMinEdit.Text, System.Globalization.NumberStyles.Float,
-                                    System.Globalization.CultureInfo.InvariantCulture, out float minVal))
-                                {
-                                    newMin = minVal;
-                                }
-                            }
-                            
-                            if (entry.WarningMaxEdit is not null && !string.IsNullOrWhiteSpace(entry.WarningMaxEdit.Text))
-                            {
-                                if (float.TryParse(entry.WarningMaxEdit.Text, System.Globalization.NumberStyles.Float,
-                                    System.Globalization.CultureInfo.InvariantCulture, out float maxVal))
-                                {
-                                    newMax = maxVal;
-                                }
-                            }
-                            
+                            float? newMin = threshold.Min;
+                            float? newMax = threshold.Max;
+
                             if (sensorToUpdate.WarningMinValue != newMin)
                             {
                                 sensorToUpdate.WarningMinValue = newMin;
@@ -3144,6 +3156,7 @@ namespace Launcher21.Settings
                 _dialog?.Dismiss();
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+            finally { _isSaving = false; }
         }
 
         private void OnDialogDismiss(object? sender, EventArgs e)

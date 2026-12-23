@@ -550,10 +550,11 @@ namespace Launcher21.Models.Devices.Matter
                 }
                 else if (newState == ProfileState.Disconnected)
                 {
-                    Connected.TrySetException(new IOException("Bluetooth-Verbindung getrennt."));
-                    ServicesDiscovered.TrySetException(new IOException("Bluetooth-Verbindung getrennt."));
-                    DescriptorWritten.TrySetException(new IOException("Bluetooth-Verbindung getrennt."));
-                    _owner._handshake.TrySetException(new IOException("Bluetooth-Verbindung getrennt."));
+                    string message = MatterBle.Text(Resource.String.MatterBleDisconnected);
+                    Connected.TrySetException(new IOException(message));
+                    ServicesDiscovered.TrySetException(new IOException(message));
+                    DescriptorWritten.TrySetException(new IOException(message));
+                    _owner._handshake.TrySetException(new IOException(message));
                     _owner._writeDone?.TrySetResult(false);
                 }
             }

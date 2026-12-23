@@ -903,8 +903,13 @@ namespace Launcher21
                     notificationManager.DeleteNotificationChannel(LegacyNotificationChannelId);
                 }
 
-                if (notificationManager.GetNotificationChannel(NotificationChannelId) is not null)
+                if (notificationManager.GetNotificationChannel(NotificationChannelId) is { } existingChannel)
+                {
+                    existingChannel.Name = context.GetString(Resource.String.Alarmclock);
+                    existingChannel.Description = context.GetString(Resource.String.AlarmChannelDescription);
+                    notificationManager.CreateNotificationChannel(existingChannel);
                     return;
+                }
 
                 var soundUri = RingtoneManager.GetDefaultUri(RingtoneType.Alarm)
                     ?? RingtoneManager.GetDefaultUri(RingtoneType.Ringtone);
@@ -919,7 +924,7 @@ namespace Launcher21
                     context.GetString(Resource.String.Alarmclock) ?? "Launcher21 Alarm",
                     NotificationImportance.High)
                 {
-                    Description = "Launcher21 alarm channel for alarm clock and timers",
+                    Description = context.GetString(Resource.String.AlarmChannelDescription),
                     LockscreenVisibility = NotificationVisibility.Public,
                     LightColor = Android.Graphics.Color.Red
                 };
@@ -1014,9 +1019,7 @@ namespace Launcher21
 
         private static PendingIntent? CreateShowAppIntent(Context context)
         {
-            var intent = context.PackageManager?.GetLaunchIntentForPackage(context.PackageName ?? string.Empty)
-                ?? new Intent(context, typeof(MainActivity));
-            intent.AddFlags(ActivityFlags.NewTask);
+            var intent = PermissionCheck.LauncherHelper.CreateShowAppIntent(context);
 
             return PendingIntent.GetActivity(context, AlarmIdDaily, intent, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
         }

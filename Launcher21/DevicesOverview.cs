@@ -328,7 +328,7 @@ public sealed partial class DevicesOverview : Fragment
             catch (Exception ex)
             {
                 var tv = new TextView(Context);
-                tv.Text = $"Error loading Layout: {ex.Message}\n{ex.StackTrace}";
+                tv.Text = $"{tv.Context!.GetString(Resource.String.DeviceOverviewLoadError)}: {ex.Message}\n{ex.StackTrace}";
                 tv.Gravity = GravityFlags.Center;
                 tv.SetTextColor(Color.Red);
                 return tv;
@@ -920,7 +920,7 @@ public sealed partial class DevicesOverview : Fragment
             foreach (var customGroup in DataPoolDevices.CustomGroups)
             {
                 int count = customGroupCounts.GetValueOrDefault(customGroup, 0);
-                string subTitle = count > 0 ? $"{count} {(count == 1 ? "Gerät" : "Geräte")}" : "";
+                string subTitle = count > 0 ? Context.GetString(count == 1 ? Resource.String.DeviceCountOne : Resource.String.DeviceCountMany, count) : "";
                 groupEntries.Add(new CombinedSelectionEntry
                 {
                     Category = "group",
@@ -1106,7 +1106,7 @@ public sealed partial class DevicesOverview : Fragment
                 .Select(g =>
                 {
                     int count = deviceCounts.GetValueOrDefault(g, 0);
-                    string subTitle = count > 0 ? $"{count} {(count == 1 ? "Gerät" : "Geräte")}" : "";
+                    string subTitle = count > 0 ? Context.GetString(count == 1 ? Resource.String.DeviceCountOne : Resource.String.DeviceCountMany, count) : "";
                     return new SimpleSelectionBoxItem(itemId++, g, g, subTitle: subTitle);
                 })
                 .ToList();
@@ -1865,8 +1865,8 @@ public sealed partial class DevicesOverview : Fragment
                         return DataPoolDevices.GetSensorDisplayName(sensor);
                 }
 
-                if (device.Type != DeviceType.Unknown)
-                    return GetLocalizedDeviceType(device.Type);
+                if (device.Type != DeviceType.Unknown && Context is { } context)
+                    return DeviceTypeNames.Get(context, device.Type);
 
                 return GetLocalizedCategory(device.Category);
             }
@@ -1874,77 +1874,6 @@ public sealed partial class DevicesOverview : Fragment
             {
                 return string.Empty;
             }
-        }
-
-        private string GetLocalizedDeviceType(DeviceType type)
-        {
-            if (Context == null) return type.ToString();
-            int resId = type switch
-            {
-                DeviceType.Light => Resource.String.DeviceTypeLight,
-                DeviceType.LightWhite => Resource.String.DeviceTypeLightWhite,
-                DeviceType.LightCT => Resource.String.DeviceTypeLightCT,
-                DeviceType.LightRGB => Resource.String.DeviceTypeLightRGB,
-                DeviceType.LightRGBW => Resource.String.DeviceTypeLightRGBW,
-                DeviceType.LightRGBCT => Resource.String.DeviceTypeLightRGBCT,
-                DeviceType.Dimmer => Resource.String.DeviceTypeDimmer,
-                DeviceType.Bulb => Resource.String.DeviceTypeBulb,
-                DeviceType.Switch => Resource.String.DeviceTypeSwitch,
-                DeviceType.Relay => Resource.String.DeviceTypeRelay,
-                DeviceType.Plug => Resource.String.DeviceTypePlug,
-                DeviceType.EnergyMeter => Resource.String.DeviceTypeEnergyMeter,
-                DeviceType.PowerMeter => Resource.String.DeviceTypePowerMeter,
-                DeviceType.VoltageSensor => Resource.String.DeviceTypeVoltageSensor,
-                DeviceType.BatterySensor => Resource.String.DeviceTypeBatterySensor,
-                DeviceType.TemperatureSensor => Resource.String.DeviceTypeTemperatureSensor,
-                DeviceType.HumiditySensor => Resource.String.DeviceTypeHumiditySensor,
-                DeviceType.PressureSensor => Resource.String.DeviceTypePressureSensor,
-                DeviceType.TRV => Resource.String.DeviceTypeTRV,
-                DeviceType.Climate => Resource.String.DeviceTypeClimate,
-                DeviceType.WaterHeater => Resource.String.DeviceTypeWaterHeater,
-                DeviceType.Fan => Resource.String.DeviceTypeFan,
-                DeviceType.ValveSensor => Resource.String.DeviceTypeValveSensor,
-                DeviceType.MotionSensor => Resource.String.DeviceTypeMotionSensor,
-                DeviceType.PresenceSensor => Resource.String.DeviceTypePresenceSensor,
-                DeviceType.DoorWindowSensor => Resource.String.DeviceTypeDoorWindowSensor,
-                DeviceType.OpeningSensor => Resource.String.DeviceTypeOpeningSensor,
-                DeviceType.FloodSensor => Resource.String.DeviceTypeFloodSensor,
-                DeviceType.SmokeSensor => Resource.String.DeviceTypeSmokeSensor,
-                DeviceType.TamperSensor => Resource.String.DeviceTypeTamperSensor,
-                DeviceType.IlluminanceSensor => Resource.String.DeviceTypeIlluminanceSensor,
-                DeviceType.Button => Resource.String.DeviceTypeButton,
-                DeviceType.InputDigital => Resource.String.DeviceTypeInputDigital,
-                DeviceType.InputAnalog => Resource.String.DeviceTypeInputAnalog,
-                DeviceType.DistanceSensor => Resource.String.DeviceTypeDistanceSensor,
-                DeviceType.Universal => Resource.String.DeviceTypeUniversal,
-                DeviceType.Gateway => Resource.String.DeviceTypeGateway,
-                DeviceType.GenericSensor => Resource.String.DeviceTypeGenericSensor,
-                DeviceType.CO2Sensor => Resource.String.DevicesCO2,
-                DeviceType.PM25Sensor => Resource.String.DevicesPM25,
-                DeviceType.PM10Sensor => Resource.String.DevicesPM10,
-                DeviceType.VOCSensor => Resource.String.DevicesVOC,
-                DeviceType.ProblemSensor => Resource.String.DevicesProblem,
-                DeviceType.Lock => Resource.String.DeviceTypeLock,
-                DeviceType.Valve => Resource.String.DeviceTypeValve,
-                DeviceType.MediaPlayer => Resource.String.DeviceTypeMediaPlayer,
-                DeviceType.TV => Resource.String.DeviceTypeTV,
-                DeviceType.Speaker => Resource.String.DeviceTypeSpeaker,
-                DeviceType.Vacuum => Resource.String.DeviceTypeVacuum,
-                DeviceType.LawnMower => Resource.String.DeviceTypeLawnMower,
-                DeviceType.Camera => Resource.String.DeviceTypeCamera,
-                DeviceType.Geofence => Resource.String.DeviceTypeGeofence,
-                DeviceType.EnergyFlow => Resource.String.DeviceTypeEnergyFlow,
-                DeviceType.EnergyConsumption => Resource.String.DeviceTypeEnergyConsumption,
-                DeviceType.Router => Resource.String.DeviceTypeRouter,
-                DeviceType.MobileDevice => Resource.String.DeviceTypeMobile,
-                DeviceType.Wallbox => Resource.String.DeviceTypeWallbox,
-                DeviceType.SolarInverter => Resource.String.DeviceTypeSolarInverter,
-                DeviceType.BatteryStorage => Resource.String.DeviceTypeBatteryStorage,
-                DeviceType.Appliance => Resource.String.DeviceTypeAppliance,
-                DeviceType.RemainingSensor => Resource.String.DevicesRemaining,
-                _ => Resource.String.DeviceTypeUnknown
-            };
-            return Context.Resources?.GetString(resId) ?? type.ToString();
         }
 
         private string GetLocalizedCategory(string? category)
@@ -2315,7 +2244,7 @@ public sealed partial class DevicesOverview : Fragment
                             if (sensor != null)
                             {
                                 string val = device.IsOnline
-                                    ? (string.IsNullOrEmpty(sensor.Value) ? "\u2014" : sensor.FullValue)
+                                    ? (string.IsNullOrEmpty(sensor.Value) ? "\u2014" : sensor.DisplayValue)
                                     : "\u2014";
                                 string stateKey = $"{val}_{device.IsOnline}";
                                 if (!_previousSensorValue.TryGetValue(sensorValue, out var prevVal) || prevVal != stateKey)
@@ -3885,7 +3814,7 @@ public sealed partial class DevicesOverview : Fragment
                 string? initialDisplayValue = (DevicesOverview.IsFirstAppLoad && IsSafeDefaultSensorType(sensor?.Type))
                     ? null
                     : sensor?.Value;
-                tv.Text = sensor != null && !string.IsNullOrEmpty(initialDisplayValue) ? sensor.FullValue : "\u2014";
+                tv.Text = sensor != null && !string.IsNullOrEmpty(initialDisplayValue) ? sensor.DisplayValue : "\u2014";
                 tv.SetTextColor(Color.White);
                 tv.SetMaxLines(1);
                 tv.Gravity = GravityFlags.Center;

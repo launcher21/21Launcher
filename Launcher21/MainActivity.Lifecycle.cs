@@ -64,7 +64,7 @@ public partial class MainActivity
             // Initialize Platform
             TryExecute(() => Platform.Init(this, savedInstanceState), "Platform.Init");
 
-            Instance = this;
+            ReplacePreviousInstance();
 
             _activityResultCallback = new ActivityResultCallback();
             _activityResultLauncher = RegisterForActivityResult(
@@ -92,6 +92,32 @@ public partial class MainActivity
 
             // Starte den gesamten Initialisierungs-Flow (Start() wird von OnResume ausgelöst)
             _startFlow = new PermissionCheck.AppStartFlow(this, () => CheckPermissionsFinished(this, true));
+    }
+
+    /// <summary>True once a newer MainActivity has taken over (see <see cref="ReplacePreviousInstance"/>).</summary>
+    private bool IsReplaced => Instance is not null && Instance != this;
+
+    /// <summary>
+    /// When the app becomes the default launcher, Android starts it again in the separate home task although
+    /// it is already running. Only one instance may remain, so the older one is removed including the
+    /// welcome and settings pages opened from it.
+    /// </summary>
+    private void ReplacePreviousInstance()
+    {
+        var previous = Instance;
+        Instance = this;
+
+        // The previous instance may have scheduled an unload in OnStop that only its own OnRestart would cancel
+        Launcher21.Helpers.BackgroundUnloader.Cancel();
+
+        if (previous is null || previous == this || previous.IsDestroyed) return;
+        TryExecute(() =>
+        {
+            if (previous.TaskId == TaskId)
+                previous.Finish();
+            else
+                previous.FinishAndRemoveTask();
+        }, "ReplacePreviousInstance");
     }
 
     /// <summary>
@@ -164,6 +190,7 @@ public partial class MainActivity
         try
         {
             Launcher21.Helpers.CrashLogger.Heartbeat("MainActivity.OnPause");
+            _startFlow?.OnActivityPaused();
             // ? NEW: Track when app becomes inactive
             _appLastActiveTime = DateTime.Now;
 
@@ -409,9 +436,12 @@ public partial class MainActivity
         try
         {
             TimersStartStop(false);
-            DataPoolDevices.SuspendBackgroundConnections();
             _wasStoppedSinceResume = true;
-            Launcher21.Helpers.BackgroundUnloader.Schedule();
+            if (!IsReplaced)
+            {
+                DataPoolDevices.SuspendBackgroundConnections();
+                Launcher21.Helpers.BackgroundUnloader.Schedule();
+            }
             base.OnStop();
         }
         catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
@@ -471,7 +501,9 @@ public partial class MainActivity
     {
         try
         {
+            bool isReplaced = IsReplaced;
             TimersStartStop(false);
+            _startFlow?.Dispose();
 
             // Dispose timers so ThreadPool threads holding Elapsed references are released
             try { timerClock?.Dispose(); timerClock = null; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
@@ -502,6 +534,19 @@ public partial class MainActivity
 
             // Release WakeLock on destroy
             ReleaseWakeLock();
+
+            // Players and process are already used by the newer instance
+            if (isReplaced)
+            {
+                mySensorManager?.UnregisterListener(this);
+                if (appInstallListener is not null)
+                {
+                    UnregisterReceiver(appInstallListener);
+                    appInstallListener = null;
+                }
+                base.OnDestroy();
+                return;
+            }
 
             // ? KRITISCH: Media Player Timer disposal
             try

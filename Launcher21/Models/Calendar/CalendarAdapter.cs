@@ -218,7 +218,8 @@ namespace Launcher21.Models.Calendar
         private readonly CalendarEventAlbum _album;
         private readonly List<CalendarEvent> _lastDataSet = [];
         private readonly Dictionary<string, int> _iconSearchDict = new(StringComparer.OrdinalIgnoreCase);
-        
+        private Android.Content.Res.Resources? _germanCalendarResources;
+
         private CardSize _cardSize = new();
         private bool _isDisposed;
         
@@ -711,6 +712,9 @@ namespace Launcher21.Models.Calendar
 
             try
             {
+                var germanConfiguration = new Android.Content.Res.Configuration(_cachedResources.Configuration);
+                germanConfiguration.SetLocale(Java.Util.Locale.German);
+                _germanCalendarResources = Android.App.Application.Context.CreateConfigurationContext(germanConfiguration).Resources;
                 AddIcon(Resource.String.eventBirthday, "birthday", Resource.Drawable.timebirthday);
                 AddIcon(Resource.String.eventWedding, "wedding", Resource.Drawable.timemarriage);
                 AddIcon(Resource.String.eventVacation, "vacation", Resource.Drawable.timevacation);
@@ -777,8 +781,11 @@ namespace Launcher21.Models.Calendar
 
         private void AddIcon(int stringResourceId, string fallback, int iconResource)
         {
-            string searchPhrase = _cachedResources?.GetString(stringResourceId)?.ToLower() ?? fallback;
+            string searchPhrase = _cachedResources?.GetString(stringResourceId) ?? fallback;
+            string germanPhrase = _germanCalendarResources?.GetString(stringResourceId) ?? fallback;
             _iconSearchDict[searchPhrase] = iconResource;
+            _iconSearchDict[germanPhrase] = iconResource;
+            _iconSearchDict[fallback] = iconResource;
         }
 
         private static void PlayClickAnimation(TextView dayView)

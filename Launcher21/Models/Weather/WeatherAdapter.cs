@@ -585,8 +585,8 @@ namespace Launcher21
         {
             vh.TextRainDrop.Text = item.Rain == 0
                 ? _noRainText.Value
-                : $"{item.Rain.ToString(System.Globalization.CultureInfo.InvariantCulture)} {item.RainUnit}";
-            
+                : $"{WeatherValueFormatter.Rain(item.Rain, System.Globalization.CultureInfo.CurrentCulture)} {item.RainUnit}";
+
             SetRaindropImage(vh.ImageRainDrop, item.Rain);
             vh.TextWind.Text = $"{item.Wind} {item.WindUnit}";
             SetWindImage(vh.ImageWind, item.Wind);

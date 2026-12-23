@@ -135,7 +135,8 @@ namespace Launcher21.Tests
             using (controller) using (node) using (channel)
             {
                 node.BreakNonce = true;
-                await Assert.ThrowsAsync<MatterCommissioningException>(() => MatterCommissioner.ProvisionAsync(client, fabric, 0x2A));
+                var error = await Assert.ThrowsAsync<MatterCommissioningException>(() => MatterCommissioner.ProvisionAsync(client, fabric, 0x2A));
+                Assert.Equal("CSR nonce does not match.", error.Message);
                 Assert.Null(node.ReceivedNoc);
             }
         }
@@ -148,7 +149,8 @@ namespace Launcher21.Tests
             using (controller) using (node) using (channel)
             {
                 node.AddNocStatus = 9;
-                await Assert.ThrowsAsync<MatterCommissioningException>(() => MatterCommissioner.ProvisionAsync(client, fabric, 0x2A));
+                var error = await Assert.ThrowsAsync<MatterCommissioningException>(() => MatterCommissioner.ProvisionAsync(client, fabric, 0x2A));
+                Assert.Equal("AddNOC rejected (status code 9).", error.Message);
             }
         }
     }

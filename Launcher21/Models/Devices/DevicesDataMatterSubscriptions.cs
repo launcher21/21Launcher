@@ -365,7 +365,8 @@ namespace Launcher21.Models.Devices
                     }
                     var handled = reports.Where(r => r.Status == 0 && (r.Endpoint == device.MatterEndpointId || (device.Sensors?.Any(s => s.Id == r.Endpoint) ?? false))).ToList();
                     if (handled.Count > 0)
-                        device.RegisterReport(() => $"Matter-Push: {handled.Count} Attribut(e), " + string.Join(", ", (device.Sensors ?? []).Select(s => $"{s.Type}={(s.IsUnknown ? "?" : s.Value)}")));
+                        device.RegisterReport(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogMatterPush, handled.Count.ToString(),
+                            string.Join(", ", (device.Sensors ?? []).Select(s => $"{s.Type}={(s.IsUnknown ? "?" : s.Value)}"))));
                     changed |= MarkDeviceOnlineInternal(device);
                 }
 

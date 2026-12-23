@@ -76,8 +76,8 @@ namespace Launcher21
             {
                 base.OnCreate(savedInstanceState);
 
+                // VisibleToUser is kept: the host may set it before the fragment is created
                 myViewIsDrawn = false;
-                VisibleToUser = false;
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
@@ -383,9 +383,9 @@ namespace Launcher21
         {
             try
             {
+                VisibleToUser = visible;
                 if (Activity != null && myView != null)
                 {
-                    VisibleToUser = visible;
                     if (!visible) ReportVisibleDevices(false);
                     Activity.RunOnUiThread(() =>
                     {
@@ -441,7 +441,7 @@ namespace Launcher21
                     if (s.NumericValue is not double v) continue;
 
                     if (isTemp) temps.Add(UnitsService.ToCelsius(v, s.Unit)); else hums.Add(v);
-                    if (isTemp) tempText ??= s.FullValue; else humText ??= s.FullValue;
+                    if (isTemp) tempText ??= s.DisplayValue; else humText ??= s.DisplayValue;
                     if (s.IsWarningActive)
                     {
                         if (s.WarningLevel == SensorWarningLevel.Alert) { alert = true; level = 2; }
@@ -535,7 +535,7 @@ namespace Launcher21
 
             // Mixed sensor types ("others") need the sensor name to be distinguishable
             StatusItem MakeItem(DeviceItem d, SensorItem s, bool withSensorName, int? level = null) =>
-                new(Room(d), withSensorName ? $"{Label(d)} · {s.DisplayName}" : Label(d), s.FullValue, level ?? LevelOf(s));
+                new(Room(d), withSensorName ? $"{Label(d)} · {s.DisplayName}" : Label(d), s.DisplayValue, level ?? LevelOf(s));
 
             var findings = new List<Finding>();
 
@@ -1003,7 +1003,7 @@ namespace Launcher21
             if (sensorOnly)
             {
                 var s = d.DefaultSensor;
-                string text = s is not null ? s.FullValue : d.SensorValue;
+                string text = s is not null ? s.DisplayValue : d.DisplaySensorValue;
                 int icon = s is null ? Resource.Drawable.device
                     : s.Type == SensorTypes.Temperature ? DeviceAlbumAdapter.GetTemperatureSensorIcon(s, s.Value)
                     : DeviceAlbumAdapter.GetDynamicSensorIcon(s.Type, s.Value);
@@ -1032,7 +1032,7 @@ namespace Launcher21
 
         private static void ShowDeviceInfo(Context ctx, DeviceItem d)
         {
-            var lines = d.Sensors.Where(s => !s.IsUnknown).Select(s => $"{s.DisplayName}: {s.FullValue}").ToList();
+            var lines = d.Sensors.Where(s => !s.IsUnknown).Select(s => $"{s.DisplayName}: {s.DisplayValue}").ToList();
             if (lines.Count == 0) lines.Add(d.IsOnline ? ctx.GetString(d.On ? Resource.String.On : Resource.String.Off) : ctx.GetString(Resource.String.StatusTileLabelOffline));
             ShowInfo(ctx, HomeDevicesSlots.DisplayLabel(d), lines);
         }

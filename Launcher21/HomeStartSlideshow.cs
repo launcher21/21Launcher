@@ -61,8 +61,8 @@ namespace Launcher21
         {
             base.OnCreate(savedInstanceState);
 
+            // _visibleToUser is kept: the host may set it before the fragment is created
             _viewIsDrawn = false;
-            _visibleToUser = false;
             _slideshowItems = 0;
             _slideshowCurrentItem = -1;
             _slideshowClockItem = -1;

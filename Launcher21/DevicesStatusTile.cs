@@ -839,7 +839,7 @@ namespace Launcher21
                                 return null;
                             if (device.IsOnline == false)
                                 return ("—", device.Label);
-                            string val = string.IsNullOrEmpty(sensor.Value) ? "—" : sensor.FullValue;
+                            string val = string.IsNullOrEmpty(sensor.Value) ? "—" : sensor.DisplayValue;
                             return (val, device.Label);
                         }
                     }
@@ -969,14 +969,14 @@ namespace Launcher21
                                 && !IsShownAsBatteryAlarm(s)
                                 && s.Type is not ("Flood" or "Smoke" or "Tampering" or "Motion" or "Presence"
                                     or "Opening" or "Door" or "Window" or "DoorWindow")))
-                                lines.Add($"{d.Label} – {s.DisplayName}: {s.FullValue}");
+                                lines.Add($"{d.Label} – {s.DisplayName}: {s.DisplayValue}");
                         break;
                     case "BatteryAlarms":
                         foreach (var d in devices.Where(d => d.IsOnline && !d.ExcludeFromStatusTile))
                             foreach (var s in (d.Sensors ?? []).Where(s => !s.ExcludeFromStatusTile && s.Type == global::Launcher21.Models.Devices.SensorTypes.Battery &&
                                 double.TryParse(s.Value, System.Globalization.NumberStyles.Any,
                                     System.Globalization.CultureInfo.InvariantCulture, out double pct) && pct <= 20))
-                                lines.Add($"{d.Label} – {s.FullValue}");
+                                lines.Add($"{d.Label} – {s.DisplayValue}");
                         break;
                     case "LightsOn":
                         foreach (var d in devices.Where(d => d.On && !d.Hide && d.IsOnline && !d.ExcludeFromStatusTile &&

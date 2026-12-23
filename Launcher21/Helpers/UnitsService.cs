@@ -88,9 +88,9 @@ public static class UnitsService
     public static double ToDisplayTemp(double celsius) =>
         IsImperial ? CelsiusToFahrenheit(celsius) : Math.Round(celsius, 1);
 
-    /// <summary>Formats a Celsius value in the current display unit, e.g. "21.5 °C" or "70.7 °F".</summary>
+    /// <summary>Formats a Celsius value in the current display unit and culture.</summary>
     public static string FormatTemperature(double celsius) =>
-        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{ToDisplayTemp(celsius):0.#} {GetTempUnit()}");
+        TemperatureDisplayFormatter.Format(ToDisplayTemp(celsius), GetTempUnit(), System.Globalization.CultureInfo.CurrentCulture);
 
     /// <summary>
     /// Converts a raw sensor value with its source unit to the display unit.
@@ -158,10 +158,14 @@ public static class UnitsService
             ? (inches.ToString("0.#", ci), " in")
             : ((inches / 12.0).ToString("0.#", ci), " ft");
 
+    /// <summary>Formats a navigation distance in the selected unit system.</summary>
+    public static string FormatNavigationDistance(double meters) =>
+        NavigationDistanceFormatter.Format(meters, IsImperial, System.Globalization.CultureInfo.CurrentCulture);
+
     /// <summary>Formats a metric value with its unit in the current display system (pressure/length/temperature).</summary>
     public static string FormatValue(double value, string metricUnit)
     {
         var (v, u) = ToDisplay(value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), " " + metricUnit.Trim());
-        return $"{v}{u}";
+        return $"{RegionalNumericText.FormatInvariant(v, System.Globalization.CultureInfo.CurrentCulture)}{u}";
     }
 }

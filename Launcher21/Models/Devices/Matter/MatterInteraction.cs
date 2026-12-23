@@ -81,9 +81,9 @@ namespace Launcher21.Models.Devices.Matter
                             return ((uint)root.Get(0).UnsignedValue, (ushort)(root.GetUInt(2, maxIntervalCeiling)));
                         case InteractionModelOpcode.StatusResponse:
                             byte status = (byte)(root.GetUInt(0, 0xFF));
-                            throw new MatterInteractionException($"Subscription abgelehnt (Status 0x{status:X2}).", status);
+                            throw new MatterInteractionException(MatterInteractionMessages.Format(MatterInteractionMessage.SubscriptionRejected, status), status);
                         default:
-                            throw new MatterInteractionException($"Unerwartete Antwort (Opcode 0x{message.Protocol.Opcode:X2}).", 0xFF);
+                            throw new MatterInteractionException(MatterInteractionMessages.Format(MatterInteractionMessage.UnexpectedResponse, message.Protocol.Opcode), 0xFF);
                     }
                 }
             }
@@ -163,7 +163,7 @@ namespace Launcher21.Models.Devices.Matter
                     var timedResponse = await ReceiveAsync(exchange, InteractionModelOpcode.StatusResponse, ct, timeout).ConfigureAwait(false);
                     byte timedStatus = (byte)(TlvNode.Parse(timedResponse.Payload).Find(0)?.UnsignedValue ?? 0xFF);
                     if (timedStatus != 0)
-                        throw new MatterInteractionException($"Timed Request abgelehnt (Status 0x{timedStatus:X2}).", timedStatus);
+                        throw new MatterInteractionException(MatterInteractionMessages.Format(MatterInteractionMessage.TimedRequestRejected, timedStatus), timedStatus);
                 }
                 await exchange.SendAsync(MatterProtocolId.InteractionModel, InteractionModelOpcode.InvokeRequest, w.ToArray(), true, ct).ConfigureAwait(false);
                 var response = await ReceiveAsync(exchange, InteractionModelOpcode.InvokeResponse, ct, timeout).ConfigureAwait(false);
@@ -179,7 +179,7 @@ namespace Launcher21.Models.Devices.Matter
         {
             var root = TlvNode.Parse(payload);
             var item = root.Get(1).Children.FirstOrDefault()
-                ?? throw new InvalidDataException("InvokeResponse ohne Eintrag.");
+                ?? throw new InvalidDataException(MatterInteractionMessages.Format(MatterInteractionMessage.EmptyInvokeResponse));
 
             var data = item.Find(0);
             if (data != null)
@@ -199,7 +199,7 @@ namespace Launcher21.Models.Devices.Matter
         {
             var result = await InvokeAsync(endpoint, cluster, command, writeFields, ct, timeout, timed).ConfigureAwait(false);
             if (result.Status != 0)
-                throw new MatterInteractionException($"Befehl 0x{command:X} abgelehnt (Status 0x{result.Status:X2}).", result.Status, result.ClusterStatus);
+                throw new MatterInteractionException(MatterInteractionMessages.Format(MatterInteractionMessage.CommandRejected, command, result.Status), result.Status, result.ClusterStatus);
             return result;
         }
 
@@ -246,9 +246,9 @@ namespace Launcher21.Models.Devices.Matter
         public async Task<TlvNode> ReadAttributeAsync(ushort endpoint, uint cluster, uint attribute, CancellationToken ct = default)
         {
             var reports = await ReadAsync(endpoint, cluster, attribute, ct).ConfigureAwait(false);
-            var report = reports.FirstOrDefault() ?? throw new InvalidDataException("Keine Antwort auf Leseanfrage.");
+            var report = reports.FirstOrDefault() ?? throw new InvalidDataException(MatterInteractionMessages.Format(MatterInteractionMessage.EmptyReadResponse));
             if (report.Status != 0 || report.Data == null)
-                throw new MatterInteractionException($"Attribut 0x{attribute:X} nicht lesbar (Status 0x{report.Status:X2}).", report.Status);
+                throw new MatterInteractionException(MatterInteractionMessages.Format(MatterInteractionMessage.AttributeUnreadable, attribute, report.Status), report.Status);
             return report.Data;
         }
 
@@ -310,7 +310,7 @@ namespace Launcher21.Models.Devices.Matter
                 {
                     byte status = (byte)item.Get(1).Get(0).UnsignedValue;
                     if (status != 0)
-                        throw new MatterInteractionException($"Schreiben von Attribut 0x{attribute:X} abgelehnt (Status 0x{status:X2}).", status);
+                        throw new MatterInteractionException(MatterInteractionMessages.Format(MatterInteractionMessage.AttributeWriteRejected, attribute, status), status);
                 }
             }
             finally
@@ -334,10 +334,10 @@ namespace Launcher21.Models.Devices.Matter
             if (message.Protocol.ProtocolId == MatterProtocolId.InteractionModel && message.Protocol.Opcode == InteractionModelOpcode.StatusResponse && expectedOpcode != InteractionModelOpcode.StatusResponse)
             {
                 byte status = (byte)(TlvNode.Parse(message.Payload).Find(0)?.UnsignedValue ?? 0xFF);
-                throw new MatterInteractionException($"Gerät antwortete mit Status 0x{status:X2}.", status);
+                throw new MatterInteractionException(MatterInteractionMessages.Format(MatterInteractionMessage.DeviceStatus, status), status);
             }
             if (message.Protocol.ProtocolId != MatterProtocolId.InteractionModel || message.Protocol.Opcode != expectedOpcode)
-                throw new MatterInteractionException($"Unerwartete Antwort (Opcode 0x{message.Protocol.Opcode:X2}).", 0xFF);
+                throw new MatterInteractionException(MatterInteractionMessages.Format(MatterInteractionMessage.UnexpectedResponse, message.Protocol.Opcode), 0xFF);
             return message;
         }
     }

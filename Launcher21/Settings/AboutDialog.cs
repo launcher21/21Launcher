@@ -505,12 +505,12 @@ public sealed class AboutDialog
             new(
                 "Google Maps SDK for Android",
                 "Google",
-                "Google Maps Platform Nutzungsbedingungen",
+                _context.GetString(Resource.String.AboutGoogleMapsTerms),
                 "https://developers.google.com/maps/documentation/android-sdk"),
             new(
                 "Google Places SDK for Android",
                 "Google",
-                "Google Maps Platform Nutzungsbedingungen",
+                _context.GetString(Resource.String.AboutGoogleMapsTerms),
                 "https://developers.google.com/maps/documentation/places/android-sdk"),
 #endif
             new(
@@ -554,14 +554,14 @@ public sealed class AboutDialog
                 "BSD 2-Clause License",
                 "https://leafletjs.com"),
             new(
-                "OpenStreetMap (Kartendaten & Kacheln)",
-                "OpenStreetMap-Mitwirkende",
+                _context.GetString(Resource.String.AboutOpenStreetMapName),
+                _context.GetString(Resource.String.AboutOpenStreetMapContributors),
                 "ODbL 1.0, Tile Usage Policy",
                 "https://www.openstreetmap.org/copyright"),
             new(
                 "OSM Humanitarian Style (Voyager)",
                 "Humanitarian OSM Team, OpenStreetMap France",
-                "CC0 (Stil), ODbL (Daten)",
+                _context.GetString(Resource.String.AboutOsmStyleLicense),
                 "https://www.openstreetmap.fr"),
             new(
                 "OpenTopoMap (Terrain)",
@@ -569,14 +569,14 @@ public sealed class AboutDialog
                 "CC-BY-SA 3.0",
                 "https://opentopomap.org"),
             new(
-                "Overpass API (POI-Suche)",
-                "Roland Olbricht & Betreiber der Instanzen",
-                "AGPL-3.0 (Server), Daten ODbL",
+                _context.GetString(Resource.String.AboutOverpassName),
+                _context.GetString(Resource.String.AboutOverpassContributors),
+                _context.GetString(Resource.String.AboutOverpassLicense),
                 "https://overpass-api.de"),
             new(
-                "Nominatim (Adress- und Ersatz-POI-Suche)",
+                _context.GetString(Resource.String.AboutNominatimName),
                 "OpenStreetMap Foundation",
-                "GPL-2.0 (Server), Daten ODbL",
+                _context.GetString(Resource.String.AboutNominatimLicense),
                 "https://nominatim.org"),
             new(
                 "OSRM / Valhalla (Routing)",
@@ -584,29 +584,29 @@ public sealed class AboutDialog
                 "BSD 2-Clause / MIT License",
                 "https://project-osrm.org"),
             new(
-                "Transitous (ÖPNV-Routing)",
+                _context.GetString(Resource.String.AboutTransitousName),
                 "Transitous Community",
-                "AGPL-3.0 (Server), Daten je Verkehrsverbund",
+                _context.GetString(Resource.String.AboutTransitousLicense),
                 "https://transitous.org"),
             new(
-                "HERE Maps & Location Services (optional, eigener API-Key)",
+                _context.GetString(Resource.String.AboutHereName),
                 "HERE Global B.V.",
-                "HERE Nutzungsbedingungen",
+                _context.GetString(Resource.String.AboutHereTerms),
                 "https://www.here.com/terms"),
             new(
                 "Pexels",
                 "Pexels",
-                "Pexels Nutzungsbedingungen",
+                _context.GetString(Resource.String.AboutPexelsTerms),
                 "https://www.pexels.com/terms-of-service"),
             new(
                 "radio-browser.info",
                 "radio-browser.info Community",
-                "GPL-3.0 License (Server), API frei nutzbar",
+                _context.GetString(Resource.String.AboutRadioBrowserLicense),
                 "https://www.radio-browser.info"),
             new(
-                "Open-Meteo (Wetterdaten)",
+                _context.GetString(Resource.String.AboutOpenMeteoName),
                 "Open-Meteo.com",
-                "CC BY 4.0 (Daten), API frei für nicht-kommerzielle Nutzung",
+                _context.GetString(Resource.String.AboutOpenMeteoLicense),
                 "https://open-meteo.com"),
         };
 

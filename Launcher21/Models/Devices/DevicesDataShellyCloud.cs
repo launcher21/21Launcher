@@ -676,7 +676,7 @@ namespace Launcher21.Models.Devices
             if (string.IsNullOrEmpty(device.SourceConnectionId)
                 || !TryParseShellyCloudSourceId(device.SourceId, out var deviceId, out var kind, out var channel))
             {
-                device.Log(() => $"Cloud: ungültige Quelle '{device.SourceId}'");
+                device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogCloudInvalidSource, device.SourceId ?? string.Empty));
                 return;
             }
 
@@ -689,7 +689,7 @@ namespace Launcher21.Models.Devices
             {
                 if (!status.TryGetValue(deviceId, out var deviceStatus))
                 {
-                    device.Log(() => $"Cloud ({deviceId}): Gerät nicht im Cloud-Status enthalten");
+                    device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogCloudStatusMissing, deviceId));
                     // Sleeping battery devices may be missing from the cloud status: keep the last known state
                     bool keep = !ShouldMarkDeviceOffline(device);
                     changed = !keep && device.IsOnline;
@@ -720,12 +720,19 @@ namespace Launcher21.Models.Devices
                         changed = true;
                     }
                     if (!device.IsOnline) { device.IsOnline = true; changed = true; }
-                    device.Log(() => $"Cloud ({deviceId}) liefert: "
-                        + (cloudSensors.Count == 0 ? "keine Sensorwerte" : string.Join(", ", cloudSensors.Select(s => $"{s.Type}={s.Value}")))
-                        + $"; Wert {device.SensorValue}"
-                        + (GetShellyCloudLastReport(deviceStatus) is { } r ? ", Meldung " + r.ToLocalTime().ToString("dd.MM. HH:mm:ss") : ", ohne Zeitstempel")
-                        + (comp is null ? $"; Komponente {kind}:{channel} nicht gefunden" : "")
-                        + "; Felder: " + string.Join(", ", deviceStatus.EnumerateObject().Select(p => p.Name)));
+                    device.Log(() =>
+                    {
+                        var context = Android.App.Application.Context;
+                        string values = cloudSensors.Count == 0 ? context.GetString(Resource.String.DeviceLogNoSensorValues) : string.Join(", ", cloudSensors.Select(s => $"{s.Type}={s.Value}"));
+                        string reportText = GetShellyCloudLastReport(deviceStatus) is { } r
+                            ? context.GetString(Resource.String.DeviceLogReport, r.ToLocalTime().ToString("G"))
+                            : context.GetString(Resource.String.DeviceLogNoTimestamp);
+                        string message = context.GetString(Resource.String.DeviceLogCloudValues, deviceId, values) + "; "
+                            + context.GetString(Resource.String.DeviceLogValue, device.SensorValue) + ", " + reportText;
+                        if (comp is null)
+                            message += "; " + context.GetString(Resource.String.DeviceLogComponentMissing, $"{kind}:{channel}");
+                        return message + "; " + context.GetString(Resource.String.DeviceLogFields, string.Join(", ", deviceStatus.EnumerateObject().Select(p => p.Name)));
+                    });
                 }
             }
             if (changed) NotifyItemUpdated(device.ID);
@@ -831,13 +838,13 @@ namespace Launcher21.Models.Devices
         {
             if (!HasShellyCloudConnection(device))
             {
-                device.Log("Lokal abgefragt (keine Cloud-Verbindung)");
+                device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogLocalNoCloud));
                 await PollShellyDevice(device, ct).ConfigureAwait(false);
                 return;
             }
             if (IsShellyRemote(device))
             {
-                device.Log("Nicht im Heim-WLAN: Abfrage über Cloud");
+                device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogAwayCloud));
                 _scLocalFallback.TryRemove(device.Identifier, out _);
                 await PollShellyViaCloudAsync(device, ct).ConfigureAwait(false);
                 return;
@@ -846,23 +853,23 @@ namespace Launcher21.Models.Devices
             {
                 if (await GetShellyStatus(device.NetworkAddress, device.ShellyGen).ConfigureAwait(false) is null)
                 {
-                    device.Log("Lokal nicht erreichbar: Abfrage über Cloud");
+                    device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogLocalUnavailableCloud));
                     await PollShellyViaCloudAsync(device, ct).ConfigureAwait(false);
                     return;
                 }
-                device.Log("Lokal wieder erreichbar");
+                device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogLocalRestored));
                 _scLocalFallback.TryRemove(device.Identifier, out _);
             }
 
             await PollShellyDevice(device, ct).ConfigureAwait(false);
-            device.Log(() => $"Lokal abgefragt: {(device.IsOnline ? "online" : "offline")}, Wert: {device.SensorValue}");
+            device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogLocalResult, device.IsOnline ? "online" : "offline", device.SensorValue));
 
             try
             {
                 if (!device.IsOnline || ShouldAskCloudForUnknown(device))
                 {
-                    if (device.IsOnline) device.Log("Zustand unbekannt: Abfrage über Cloud");
-                    if (await FindShellyCloudStatusForLocalAsync(device, ct).ConfigureAwait(false) is null) { device.Log("Cloud: Gerät nicht gefunden"); return; }
+                    if (device.IsOnline) device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogUnknownCloud));
+                    if (await FindShellyCloudStatusForLocalAsync(device, ct).ConfigureAwait(false) is null) { device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogCloudDeviceMissing)); return; }
                     if (!device.IsOnline) _scLocalFallback[device.Identifier] = 0;
                     await PollShellyViaCloudAsync(device, ct).ConfigureAwait(false);
                 }
@@ -883,7 +890,7 @@ namespace Launcher21.Models.Devices
         {
             if (!HasShellyCloudConnection(device))
             {
-                device.Log("Keine Shelly-Cloud-Verbindung eingerichtet: nur lokal");
+                device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogShellyLocalOnly));
                 await PollBluetoothDevice(device, ct).ConfigureAwait(false);
                 return;
             }
@@ -897,12 +904,12 @@ namespace Launcher21.Models.Devices
             {
                 await PollBluetoothDevice(device, ct).ConfigureAwait(false);
                 if (device.IsOnline && !ShouldAskCloudForUnknown(device)) return;
-                device.Log(device.IsOnline ? "Zustand unbekannt: Abfrage über Cloud" : "Gateway liefert nichts: Abfrage über Cloud");
+                device.Log(() => Android.App.Application.Context.GetString(device.IsOnline ? Resource.String.DeviceLogUnknownCloud : Resource.String.DeviceLogGatewayNoDataCloud));
             }
-            else device.Log(gateway is null ? "Gateway unbekannt: Abfrage über Cloud" : "Gateway nicht lokal erreichbar: Abfrage über Cloud");
+            else device.Log(() => Android.App.Application.Context.GetString(gateway is null ? Resource.String.DeviceLogGatewayUnknownCloud : Resource.String.DeviceLogGatewayUnavailableCloud));
             try
             {
-                if (await FindShellyCloudStatusForLocalAsync(device, ct).ConfigureAwait(false) is null) { device.Log("Cloud: Gerät nicht gefunden"); return; }
+                if (await FindShellyCloudStatusForLocalAsync(device, ct).ConfigureAwait(false) is null) { device.Log(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogCloudDeviceMissing)); return; }
                 await PollShellyViaCloudAsync(device, ct).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException) { global::Launcher21.AppLog.Swallowed(ex); }
@@ -1060,10 +1067,14 @@ namespace Launcher21.Models.Devices
                     if (comp is not null) changed |= ApplyShellyCloudState(device, comp.Kind, comp.State);
                     // Update local sensors; sensors missing locally (e.g. sleeping devices) are taken from the cloud
                     var cloudSensors = GetShellyCloudSensors(found.Status, comp);
-                    device.Log(() => $"Cloud ({found.DeviceId}) liefert: "
-                        + (cloudSensors.Count == 0 ? "keine Sensorwerte" : string.Join(", ", cloudSensors.Select(s => $"{s.Type}={s.Value}")))
-                        + "; lokal bekannt: " + string.Join(", ", device.Sensors.Select(s => s.Type))
-                        + "; Felder: " + string.Join(", ", found.Status.EnumerateObject().Select(p => p.Name)));
+                    device.Log(() =>
+                    {
+                        var context = Android.App.Application.Context;
+                        string values = cloudSensors.Count == 0 ? context.GetString(Resource.String.DeviceLogNoSensorValues) : string.Join(", ", cloudSensors.Select(s => $"{s.Type}={s.Value}"));
+                        return context.GetString(Resource.String.DeviceLogCloudValues, found.DeviceId, values) + "; "
+                            + context.GetString(Resource.String.DeviceLogKnownLocally, string.Join(", ", device.Sensors.Select(s => s.Type))) + "; "
+                            + context.GetString(Resource.String.DeviceLogFields, string.Join(", ", found.Status.EnumerateObject().Select(p => p.Name)));
+                    });
                     foreach (var s in cloudSensors)
                     {
                         var existing = device.Sensors.Find(x => x.Type == s.Type)
@@ -1079,10 +1090,17 @@ namespace Launcher21.Models.Devices
                     if (comp is null && device.SetSensorText(GetDefaultSensorValue(device, null, device.Type), keepRaw: true))
                         changed = true;
                     if (comp is not null && !device.IsStateConfirmed) { device.IsStateConfirmed = true; changed = true; }
-                    device.Log(() => $"Cloud ({found.DeviceId}): Wert {device.SensorValue}, "
-                        + (GetShellyCloudLastReport(found.Status) is { } r ? "Meldung " + r.ToLocalTime().ToString("dd.MM. HH:mm:ss") : "ohne Zeitstempel")
-                        + (device.IsStateUnknown ? ", Hauptwert weiter unbekannt" : "")
-                        + (device.Sensors.Any(s => s.IsUnknown) ? ", nicht gemeldet: " + string.Join(", ", device.Sensors.Where(s => s.IsUnknown).Select(s => s.Type)) : ""));
+                    device.Log(() =>
+                    {
+                        var context = Android.App.Application.Context;
+                        string reportText = GetShellyCloudLastReport(found.Status) is { } r
+                            ? context.GetString(Resource.String.DeviceLogReport, r.ToLocalTime().ToString("G"))
+                            : context.GetString(Resource.String.DeviceLogNoTimestamp);
+                        string message = $"Cloud ({found.DeviceId}): " + context.GetString(Resource.String.DeviceLogValue, device.SensorValue) + ", " + reportText;
+                        if (device.IsStateUnknown) message += ", " + context.GetString(Resource.String.DeviceLogMainStillUnknown);
+                        if (device.Sensors.Any(s => s.IsUnknown)) message += ", " + context.GetString(Resource.String.DeviceLogNotReported, string.Join(", ", device.Sensors.Where(s => s.IsUnknown).Select(s => s.Type)));
+                        return message;
+                    });
                 }
             }
             if (changed) NotifyItemUpdated(device.ID);

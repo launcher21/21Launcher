@@ -37,8 +37,10 @@ namespace Launcher21.Models.Devices
         /// <summary>Reason of the last failed login (for display).</summary>
         public static string? LastError { get; private set; }
 
-        private static void SetError(string error)
+        private static void SetError(int resourceId, params object?[] args)
         {
+            string template = Android.App.Application.Context.GetString(resourceId);
+            string error = args.Length == 0 ? template : string.Format(template, args);
             LastError = error;
             Android.Util.Log.Warn("Launcher21.HueCloud", error);
         }
@@ -224,7 +226,7 @@ namespace Launcher21.Models.Devices
         public static async Task<string?> ConnectAsync(Android.Content.Context context, CancellationToken ct)
         {
             LastError = null;
-            if (!IsConfigured) { SetError("Client-ID/Secret fehlen"); return null; }
+            if (!IsConfigured) { SetError(Resource.String.HueCloudErrorMissingCredentials); return null; }
 
             string state = Base64Url(RandomNumberGenerator.GetBytes(16));
 
@@ -242,18 +244,19 @@ namespace Launcher21.Models.Devices
             timeout.CancelAfter(TimeSpan.FromMinutes(5));
             Android.Net.Uri? callback;
             try { callback = await tcs.Task.WaitAsync(timeout.Token).ConfigureAwait(false); }
-            catch (OperationCanceledException) { SetError("Keine Rückmeldung vom Browser (Zeitüberschreitung)"); return null; }
+            catch (OperationCanceledException) { SetError(Resource.String.HueCloudErrorBrowserTimeout); return null; }
             finally { if (_pendingAuth == tcs) _pendingAuth = null; }
 
-            if (callback is null) { SetError("Anmeldung abgebrochen"); return null; }
+            if (callback is null) { SetError(Resource.String.HueCloudErrorLoginCancelled); return null; }
             if (callback.GetQueryParameter("error") is { Length: > 0 } authError)
             {
-                SetError($"Autorisierung abgelehnt: {authError} {callback.GetQueryParameter("error_description")}".Trim());
+                string details = $"{authError} {callback.GetQueryParameter("error_description")}".Trim();
+                SetError(Resource.String.HueCloudErrorAuthorizationRejected, details);
                 return null;
             }
             string? code = callback.GetQueryParameter("code");
-            if (string.IsNullOrEmpty(code)) { SetError("Kein Autorisierungscode erhalten"); return null; }
-            if (callback.GetQueryParameter("state") != state) { SetError("Ungültiger state-Parameter"); return null; }
+            if (string.IsNullOrEmpty(code)) { SetError(Resource.String.HueCloudErrorMissingCode); return null; }
+            if (callback.GetQueryParameter("state") != state) { SetError(Resource.String.HueCloudErrorInvalidState); return null; }
 
             var credentials = await RequestTokenAsync(new Dictionary<string, string>
             {
@@ -289,7 +292,7 @@ namespace Launcher21.Models.Devices
                 using var response = await _httpClient.SendAsync(request, ct).ConfigureAwait(false);
                 if (!response.IsSuccessStatusCode)
                 {
-                    SetError($"Token-Abruf fehlgeschlagen: {await DescribeAsync(response, ct).ConfigureAwait(false)}");
+                    SetError(Resource.String.HueCloudErrorTokenRequestFailed, await DescribeAsync(response, ct).ConfigureAwait(false));
                     return null;
                 }
                 using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
@@ -300,12 +303,12 @@ namespace Launcher21.Models.Devices
                     result.RefreshToken = refresh;
                 int expiresIn = root.TryGetProperty("expires_in", out var ex) && ex.ValueKind == JsonValueKind.Number ? ex.GetInt32() : 3600;
                 result.ExpiresUtc = DateTime.UtcNow.AddSeconds(Math.Max(60, expiresIn - 300));
-                if (result.AccessToken.Length == 0) { SetError("Token-Antwort ohne access_token"); return null; }
+                if (result.AccessToken.Length == 0) { SetError(Resource.String.HueCloudErrorMissingAccessToken); return null; }
                 return result;
             }
             catch (Exception ex)
             {
-                SetError($"Token-Abruf: {ex.GetType().Name}: {ex.Message}");
+                SetError(Resource.String.HueCloudErrorTokenRequest, ex.GetType().Name, ex.Message);
                 return null;
             }
         }
@@ -342,7 +345,7 @@ namespace Launcher21.Models.Devices
                 {
                     link.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credentials.AccessToken);
                     using var r = await _httpClient.SendAsync(link, ct).ConfigureAwait(false);
-                    if (!r.IsSuccessStatusCode) { SetError($"Linkbutton: {await DescribeAsync(r, ct).ConfigureAwait(false)}"); return false; }
+                    if (!r.IsSuccessStatusCode) { SetError(Resource.String.HueCloudErrorLinkButton, await DescribeAsync(r, ct).ConfigureAwait(false)); return false; }
                 }
 
                 using (var create = new HttpRequestMessage(HttpMethod.Post, $"{RouteBase}/api")
@@ -352,7 +355,7 @@ namespace Launcher21.Models.Devices
                 {
                     create.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credentials.AccessToken);
                     using var r = await _httpClient.SendAsync(create, ct).ConfigureAwait(false);
-                    if (!r.IsSuccessStatusCode) { SetError($"Benutzer anlegen: {await DescribeAsync(r, ct).ConfigureAwait(false)}"); return false; }
+                    if (!r.IsSuccessStatusCode) { SetError(Resource.String.HueCloudErrorCreateUser, await DescribeAsync(r, ct).ConfigureAwait(false)); return false; }
                     string body = await r.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
                     using var doc = JsonDocument.Parse(body);
                     if (doc.RootElement.ValueKind == JsonValueKind.Array)
@@ -365,24 +368,24 @@ namespace Launcher21.Models.Devices
                     }
                     if (credentials.Username.Length == 0)
                     {
-                        SetError($"Benutzer anlegen: {(body.Length > 200 ? body[..200] : body)}");
+                        SetError(Resource.String.HueCloudErrorCreateUser, body.Length > 200 ? body[..200] : body);
                         return false;
                     }
                 }
 
                 using var bridgeRequest = CreateCloudRequest(HttpMethod.Get, credentials.AccessToken, credentials.Username, "resource/bridge", null);
                 using var br = await _httpClient.SendAsync(bridgeRequest, ct).ConfigureAwait(false);
-                if (!br.IsSuccessStatusCode) { SetError($"Bridge abfragen: {await DescribeAsync(br, ct).ConfigureAwait(false)}"); return false; }
+                if (!br.IsSuccessStatusCode) { SetError(Resource.String.HueCloudErrorQueryBridge, await DescribeAsync(br, ct).ConfigureAwait(false)); return false; }
                 using var bdoc = JsonDocument.Parse(await br.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
                 if (bdoc.RootElement.TryGetProperty("data", out var data) && data.GetArrayLength() > 0 &&
                     data[0].TryGetProperty("bridge_id", out var idEl))
                     credentials.BridgeId = (idEl.GetString() ?? string.Empty).ToLowerInvariant();
-                if (credentials.BridgeId.Length == 0) { SetError("Bridge-ID nicht gefunden"); return false; }
+                if (credentials.BridgeId.Length == 0) { SetError(Resource.String.HueCloudErrorMissingBridgeId); return false; }
                 return true;
             }
             catch (Exception ex)
             {
-                SetError($"Bridge verknüpfen: {ex.GetType().Name}: {ex.Message}");
+                SetError(Resource.String.HueCloudErrorLinkBridge, ex.GetType().Name, ex.Message);
                 return false;
             }
         }

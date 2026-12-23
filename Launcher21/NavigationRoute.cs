@@ -822,13 +822,19 @@ namespace Launcher21
             catch (Exception) { return null; }
         }
 
-        private void SavedLocationsDeleteAt(int savedIndex)
+        private void SavedLocationsDeleteAtName(string locationName)
         {
             try
             {
                 List<string>? myLocList = SavedLocationsGet(true);
-                if (myLocList is null || savedIndex < 0 || savedIndex >= myLocList.Count)
+                if (myLocList is null)
                     return;
+
+                int savedIndex = myLocList.FindIndex(item =>
+                    item.Split('|')[0].Equals(locationName, StringComparison.Ordinal));
+                if (savedIndex < 0)
+                    return;
+
                 myLocList.RemoveAt(savedIndex);
                 SimpleStorage storageLocations = new SimpleStorage("Locations");
                 for (int i = 0; i < myLocList.Count; i++)
@@ -891,7 +897,9 @@ namespace Launcher21
                     if (myLocList[i].IndexOf(location) == 0)
                     {
                         var myValues = myLocList[i].Split("|");
-                        LatLng myLocation = new LatLng(Convert.ToDouble(myValues[1]), Convert.ToDouble(myValues[2]));
+                        LatLng myLocation = new LatLng(
+                            Convert.ToDouble(myValues[1], System.Globalization.CultureInfo.InvariantCulture),
+                            Convert.ToDouble(myValues[2], System.Globalization.CultureInfo.InvariantCulture));
                         return myLocation;
                     }
                 }
@@ -1061,7 +1069,8 @@ namespace Launcher21
                     string cancelText = Resources.GetText(Resource.String.Cancel) ?? "Cancel";
                     string? myResult = await myDialogs.SelectionBoxWithDelete(msgHeader, cancelText, myOptions, fixedCount, deletedIndex =>
                     {
-                        SavedLocationsDeleteAt(deletedIndex - fixedCount);
+                        if (deletedIndex >= 0 && deletedIndex < myOptions.Length)
+                            SavedLocationsDeleteAtName(myOptions[deletedIndex]);
                     });
 
                     if (!string.IsNullOrEmpty(myResult) && myResult != cancelText)
@@ -1682,11 +1691,11 @@ namespace Launcher21
                 if (isTransit && leg0.start_location is not null && leg0.end_location is not null)
                 {
                     double distM = CalcHaversineDistance(leg0.start_location.lat, leg0.start_location.lng, leg0.end_location.lat, leg0.end_location.lng);
-                    distanceText = distM >= 1000 ? $"{distM / 1000:0.#} km" : $"{(int)distM} m";
+                    distanceText = UnitsService.FormatNavigationDistance(distM);
                 }
                 else
                 {
-                    distanceText = leg0.distance.text;
+                    distanceText = UnitsService.FormatNavigationDistance(leg0.distance.value);
                 }
                 string myRouteDescription = distanceText + "\n" + durationText + "\n" + Resources.GetString(Resource.String.MapArrival) + ": " + ArrivalTime.ToShortTimeString();
                 SetRouteInfoText(myRouteDescription);
@@ -1741,40 +1750,44 @@ namespace Launcher21
                 int i = 0;
                 foreach (var myStep in directionData.routes[0].legs[0].steps)
                 {
+                    string stepDistance = UnitsService.FormatNavigationDistance(myStep.distance.value);
+                    string stepInstruction = NavigationDistanceFormatter.FormatWalkingInstruction(myStep.html_instructions, myStep.distance.text, stepDistance);
+                    string departureTime = NavigationTimeFormatter.Format(myStep.transit_details?.departure_time?.value, myStep.transit_details?.departure_time?.text, System.Globalization.CultureInfo.CurrentCulture, TimeZoneInfo.Local);
+                    string arrivalTime = NavigationTimeFormatter.Format(myStep.transit_details?.arrival_time?.value, myStep.transit_details?.arrival_time?.text, System.Globalization.CultureInfo.CurrentCulture, TimeZoneInfo.Local);
                     if (myStep.transit_details is null)
                     {
                         if (i == 0)
                         {
-                            myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), NullToString(myStep.html_instructions), NullToString(myStep.maneuver), NullToString(myStep.distance.text), NullToString(myStep.duration.text), (int)myStep.duration.value,
+                            myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), stepInstruction, NullToString(myStep.maneuver), stepDistance, NullToString(myStep.duration.text), (int)myStep.duration.value,
                                 "", "", "", "", "", "", "", DepartureTime.ToShortTimeString());
                         }
                         else if (i == directionData.routes[0].legs[0].steps.Count - 1)
                         {
-                            myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), NullToString(myStep.html_instructions), NullToString(myStep.maneuver), NullToString(myStep.distance.text), NullToString(myStep.duration.text), (int)myStep.duration.value,
-                                "", "", "", "", "", "", "", "", "", ArrivalTime.ToShortTimeString());
+                            myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), stepInstruction, NullToString(myStep.maneuver), stepDistance, NullToString(myStep.duration.text), (int)myStep.duration.value,
+                                "", "", "", "", "", "", "", "", ArrivalTime.ToShortTimeString());
                         }
                         else
                         {
-                            myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), NullToString(myStep.html_instructions), NullToString(myStep.maneuver), NullToString(myStep.distance.text), NullToString(myStep.duration.text), (int)myStep.duration.value);
+                            myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), stepInstruction, NullToString(myStep.maneuver), stepDistance, NullToString(myStep.duration.text), (int)myStep.duration.value);
                         }
 
                     }
                     else if (myStep.transit_details.line is null & (myStep.transit_details.departure_stop is null | myStep.transit_details.arrival_stop is null))
                     {
-                        myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), NullToString(myStep.html_instructions), NullToString(myStep.maneuver), NullToString(myStep.distance.text), NullToString(myStep.duration.text), (int)myStep.duration.value,
+                        myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), stepInstruction, NullToString(myStep.maneuver), stepDistance, NullToString(myStep.duration.text), (int)myStep.duration.value,
                             NullToString(myStep.transit_details.trip_short_name), NullToString(myStep.transit_details.headsign), "", "", "",
                             NullToString(myStep.transit_details.trip_short_name), NullToString(myStep.transit_details.num_stops),
-                            NullToString(myStep.transit_details.departure_time), "",
-                            NullToString(myStep.transit_details.arrival_time), "",
+                            departureTime, "",
+                            arrivalTime, "",
                             "");
                     }
                     else if (myStep.transit_details.line is null)
                     {
-                        myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), NullToString(myStep.html_instructions), NullToString(myStep.maneuver), NullToString(myStep.distance.text), NullToString(myStep.duration.text), (int)myStep.duration.value,
+                        myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), stepInstruction, NullToString(myStep.maneuver), stepDistance, NullToString(myStep.duration.text), (int)myStep.duration.value,
                             NullToString(myStep.transit_details.trip_short_name), NullToString(myStep.transit_details.headsign), "", "", "",
                             NullToString(myStep.transit_details.trip_short_name), NullToString(myStep.transit_details.num_stops),
-                            NullToString(myStep.transit_details.departure_time?.text), NullToString(myStep.transit_details.departure_stop?.name),
-                            NullToString(myStep.transit_details.arrival_time?.text), NullToString(myStep.transit_details.arrival_stop?.name),
+                            departureTime, NullToString(myStep.transit_details.departure_stop?.name),
+                            arrivalTime, NullToString(myStep.transit_details.arrival_stop?.name),
                             "");
                     }
                     else
@@ -1783,11 +1796,11 @@ namespace Launcher21
                         if (transitLineName == "") { transitLineName = NullToString(myStep.transit_details.line.name); }
                         if (transitLineName == "") { transitLineName = NullToString(myStep.transit_details.trip_short_name); }
 
-                        myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), NullToString(myStep.html_instructions), NullToString(myStep.maneuver), NullToString(myStep.distance.text), NullToString(myStep.duration.text), (int)myStep.duration.value,
+                        myDataAlbum.ListItemsAdd(i, NullToString(myStep.travel_mode), stepInstruction, NullToString(myStep.maneuver), stepDistance, NullToString(myStep.duration.text), (int)myStep.duration.value,
                             NullToString(myStep.transit_details.trip_short_name), NullToString(myStep.transit_details.headsign), NullToString(myStep.transit_details.line.vehicle.type), NullToString(myStep.transit_details.line.vehicle.name), NullToString(myStep.transit_details.line.vehicle.icon),
                             transitLineName, NullToString(myStep.transit_details.num_stops),
-                            NullToString(myStep.transit_details.departure_time?.text), NullToString(myStep.transit_details.departure_stop?.name),
-                            NullToString(myStep.transit_details.arrival_time?.text), NullToString(myStep.transit_details.arrival_stop?.name),
+                            departureTime, NullToString(myStep.transit_details.departure_stop?.name),
+                            arrivalTime, NullToString(myStep.transit_details.arrival_stop?.name),
                             NullToString(myStep.transit_details.line.color));
                     }
                     i += 1;
@@ -2164,7 +2177,7 @@ namespace Launcher21
                 }
                 else
                 {
-                    myRetInfo.Distance = directionData.routes[0].legs[0].distance.text;
+                    myRetInfo.Distance = UnitsService.FormatNavigationDistance(directionData.routes[0].legs[0].distance.value);
                     myRetInfo.Duration = directionData.routes[0].legs[0].duration.text;
                 }
 

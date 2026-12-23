@@ -16,6 +16,7 @@ public sealed class WeatherChartView : View
     public sealed class DataPoint
     {
         public string TimeLabel { get; init; } = "";
+        public DateTime? Time { get; init; }
         public double Value1 { get; init; }
         public double? Value2 { get; init; }
     }
@@ -145,7 +146,11 @@ public sealed class WeatherChartView : View
 
         float chartW = w - leftMargin - rightMargin;
         float chartH = h - topMargin - bottomMargin;
-        if (chartW <= 0 || chartH <= 0) return;
+        if (chartW <= 0 || chartH <= 0)
+        {
+            canvas.Restore();
+            return;
+        }
 
         // Determine value range
         double allMin = double.MaxValue, allMax = double.MinValue;
@@ -222,22 +227,20 @@ public sealed class WeatherChartView : View
             double v = yMin + i * stepVal;
             float yPos = top + chartH - (float)((v - yMin) / (yMax - yMin)) * chartH;
             canvas.DrawLine(left, yPos, left + chartW, yPos, _gridPaint);
-            canvas.DrawText($"{v.ToString(_valueFormat, System.Globalization.CultureInfo.InvariantCulture)}{_unit}",
+            canvas.DrawText($"{v.ToString(_valueFormat, System.Globalization.CultureInfo.CurrentCulture)}{_unit}",
                 left - fontSize * 0.4f, yPos + fontSize * 0.35f, _labelPaintLeft);
         }
     }
 
     private void DrawXLabels(Canvas canvas, float left, float top, float chartW, float chartH, float fontSize)
     {
-        int count = _data.Count;
-        int labelStep = Math.Max(1, count / 8);
-
-        for (int i = 0; i < count; i += labelStep)
-        {
-            float xPos = left + (float)i / (count - 1) * chartW;
-            float yPos = top + chartH + fontSize * 1.4f;
-            canvas.DrawText(_data[i].TimeLabel, xPos, yPos, _textPaint);
-        }
+        var culture = System.Globalization.CultureInfo.CurrentCulture;
+        var labels = _data.Select(point => WeatherChartLabels.FormatTime(point.Time, point.TimeLabel, culture)).ToArray();
+        var widths = labels.Select(label => _textPaint.MeasureText(label)).ToArray();
+        var positions = WeatherChartLabels.SelectPositions(widths, chartW, fontSize * 0.5f);
+        float yPos = top + chartH + fontSize * 1.4f;
+        foreach (var position in positions)
+            canvas.DrawText(labels[position.Index], left + position.Center, yPos, _textPaint);
     }
 
     private void DrawFill(Canvas canvas, float left, float top, float chartW, float chartH,

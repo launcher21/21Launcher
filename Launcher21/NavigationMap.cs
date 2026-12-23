@@ -1849,7 +1849,7 @@ namespace Launcher21
                         EvalJs($"addMarker({first.Latitude.ToString(CultureInfo.InvariantCulture)}, {first.Longitude.ToString(CultureInfo.InvariantCulture)}, '{EscapeJs(startName)}', '#388E3C', '{startSnippet}')");
                         EvalJs($"addMarker({last.Latitude.ToString(CultureInfo.InvariantCulture)}, {last.Longitude.ToString(CultureInfo.InvariantCulture)}, '{EscapeJs(destinationName)}', '#D32F2F', '{destSnippet}')");
 
-                        string osmRouteText = directionData.routes[0].legs[0].distance.text + " - " + directionData.routes[0].legs[0].duration.text;
+                        string osmRouteText = UnitsService.FormatNavigationDistance(directionData.routes[0].legs[0].distance.value) + " - " + directionData.routes[0].legs[0].duration.text;
                         double centerLat = (first.Latitude  + last.Latitude)  / 2;
                         double centerLng = (first.Longitude + last.Longitude) / 2;
                         string routeSnippet = Uri.EscapeDataString(JsonConvert.SerializeObject(
@@ -1951,7 +1951,7 @@ namespace Launcher21
                 FollowMeSet(false);
                 myMap.AnimateCamera(CameraUpdateFactory.NewLatLngBounds(tripBound, 100));
 
-                string routeText = directionData.routes[0].legs[0].distance.text + " - " + directionData.routes[0].legs[0].duration.text;
+                string routeText = UnitsService.FormatNavigationDistance(directionData.routes[0].legs[0].distance.value) + " - " + directionData.routes[0].legs[0].duration.text;
                 CustomMarkerPopupInfos myInfos = new CustomMarkerPopupInfos("|routedescription|", "routedescription", destinationName, destinationAddress, lastpoint.Latitude, lastpoint.Longitude, routeText, true, 0, 0, 0);
 
                 AddTextMarker(new LatLng(routeCenter.Latitude, routeCenter.Longitude), routeText, myInfos, 13);

@@ -329,7 +329,7 @@ namespace Launcher21.Settings
                     {
                         if (controls.TemperatureValue != null)
                         {
-                            controls.TemperatureValue.Text = $"{e.Progress}\u00B0C";  // °C
+                            controls.TemperatureValue.Text = $"{UnitsService.ToDisplayTemp(e.Progress)}{UnitsService.GetTempUnit()}";
                         }
                         _isDirty = true;
                     };
@@ -337,7 +337,8 @@ namespace Launcher21.Settings
                 
                 if (controls.TemperatureValue != null)
                 {
-                    controls.TemperatureValue.Text = $"{controls.TemperatureSeekBar?.Progress ?? 21}\u00B0C";  // °C
+                    int progress = controls.TemperatureSeekBar?.Progress ?? 21;
+                    controls.TemperatureValue.Text = $"{UnitsService.ToDisplayTemp(progress)}{UnitsService.GetTempUnit()}";
                 }
             }
             // Lights - Brightness control

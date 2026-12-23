@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="WeatherWmoDescriptions">
+        <item>Clear sky</item>
+        <item>Mainly clear</item>
+        <item>Partly cloudy</item>
+        <item>Overcast</item>
+        <item>Fog</item>
+        <item>Depositing rime fog</item>
+        <item>Light drizzle</item>
+        <item>Moderate drizzle</item>
+        <item>Heavy drizzle</item>
+        <item>Light freezing drizzle</item>
+        <item>Heavy freezing drizzle</item>
+        <item>Light rain</item>
+        <item>Moderate rain</item>
+        <item>Heavy rain</item>
+        <item>Light freezing rain</item>
+        <item>Heavy freezing rain</item>
+        <item>Light snowfall</item>
+        <item>Moderate snowfall</item>
+        <item>Heavy snowfall</item>
+        <item>Snow grains</item>
+        <item>Light rain showers</item>
+        <item>Moderate rain showers</item>
+        <item>Heavy rain showers</item>
+        <item>Light snow showers</item>
+        <item>Heavy snow showers</item>
+        <item>Thunderstorm</item>
+        <item>Thunderstorm with light hail</item>
+        <item>Thunderstorm with heavy hail</item>
+    </string-array>
+</resources>

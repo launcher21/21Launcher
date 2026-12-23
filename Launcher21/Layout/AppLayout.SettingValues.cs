@@ -14,172 +14,172 @@ namespace Launcher21.Layout
 
                 if (filterSchema == 0 || filterSchema == 1)
                 {
-                    items.Add(new SimpleSelectionBoxItem(1, "White", "white", false, null, "", "#fbfaf5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(2, "Seasalt", "seasalt", false, null, "", "#f8f9fa", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(3, "Concrete", "concrete", false, null, "", "#f3f3f3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(4, "White Gray", "whitegray", false, null, "", "#ecf0f3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(5, "Light White", "lightwhite", false, null, "", "#f0f0f3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(6, "Flash White", "flashwhite", false, null, "", "#e9ecef", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(7, "Platinum", "platinum", false, null, "", "#dee2e6", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(8, "French Light Gray", "frenchlightgray", false, null, "", "#ced4da", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(9, "French Gray", "frenchgray", false, null, "", "#adb5bd", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(10, "Aircraft Gray", "aircraftgray", false, null, "", "#a2a7ad", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(11, "Frosted Sage", "frostedsage", false, null, "", "#93a1a1", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(12, "Morning Fog", "morningfog", false, null, "", "#839496", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(13, "Floral White", "floralwhite", false, null, "", "#fbfbf2", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(14, "Desert Bloom", "desertbloom", false, null, "", "#fdf6e3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(15, "Sunbleached Sand", "sunbleachedsand", false, null, "", "#eee8d5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(16, "Cararra", "cararra", false, null, "", "#ecede7", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(17, "Light Beige", "lightbeige", false, null, "", "#e5e6e4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(18, "Pumice", "pumice", false, null, "", "#bcbdbc", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(19, "Silver", "silver", false, null, "", "#bbbbbb", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(20, "Light Gray", "lightgray", false, null, "", "#b0aaad", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(21, "Timberwolf Gray", "timberwolfgray", false, null, "", "#cfd2cd", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(22, "Platinum Green", "platinumgreen", false, null, "", "#d8e2dc", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(23, "Mint Cream", "mintcream", false, null, "", "#f3f7f0", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(24, "Alabaster", "alabaster", false, null, "", "#e0e2db", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(25, "Beige", "beige", false, null, "", "#e0e2d4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(26, "Timberwolf", "timberwolf", false, null, "", "#d2d4c8", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(27, "Ash Gray", "ashgray", false, null, "", "#b8bdb5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(28, "Light Gull Gray", "lightgullgray", false, null, "", "#acaca4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(29, "Sky", "sky", false, null, "", "#acac9a", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(30, "Light Brown", "lightbrown", false, null, "", "#9d928e", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(31, "Jet Stream", "jetstream", false, null, "", "#b0cece", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(32, "Light Green", "lightgreen", false, null, "", "#b0c4b9", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(33, "Honeydew", "honeydew", false, null, "", "#f1faee", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(34, "Nyanza", "nyanza", false, null, "", "#d8f3dc", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(35, "Celadon Light", "celadonlight", false, null, "", "#b7e4c7", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(36, "Celadon", "celadon", false, null, "", "#95d5b2", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(37, "Celadon Green", "celadongreen", false, null, "", "#b9fbc0", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(38, "Pastel Green", "pastelgreen", false, null, "", "#84ee95", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(39, "Fountain Blue", "fountainblue", false, null, "", "#53b9ac", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(40, "Aquamarine", "aquamarine", false, null, "", "#98f5e1", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(41, "Viking", "viking", false, null, "", "#5fcde0", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(42, "Shakespeare", "shakespeare", false, null, "", "#5f9fb5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(43, "Water", "water", false, null, "", "#21c5ff", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(44, "Anakiwa", "anakiwa", false, null, "", "#79e4fe", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(45, "Electric blue", "electricblue", false, null, "", "#8eecf5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(46, "Pacific Sky", "pacificsky", false, null, "", "#90e0ef", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(47, "Light Sky Blue", "lightskyblue", false, null, "", "#ade8f4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(48, "Non Photo Blue", "nonphotoblue", false, null, "", "#90dbf4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(49, "Light Cyan", "lightcyan", false, null, "", "#caf0f8", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(50, "Perano", "perano", false, null, "", "#a3d4f2", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(51, "Powder Blue", "powderblue", false, null, "", "#99C1DE", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(52, "Regent St Blue", "regentstblue", false, null, "", "#94c4e1", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(53, "Jordy Blue", "jordyblue", false, null, "", "#a3c4f3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(54, "Lavender Blush", "lavenderblush", false, null, "", "#fff0f3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(55, "Champagne Pink", "champagnepink", false, null, "", "#ffe5d9", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(56, "Pink", "pink", false, null, "", "#ffccd5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(57, "Cherry Blossom Pink", "cherryblossompink", false, null, "", "#ffb3c1", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(58, "Petite Orchid", "petiteorchid", false, null, "", "#e18891", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(59, "Lavender", "lavender", false, null, "", "#f1c0e8", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(60, "Pink Lavender", "pinklavender", false, null, "", "#ffceff", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(61, "Mauve", "mauve", false, null, "", "#cfbaf0", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(62, "Mountbatten Pink", "mountbattenpink", false, null, "", "#9d8189", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(63, "Desert Sand", "desertsand", false, null, "", "#b19083", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(64, "Sierra Tan", "sierratan", false, null, "", "#987563", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(65, "Tan", "tan", false, null, "", "#a98652", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(66, "Cream", "cream", false, null, "", "#f0c282", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(67, "Atomic Tangerine", "atomictangerine", false, null, "", "#ffb18a", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(68, "Peach", "peach", false, null, "", "#ffbd8e", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(69, "Sunset", "sunset", false, null, "", "#ffd597", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(70, "Peach Yellow", "peachyellow", false, null, "", "#ffe19c", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(71, "Vanilla", "vanilla", false, null, "", "#ffeda0", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
-                    items.Add(new SimpleSelectionBoxItem(72, "Lemon chiffon", "lemonchiffon", false, null, "", "#fcf3c4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(1, Android.App.Application.Context.GetString(Resource.String.PickerColorWhite), "white", false, null, "", "#fbfaf5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(2, Android.App.Application.Context.GetString(Resource.String.PickerColorSeasalt), "seasalt", false, null, "", "#f8f9fa", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(3, Android.App.Application.Context.GetString(Resource.String.PickerColorConcrete), "concrete", false, null, "", "#f3f3f3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(4, Android.App.Application.Context.GetString(Resource.String.PickerColorWhiteGray), "whitegray", false, null, "", "#ecf0f3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(5, Android.App.Application.Context.GetString(Resource.String.PickerColorLightWhite), "lightwhite", false, null, "", "#f0f0f3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(6, Android.App.Application.Context.GetString(Resource.String.PickerColorFlashWhite), "flashwhite", false, null, "", "#e9ecef", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(7, Android.App.Application.Context.GetString(Resource.String.PickerColorPlatinum), "platinum", false, null, "", "#dee2e6", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(8, Android.App.Application.Context.GetString(Resource.String.PickerColorFrenchLightGray), "frenchlightgray", false, null, "", "#ced4da", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(9, Android.App.Application.Context.GetString(Resource.String.PickerColorFrenchGray), "frenchgray", false, null, "", "#adb5bd", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(10, Android.App.Application.Context.GetString(Resource.String.PickerColorAircraftGray), "aircraftgray", false, null, "", "#a2a7ad", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(11, Android.App.Application.Context.GetString(Resource.String.PickerColorFrostedSage), "frostedsage", false, null, "", "#93a1a1", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(12, Android.App.Application.Context.GetString(Resource.String.PickerColorMorningFog), "morningfog", false, null, "", "#839496", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(13, Android.App.Application.Context.GetString(Resource.String.PickerColorFloralWhite), "floralwhite", false, null, "", "#fbfbf2", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(14, Android.App.Application.Context.GetString(Resource.String.PickerColorDesertBloom), "desertbloom", false, null, "", "#fdf6e3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(15, Android.App.Application.Context.GetString(Resource.String.PickerColorSunbleachedSand), "sunbleachedsand", false, null, "", "#eee8d5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(16, Android.App.Application.Context.GetString(Resource.String.PickerColorCararra), "cararra", false, null, "", "#ecede7", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(17, Android.App.Application.Context.GetString(Resource.String.PickerColorLightBeige), "lightbeige", false, null, "", "#e5e6e4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(18, Android.App.Application.Context.GetString(Resource.String.PickerColorPumice), "pumice", false, null, "", "#bcbdbc", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(19, Android.App.Application.Context.GetString(Resource.String.PickerColorSilver), "silver", false, null, "", "#bbbbbb", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(20, Android.App.Application.Context.GetString(Resource.String.PickerColorLightGray), "lightgray", false, null, "", "#b0aaad", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(21, Android.App.Application.Context.GetString(Resource.String.PickerColorTimberwolfGray), "timberwolfgray", false, null, "", "#cfd2cd", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(22, Android.App.Application.Context.GetString(Resource.String.PickerColorPlatinumGreen), "platinumgreen", false, null, "", "#d8e2dc", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(23, Android.App.Application.Context.GetString(Resource.String.PickerColorMintCream), "mintcream", false, null, "", "#f3f7f0", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(24, Android.App.Application.Context.GetString(Resource.String.PickerColorAlabaster), "alabaster", false, null, "", "#e0e2db", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(25, Android.App.Application.Context.GetString(Resource.String.PickerColorBeige), "beige", false, null, "", "#e0e2d4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(26, Android.App.Application.Context.GetString(Resource.String.PickerColorTimberwolf), "timberwolf", false, null, "", "#d2d4c8", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(27, Android.App.Application.Context.GetString(Resource.String.PickerColorAshGray), "ashgray", false, null, "", "#b8bdb5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(28, Android.App.Application.Context.GetString(Resource.String.PickerColorLightGullGray), "lightgullgray", false, null, "", "#acaca4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(29, Android.App.Application.Context.GetString(Resource.String.PickerColorSky), "sky", false, null, "", "#acac9a", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(30, Android.App.Application.Context.GetString(Resource.String.PickerColorLightBrown), "lightbrown", false, null, "", "#9d928e", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(31, Android.App.Application.Context.GetString(Resource.String.PickerColorJetStream), "jetstream", false, null, "", "#b0cece", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(32, Android.App.Application.Context.GetString(Resource.String.PickerColorLightGreen), "lightgreen", false, null, "", "#b0c4b9", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(33, Android.App.Application.Context.GetString(Resource.String.PickerColorHoneydew), "honeydew", false, null, "", "#f1faee", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(34, Android.App.Application.Context.GetString(Resource.String.PickerColorNyanza), "nyanza", false, null, "", "#d8f3dc", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(35, Android.App.Application.Context.GetString(Resource.String.PickerColorCeladonLight), "celadonlight", false, null, "", "#b7e4c7", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(36, Android.App.Application.Context.GetString(Resource.String.PickerColorCeladon), "celadon", false, null, "", "#95d5b2", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(37, Android.App.Application.Context.GetString(Resource.String.PickerColorCeladonGreen), "celadongreen", false, null, "", "#b9fbc0", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(38, Android.App.Application.Context.GetString(Resource.String.PickerColorPastelGreen), "pastelgreen", false, null, "", "#84ee95", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(39, Android.App.Application.Context.GetString(Resource.String.PickerColorFountainBlue), "fountainblue", false, null, "", "#53b9ac", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(40, Android.App.Application.Context.GetString(Resource.String.PickerColorAquamarine), "aquamarine", false, null, "", "#98f5e1", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(41, Android.App.Application.Context.GetString(Resource.String.PickerColorViking), "viking", false, null, "", "#5fcde0", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(42, Android.App.Application.Context.GetString(Resource.String.PickerColorShakespeare), "shakespeare", false, null, "", "#5f9fb5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(43, Android.App.Application.Context.GetString(Resource.String.PickerColorWater), "water", false, null, "", "#21c5ff", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(44, Android.App.Application.Context.GetString(Resource.String.PickerColorAnakiwa), "anakiwa", false, null, "", "#79e4fe", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(45, Android.App.Application.Context.GetString(Resource.String.PickerColorElectricBlue), "electricblue", false, null, "", "#8eecf5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(46, Android.App.Application.Context.GetString(Resource.String.PickerColorPacificSky), "pacificsky", false, null, "", "#90e0ef", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(47, Android.App.Application.Context.GetString(Resource.String.PickerColorLightSkyBlue), "lightskyblue", false, null, "", "#ade8f4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(48, Android.App.Application.Context.GetString(Resource.String.PickerColorNonPhotoBlue), "nonphotoblue", false, null, "", "#90dbf4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(49, Android.App.Application.Context.GetString(Resource.String.PickerColorLightCyan), "lightcyan", false, null, "", "#caf0f8", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(50, Android.App.Application.Context.GetString(Resource.String.PickerColorPerano), "perano", false, null, "", "#a3d4f2", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(51, Android.App.Application.Context.GetString(Resource.String.PickerColorPowderBlue), "powderblue", false, null, "", "#99C1DE", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(52, Android.App.Application.Context.GetString(Resource.String.PickerColorRegentStBlue), "regentstblue", false, null, "", "#94c4e1", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(53, Android.App.Application.Context.GetString(Resource.String.PickerColorJordyBlue), "jordyblue", false, null, "", "#a3c4f3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(54, Android.App.Application.Context.GetString(Resource.String.PickerColorLavenderBlush), "lavenderblush", false, null, "", "#fff0f3", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(55, Android.App.Application.Context.GetString(Resource.String.PickerColorChampagnePink), "champagnepink", false, null, "", "#ffe5d9", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(56, Android.App.Application.Context.GetString(Resource.String.PickerColorPink), "pink", false, null, "", "#ffccd5", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(57, Android.App.Application.Context.GetString(Resource.String.PickerColorCherryBlossomPink), "cherryblossompink", false, null, "", "#ffb3c1", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(58, Android.App.Application.Context.GetString(Resource.String.PickerColorPetiteOrchid), "petiteorchid", false, null, "", "#e18891", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(59, Android.App.Application.Context.GetString(Resource.String.PickerColorLavender), "lavender", false, null, "", "#f1c0e8", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(60, Android.App.Application.Context.GetString(Resource.String.PickerColorPinkLavender), "pinklavender", false, null, "", "#ffceff", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(61, Android.App.Application.Context.GetString(Resource.String.PickerColorMauve), "mauve", false, null, "", "#cfbaf0", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(62, Android.App.Application.Context.GetString(Resource.String.PickerColorMountbattenPink), "mountbattenpink", false, null, "", "#9d8189", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(63, Android.App.Application.Context.GetString(Resource.String.PickerColorDesertSand), "desertsand", false, null, "", "#b19083", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(64, Android.App.Application.Context.GetString(Resource.String.PickerColorSierraTan), "sierratan", false, null, "", "#987563", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(65, Android.App.Application.Context.GetString(Resource.String.PickerColorTan), "tan", false, null, "", "#a98652", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(66, Android.App.Application.Context.GetString(Resource.String.PickerColorCream), "cream", false, null, "", "#f0c282", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(67, Android.App.Application.Context.GetString(Resource.String.PickerColorAtomicTangerine), "atomictangerine", false, null, "", "#ffb18a", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(68, Android.App.Application.Context.GetString(Resource.String.PickerColorPeach), "peach", false, null, "", "#ffbd8e", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(69, Android.App.Application.Context.GetString(Resource.String.PickerColorSunset), "sunset", false, null, "", "#ffd597", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(70, Android.App.Application.Context.GetString(Resource.String.PickerColorPeachYellow), "peachyellow", false, null, "", "#ffe19c", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(71, Android.App.Application.Context.GetString(Resource.String.PickerColorVanilla), "vanilla", false, null, "", "#ffeda0", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
+                    items.Add(new SimpleSelectionBoxItem(72, Android.App.Application.Context.GetString(Resource.String.PickerColorLemonChiffon), "lemonchiffon", false, null, "", "#fcf3c4", "", AppLayout.AppBackgroundStyle.singlecolor, "#000000"));
 
                 }
                 if (filterSchema == 0 || filterSchema == 2)
                 {
-                    items.Add(new SimpleSelectionBoxItem(73, "Black", "black", false, null, "", "#0a0a0a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(74, "Real Dark Gray", "realdarkgray", false, null, "", "#0b0b0d", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(75, "Black Gray", "blackgray", false, null, "", "#191919", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(76, "Instrument Black", "instrumentblack", false, null, "", "#1c1d22", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(77, "Eerie Black", "eerieblack", false, null, "", "#212529", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(78, "Rusty", "rusty", false, null, "", "#222222", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(79, "Onyx", "onyx", false, null, "", "#343a40", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(80, "Aircraft Black", "aircraftblack", false, null, "", "#383839", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(81, "Navy Black", "navyblack", false, null, "", "#343236", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(82, "Gray", "gray", false, null, "", "#434343", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(83, "Engine Gray", "enginegray", false, null, "", "#47484a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(84, "Sea Gray", "seagray", false, null, "", "#4b4c50", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(85, "Outer Space", "outerspace", false, null, "", "#495057", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(86, "Ship Gray", "shipgray", false, null, "", "#5b5e6a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(87, "Slate Gray", "slategray", false, null, "", "#6c757d", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(88, "Air Dark Gray", "airdarkgray", false, null, "", "#7e7e87", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(89, "Navy Light Blue", "navylightblue", false, null, "", "#646e83", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(90, "Cerulean", "cerulean", false, null, "", "#457b9d", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(91, "Blue", "blue", false, null, "", "#3f91cb", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(92, "Blue Sky", "bluesky", false, null, "", "#048abd", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(93, "Morning Sky", "morningsky", false, null, "", "#136bab", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(94, "Blue Gray", "bluegray", false, null, "", "#185488", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(95, "Middle Blue", "middleblue", false, null, "", "#01579B", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(96, "Cyan Blue", "cyanblue", false, null, "", "#004e92", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(97, "Winsor Blue", "winsorblue", false, null, "", "#024a94", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(98, "Berkeley Blue", "berkeleyblue", false, null, "", "#1d3557", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(99, "Prussian Blue", "prussianblue", false, null, "", "#00295d", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(100, "Azure Blue", "azureblue", false, null, "", "#09568d", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(101, "Marian Blue", "marianblue", false, null, "", "#023e8a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(102, "Bright Blue", "brightblue", false, null, "", "#1e5aff", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(103, "Duke Blue", "dukeblue", false, null, "", "#0d00a4", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(104, "Navy Blue", "navyblue", false, null, "", "#22007c", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(105, "Fibre Blue", "fibreblue", false, null, "", "#00095b", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(106, "Obergine", "obergine", false, null, "", "#2b1e53", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(107, "Horizon", "horizon", false, null, "", "#202a72", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(108, "Federal Blue", "federalblue", false, null, "", "#140152", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(109, "Midnight Blue", "midnightblue", false, null, "", "#000433", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(110, "Oxford Blue", "oxfordblue", false, null, "", "#04052e", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(111, "Deep Sea Blue", "deepseablue", false, null, "", "#000428", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(112, "Dark Blue", "darkblue", false, null, "", "#00021b", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(113, "Real Dark Blue", "realdarkblue", false, null, "", "#02010a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(114, "Aircraft Insignia Blue", "aircraftinsigniablue", false, null, "", "#363848", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(115, "Sea Blue", "seablue", false, null, "", "#373a42", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(116, "Charcole", "charcole", false, null, "", "#2F3E46", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(117, "Aircraft Sea Blue", "aircraftseablue", false, null, "", "#262f39", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(118, "Board", "board", false, null, "", "#1e2c37", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(119, "Insignia Blue", "insigniablue", false, null, "", "#172035", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(120, "Strata Blue", "stratablue", false, null, "", "#122b3e", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(121, "Dark Green Gray", "darkgreengray", false, null, "", "#172a3a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(122, "Teal Blue", "tealblue", false, null, "", "#002d30", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(123, "Gunmetal", "gunmetal", false, null, "", "#092327", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(124, "Dark Green", "darkgreen", false, null, "", "#081c15", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(125, "Abyssal Blue", "abyssalblue", false, null, "", "#002b36", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(126, "Cyan Eclipse", "cyaneclipse", false, null, "", "#073642", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(127, "Dark Turquoise", "darkturquoise", false, null, "", "#004346", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(128, "Dark Slate Gray", "darkslategray", false, null, "", "#0b5351", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(129, "Middle Turquoise", "middleturquoise", false, null, "", "#006064", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(130, "Light Turquoise", "lightturquoise", false, null, "", "#006d77", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(131, "Light Sea Green", "lightseagreen", false, null, "", "#00a9a5", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(132, "Turquoise", "turquoise", false, null, "", "#028090", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(133, "Green", "green", false, null, "", "#008000", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(134, "Brunswick Green", "brunswickgreen", false, null, "", "#1b4332", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(135, "Dartmouth Green", "dartmouthgreen", false, null, "", "#2d6a4f", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(136, "Grass Green", "grassgreen", false, null, "", "#567d46", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(137, "Shining Green", "shininggreen", false, null, "", "#84c011", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(138, "Oxygen Green", "oxygengreen", false, null, "", "#457725", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(139, "Field Green", "fieldgreen", false, null, "", "#575c45", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(140, "Forest Green", "forestgreen", false, null, "", "#46554f", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(141, "Dark Olive Drab", "darkolivedrab", false, null, "", "#4d4c30", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(142, "Medium Green", "mediumgreen", false, null, "", "#375d45", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(143, "Interior Green", "interiorgreen", false, null, "", "#6d6d51", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(144, "Fogstone", "fogstone", false, null, "", "#586e75", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(145, "Green Gray", "greengray", false, null, "", "#607D8B", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(146, "Misty Fjord", "mistyfjord", false, null, "", "#657b83", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(147, "Hookers Green", "hookersgreen", false, null, "", "#5f7470", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(148, "Cadet Gray", "cadetgray", false, null, "", "#889696", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(149, "Olive Drab", "olivedrab", false, null, "", "#686b69", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(150, "Shade Brown", "shadebrown", false, null, "", "#312113", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(151, "Maroon", "maroon", false, null, "", "#421814", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(152, "Field Drab", "fielddrab", false, null, "", "#705a43", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(153, "Dull Red", "dullred", false, null, "", "#874840", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(154, "Insignia Red", "insigniared", false, null, "", "#901E1D", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(155, "Aircraft Red", "aircraftred", false, null, "", "#a0333a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(156, "Pantone Red", "pantonered", false, null, "", "#E63946", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(157, "Aviation Orange", "aviationorange", false, null, "", "#ce3500", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(158, "Orange", "orange", false, null, "", "#E65100", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(159, "Aircraft Yellow", "aircraftyellow", false, null, "", "#f8a300", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(160, "Magenta", "magenta", false, null, "", "#A90076", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(161, "Purple", "purple", false, null, "", "#4c1a57", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
-                    items.Add(new SimpleSelectionBoxItem(162, "Evening Sky", "eveningsky", false, null, "", "#290135", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(73, Android.App.Application.Context.GetString(Resource.String.PickerColorBlack), "black", false, null, "", "#0a0a0a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(74, Android.App.Application.Context.GetString(Resource.String.PickerColorRealDarkGray), "realdarkgray", false, null, "", "#0b0b0d", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(75, Android.App.Application.Context.GetString(Resource.String.PickerColorBlackGray), "blackgray", false, null, "", "#191919", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(76, Android.App.Application.Context.GetString(Resource.String.PickerColorInstrumentBlack), "instrumentblack", false, null, "", "#1c1d22", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(77, Android.App.Application.Context.GetString(Resource.String.PickerColorEerieBlack), "eerieblack", false, null, "", "#212529", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(78, Android.App.Application.Context.GetString(Resource.String.PickerColorRusty), "rusty", false, null, "", "#222222", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(79, Android.App.Application.Context.GetString(Resource.String.PickerColorOnyx), "onyx", false, null, "", "#343a40", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(80, Android.App.Application.Context.GetString(Resource.String.PickerColorAircraftBlack), "aircraftblack", false, null, "", "#383839", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(81, Android.App.Application.Context.GetString(Resource.String.PickerColorNavyBlack), "navyblack", false, null, "", "#343236", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(82, Android.App.Application.Context.GetString(Resource.String.PickerColorGray), "gray", false, null, "", "#434343", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(83, Android.App.Application.Context.GetString(Resource.String.PickerColorEngineGray), "enginegray", false, null, "", "#47484a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(84, Android.App.Application.Context.GetString(Resource.String.PickerColorSeaGray), "seagray", false, null, "", "#4b4c50", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(85, Android.App.Application.Context.GetString(Resource.String.PickerColorOuterSpace), "outerspace", false, null, "", "#495057", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(86, Android.App.Application.Context.GetString(Resource.String.PickerColorShipGray), "shipgray", false, null, "", "#5b5e6a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(87, Android.App.Application.Context.GetString(Resource.String.PickerColorSlateGray), "slategray", false, null, "", "#6c757d", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(88, Android.App.Application.Context.GetString(Resource.String.PickerColorAirDarkGray), "airdarkgray", false, null, "", "#7e7e87", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(89, Android.App.Application.Context.GetString(Resource.String.PickerColorNavyLightBlue), "navylightblue", false, null, "", "#646e83", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(90, Android.App.Application.Context.GetString(Resource.String.PickerColorCerulean), "cerulean", false, null, "", "#457b9d", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(91, Android.App.Application.Context.GetString(Resource.String.PickerColorBlue), "blue", false, null, "", "#3f91cb", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(92, Android.App.Application.Context.GetString(Resource.String.PickerColorBlueSky), "bluesky", false, null, "", "#048abd", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(93, Android.App.Application.Context.GetString(Resource.String.PickerColorMorningSky), "morningsky", false, null, "", "#136bab", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(94, Android.App.Application.Context.GetString(Resource.String.PickerColorBlueGray), "bluegray", false, null, "", "#185488", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(95, Android.App.Application.Context.GetString(Resource.String.PickerColorMiddleBlue), "middleblue", false, null, "", "#01579B", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(96, Android.App.Application.Context.GetString(Resource.String.PickerColorCyanBlue), "cyanblue", false, null, "", "#004e92", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(97, Android.App.Application.Context.GetString(Resource.String.PickerColorWinsorBlue), "winsorblue", false, null, "", "#024a94", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(98, Android.App.Application.Context.GetString(Resource.String.PickerColorBerkeleyBlue), "berkeleyblue", false, null, "", "#1d3557", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(99, Android.App.Application.Context.GetString(Resource.String.PickerColorPrussianBlue), "prussianblue", false, null, "", "#00295d", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(100, Android.App.Application.Context.GetString(Resource.String.PickerColorAzureBlue), "azureblue", false, null, "", "#09568d", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(101, Android.App.Application.Context.GetString(Resource.String.PickerColorMarianBlue), "marianblue", false, null, "", "#023e8a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(102, Android.App.Application.Context.GetString(Resource.String.PickerColorBrightBlue), "brightblue", false, null, "", "#1e5aff", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(103, Android.App.Application.Context.GetString(Resource.String.PickerColorDukeBlue), "dukeblue", false, null, "", "#0d00a4", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(104, Android.App.Application.Context.GetString(Resource.String.PickerColorNavyBlue), "navyblue", false, null, "", "#22007c", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(105, Android.App.Application.Context.GetString(Resource.String.PickerColorFibreBlue), "fibreblue", false, null, "", "#00095b", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(106, Android.App.Application.Context.GetString(Resource.String.PickerColorObergine), "obergine", false, null, "", "#2b1e53", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(107, Android.App.Application.Context.GetString(Resource.String.PickerColorHorizon), "horizon", false, null, "", "#202a72", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(108, Android.App.Application.Context.GetString(Resource.String.PickerColorFederalBlue), "federalblue", false, null, "", "#140152", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(109, Android.App.Application.Context.GetString(Resource.String.PickerColorMidnightBlue), "midnightblue", false, null, "", "#000433", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(110, Android.App.Application.Context.GetString(Resource.String.PickerColorOxfordBlue), "oxfordblue", false, null, "", "#04052e", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(111, Android.App.Application.Context.GetString(Resource.String.PickerColorDeepSeaBlue), "deepseablue", false, null, "", "#000428", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(112, Android.App.Application.Context.GetString(Resource.String.PickerColorDarkBlue), "darkblue", false, null, "", "#00021b", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(113, Android.App.Application.Context.GetString(Resource.String.PickerColorRealDarkBlue), "realdarkblue", false, null, "", "#02010a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(114, Android.App.Application.Context.GetString(Resource.String.PickerColorAircraftInsigniaBlue), "aircraftinsigniablue", false, null, "", "#363848", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(115, Android.App.Application.Context.GetString(Resource.String.PickerColorSeaBlue), "seablue", false, null, "", "#373a42", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(116, Android.App.Application.Context.GetString(Resource.String.PickerColorCharcole), "charcole", false, null, "", "#2F3E46", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(117, Android.App.Application.Context.GetString(Resource.String.PickerColorAircraftSeaBlue), "aircraftseablue", false, null, "", "#262f39", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(118, Android.App.Application.Context.GetString(Resource.String.PickerColorBoard), "board", false, null, "", "#1e2c37", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(119, Android.App.Application.Context.GetString(Resource.String.PickerColorInsigniaBlue), "insigniablue", false, null, "", "#172035", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(120, Android.App.Application.Context.GetString(Resource.String.PickerColorStrataBlue), "stratablue", false, null, "", "#122b3e", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(121, Android.App.Application.Context.GetString(Resource.String.PickerColorDarkGreenGray), "darkgreengray", false, null, "", "#172a3a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(122, Android.App.Application.Context.GetString(Resource.String.PickerColorTealBlue), "tealblue", false, null, "", "#002d30", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(123, Android.App.Application.Context.GetString(Resource.String.PickerColorGunmetal), "gunmetal", false, null, "", "#092327", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(124, Android.App.Application.Context.GetString(Resource.String.PickerColorDarkGreen), "darkgreen", false, null, "", "#081c15", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(125, Android.App.Application.Context.GetString(Resource.String.PickerColorAbyssalBlue), "abyssalblue", false, null, "", "#002b36", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(126, Android.App.Application.Context.GetString(Resource.String.PickerColorCyanEclipse), "cyaneclipse", false, null, "", "#073642", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(127, Android.App.Application.Context.GetString(Resource.String.PickerColorDarkTurquoise), "darkturquoise", false, null, "", "#004346", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(128, Android.App.Application.Context.GetString(Resource.String.PickerColorDarkSlateGray), "darkslategray", false, null, "", "#0b5351", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(129, Android.App.Application.Context.GetString(Resource.String.PickerColorMiddleTurquoise), "middleturquoise", false, null, "", "#006064", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(130, Android.App.Application.Context.GetString(Resource.String.PickerColorLightTurquoise), "lightturquoise", false, null, "", "#006d77", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(131, Android.App.Application.Context.GetString(Resource.String.PickerColorLightSeaGreen), "lightseagreen", false, null, "", "#00a9a5", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(132, Android.App.Application.Context.GetString(Resource.String.PickerColorTurquoise), "turquoise", false, null, "", "#028090", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(133, Android.App.Application.Context.GetString(Resource.String.PickerColorGreen), "green", false, null, "", "#008000", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(134, Android.App.Application.Context.GetString(Resource.String.PickerColorBrunswickGreen), "brunswickgreen", false, null, "", "#1b4332", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(135, Android.App.Application.Context.GetString(Resource.String.PickerColorDartmouthGreen), "dartmouthgreen", false, null, "", "#2d6a4f", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(136, Android.App.Application.Context.GetString(Resource.String.PickerColorGrassGreen), "grassgreen", false, null, "", "#567d46", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(137, Android.App.Application.Context.GetString(Resource.String.PickerColorShiningGreen), "shininggreen", false, null, "", "#84c011", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(138, Android.App.Application.Context.GetString(Resource.String.PickerColorOxygenGreen), "oxygengreen", false, null, "", "#457725", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(139, Android.App.Application.Context.GetString(Resource.String.PickerColorFieldGreen), "fieldgreen", false, null, "", "#575c45", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(140, Android.App.Application.Context.GetString(Resource.String.PickerColorForestGreen), "forestgreen", false, null, "", "#46554f", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(141, Android.App.Application.Context.GetString(Resource.String.PickerColorDarkOliveDrab), "darkolivedrab", false, null, "", "#4d4c30", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(142, Android.App.Application.Context.GetString(Resource.String.PickerColorMediumGreen), "mediumgreen", false, null, "", "#375d45", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(143, Android.App.Application.Context.GetString(Resource.String.PickerColorInteriorGreen), "interiorgreen", false, null, "", "#6d6d51", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(144, Android.App.Application.Context.GetString(Resource.String.PickerColorFogstone), "fogstone", false, null, "", "#586e75", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(145, Android.App.Application.Context.GetString(Resource.String.PickerColorGreenGray), "greengray", false, null, "", "#607D8B", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(146, Android.App.Application.Context.GetString(Resource.String.PickerColorMistyFjord), "mistyfjord", false, null, "", "#657b83", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(147, Android.App.Application.Context.GetString(Resource.String.PickerColorHookersGreen), "hookersgreen", false, null, "", "#5f7470", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(148, Android.App.Application.Context.GetString(Resource.String.PickerColorCadetGray), "cadetgray", false, null, "", "#889696", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(149, Android.App.Application.Context.GetString(Resource.String.PickerColorOliveDrab), "olivedrab", false, null, "", "#686b69", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(150, Android.App.Application.Context.GetString(Resource.String.PickerColorShadeBrown), "shadebrown", false, null, "", "#312113", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(151, Android.App.Application.Context.GetString(Resource.String.PickerColorMaroon), "maroon", false, null, "", "#421814", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(152, Android.App.Application.Context.GetString(Resource.String.PickerColorFieldDrab), "fielddrab", false, null, "", "#705a43", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(153, Android.App.Application.Context.GetString(Resource.String.PickerColorDullRed), "dullred", false, null, "", "#874840", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(154, Android.App.Application.Context.GetString(Resource.String.PickerColorInsigniaRed), "insigniared", false, null, "", "#901E1D", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(155, Android.App.Application.Context.GetString(Resource.String.PickerColorAircraftRed), "aircraftred", false, null, "", "#a0333a", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(156, Android.App.Application.Context.GetString(Resource.String.PickerColorPantoneRed), "pantonered", false, null, "", "#E63946", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(157, Android.App.Application.Context.GetString(Resource.String.PickerColorAviationOrange), "aviationorange", false, null, "", "#ce3500", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(158, Android.App.Application.Context.GetString(Resource.String.PickerColorOrange), "orange", false, null, "", "#E65100", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(159, Android.App.Application.Context.GetString(Resource.String.PickerColorAircraftYellow), "aircraftyellow", false, null, "", "#f8a300", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(160, Android.App.Application.Context.GetString(Resource.String.PickerColorMagenta), "magenta", false, null, "", "#A90076", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(161, Android.App.Application.Context.GetString(Resource.String.PickerColorPurple), "purple", false, null, "", "#4c1a57", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
+                    items.Add(new SimpleSelectionBoxItem(162, Android.App.Application.Context.GetString(Resource.String.PickerColorEveningSky), "eveningsky", false, null, "", "#290135", "", AppLayout.AppBackgroundStyle.singlecolor, "#ffffff"));
                 }
 
                 int backStyleLight = AppLayout.storageUserSettings!.Get("LayoutStyleLight", AppLayout.DefaultStyleIDLight);
@@ -252,40 +252,40 @@ namespace Launcher21.Layout
             {
                 List<SimpleSelectionBoxItem> items = new List<SimpleSelectionBoxItem>();
 
-                items.Add(new SimpleSelectionBoxItem(1, "Lime", "lime", false, null, "", "#40e93e", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("lime")));
-                items.Add(new SimpleSelectionBoxItem(2, "Green", "green", false, null, "", "#60A917", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("green")));
-                items.Add(new SimpleSelectionBoxItem(3, "Emerald", "emerald", false, null, "", "#008A00", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("emerald")));
-                items.Add(new SimpleSelectionBoxItem(4, "Teal", "teal", false, null, "", "#00ABA9", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("teal")));
-                items.Add(new SimpleSelectionBoxItem(5, "Lagoon", "lagoon", false, null, "", "#2aa198", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("lagoon")));
-                items.Add(new SimpleSelectionBoxItem(6, "Aqua", "aqua", false, null, "", "#00ffff", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("aqua")));
-                items.Add(new SimpleSelectionBoxItem(7, "Icy", "icy", false, null, "", "#82D0F6", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("icy")));
-                items.Add(new SimpleSelectionBoxItem(8, "Cyan", "cyan", false, null, "", "#1BA1E2", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("cyan")));
-                items.Add(new SimpleSelectionBoxItem(9, "Ocean", "ocean", false, null, "", "#268bd2", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("ocean")));
-                items.Add(new SimpleSelectionBoxItem(10, "Cobalt", "cobalt", false, null, "", "#0050EF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("cobalt")));
-                items.Add(new SimpleSelectionBoxItem(11, "Lavender", "lavender", false, null, "", "#6c71c4", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("lavender")));
-                items.Add(new SimpleSelectionBoxItem(12, "Indigo", "indigo", false, null, "", "#6A00FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("indigo")));
-                items.Add(new SimpleSelectionBoxItem(13, "Violet", "violet", false, null, "", "#AA00FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("violet")));
-                items.Add(new SimpleSelectionBoxItem(14, "Pink", "pink", false, null, "", "#F472D0", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("pink")));
-                items.Add(new SimpleSelectionBoxItem(15, "Fuchsia", "fuchsia", false, null, "", "#d33682", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("fuchsia")));
-                items.Add(new SimpleSelectionBoxItem(16, "Magenta", "magenta", false, null, "", "#D80073", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("magenta")));
-                items.Add(new SimpleSelectionBoxItem(17, "Crimson", "crimson", false, null, "", "#A20025", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("crimson")));
-                items.Add(new SimpleSelectionBoxItem(18, "Red", "red", false, null, "", "#E51400", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("red")));
-                items.Add(new SimpleSelectionBoxItem(19, "Bloodstone", "bloodstone", false, null, "", "#dc322f", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("bloodstone")));
-                items.Add(new SimpleSelectionBoxItem(20, "Rustflare", "rustflare", false, null, "", "#cb4b16", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("rustflare")));
-                items.Add(new SimpleSelectionBoxItem(21, "Orange", "orange", false, null, "", "#FA6800", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("orange")));
-                items.Add(new SimpleSelectionBoxItem(22, "Sunflare", "sunflare", false, null, "", "#F28800", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("sunflare")));
-                items.Add(new SimpleSelectionBoxItem(23, "Amber", "amber", false, null, "", "#F0A30A", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("amber")));
-                items.Add(new SimpleSelectionBoxItem(24, "Yellow", "yellow", false, null, "", "#E3C800", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("yellow")));
-                items.Add(new SimpleSelectionBoxItem(25, "Sunroot", "sunroot", false, null, "", "#b58900", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("sunroot")));
-                items.Add(new SimpleSelectionBoxItem(26, "Brown", "brown", false, null, "", "#825A2C", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("brown")));
-                items.Add(new SimpleSelectionBoxItem(27, "Olive", "olive", false, null, "", "#6D8764", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("olive")));
-                items.Add(new SimpleSelectionBoxItem(28, "Chartreuse", "chartreuse", false, null, "", "#859900", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("chartreuse")));
-                items.Add(new SimpleSelectionBoxItem(29, "Steel", "steel", false, null, "", "#647687", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("steel")));
-                items.Add(new SimpleSelectionBoxItem(30, "Mauve", "mauve", false, null, "", "#76608A", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("mauve")));
-                items.Add(new SimpleSelectionBoxItem(31, "Taupe", "taupe", false, null, "", "#87794E", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("taupe")));
-                items.Add(new SimpleSelectionBoxItem(32, "White", "white", false, null, "", "#ffffff", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("white")));
-                items.Add(new SimpleSelectionBoxItem(33, "Gray", "gray", false, null, "", "#494949", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("gray")));
-                items.Add(new SimpleSelectionBoxItem(34, "Black", "black", false, null, "", "#000000", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("black")));
+                items.Add(new SimpleSelectionBoxItem(1, Android.App.Application.Context.GetString(Resource.String.PickerColorLime), "lime", false, null, "", "#40e93e", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("lime")));
+                items.Add(new SimpleSelectionBoxItem(2, Android.App.Application.Context.GetString(Resource.String.PickerColorGreen), "green", false, null, "", "#60A917", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("green")));
+                items.Add(new SimpleSelectionBoxItem(3, Android.App.Application.Context.GetString(Resource.String.PickerColorEmerald), "emerald", false, null, "", "#008A00", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("emerald")));
+                items.Add(new SimpleSelectionBoxItem(4, Android.App.Application.Context.GetString(Resource.String.PickerColorTeal), "teal", false, null, "", "#00ABA9", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("teal")));
+                items.Add(new SimpleSelectionBoxItem(5, Android.App.Application.Context.GetString(Resource.String.PickerColorLagoon), "lagoon", false, null, "", "#2aa198", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("lagoon")));
+                items.Add(new SimpleSelectionBoxItem(6, Android.App.Application.Context.GetString(Resource.String.PickerColorAqua), "aqua", false, null, "", "#00ffff", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("aqua")));
+                items.Add(new SimpleSelectionBoxItem(7, Android.App.Application.Context.GetString(Resource.String.PickerColorIcy), "icy", false, null, "", "#82D0F6", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("icy")));
+                items.Add(new SimpleSelectionBoxItem(8, Android.App.Application.Context.GetString(Resource.String.PickerColorCyan), "cyan", false, null, "", "#1BA1E2", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("cyan")));
+                items.Add(new SimpleSelectionBoxItem(9, Android.App.Application.Context.GetString(Resource.String.PickerColorOcean), "ocean", false, null, "", "#268bd2", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("ocean")));
+                items.Add(new SimpleSelectionBoxItem(10, Android.App.Application.Context.GetString(Resource.String.PickerColorCobalt), "cobalt", false, null, "", "#0050EF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("cobalt")));
+                items.Add(new SimpleSelectionBoxItem(11, Android.App.Application.Context.GetString(Resource.String.PickerColorLavender), "lavender", false, null, "", "#6c71c4", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("lavender")));
+                items.Add(new SimpleSelectionBoxItem(12, Android.App.Application.Context.GetString(Resource.String.PickerColorIndigo), "indigo", false, null, "", "#6A00FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("indigo")));
+                items.Add(new SimpleSelectionBoxItem(13, Android.App.Application.Context.GetString(Resource.String.PickerColorViolet), "violet", false, null, "", "#AA00FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("violet")));
+                items.Add(new SimpleSelectionBoxItem(14, Android.App.Application.Context.GetString(Resource.String.PickerColorPink), "pink", false, null, "", "#F472D0", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("pink")));
+                items.Add(new SimpleSelectionBoxItem(15, Android.App.Application.Context.GetString(Resource.String.PickerColorFuchsia), "fuchsia", false, null, "", "#d33682", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("fuchsia")));
+                items.Add(new SimpleSelectionBoxItem(16, Android.App.Application.Context.GetString(Resource.String.PickerColorMagenta), "magenta", false, null, "", "#D80073", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("magenta")));
+                items.Add(new SimpleSelectionBoxItem(17, Android.App.Application.Context.GetString(Resource.String.PickerColorCrimson), "crimson", false, null, "", "#A20025", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("crimson")));
+                items.Add(new SimpleSelectionBoxItem(18, Android.App.Application.Context.GetString(Resource.String.PickerColorRed), "red", false, null, "", "#E51400", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("red")));
+                items.Add(new SimpleSelectionBoxItem(19, Android.App.Application.Context.GetString(Resource.String.PickerColorBloodstone), "bloodstone", false, null, "", "#dc322f", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("bloodstone")));
+                items.Add(new SimpleSelectionBoxItem(20, Android.App.Application.Context.GetString(Resource.String.PickerColorRustflare), "rustflare", false, null, "", "#cb4b16", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("rustflare")));
+                items.Add(new SimpleSelectionBoxItem(21, Android.App.Application.Context.GetString(Resource.String.PickerColorOrange), "orange", false, null, "", "#FA6800", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("orange")));
+                items.Add(new SimpleSelectionBoxItem(22, Android.App.Application.Context.GetString(Resource.String.PickerColorSunflare), "sunflare", false, null, "", "#F28800", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("sunflare")));
+                items.Add(new SimpleSelectionBoxItem(23, Android.App.Application.Context.GetString(Resource.String.PickerColorAmber), "amber", false, null, "", "#F0A30A", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("amber")));
+                items.Add(new SimpleSelectionBoxItem(24, Android.App.Application.Context.GetString(Resource.String.PickerColorYellow), "yellow", false, null, "", "#E3C800", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("yellow")));
+                items.Add(new SimpleSelectionBoxItem(25, Android.App.Application.Context.GetString(Resource.String.PickerColorSunroot), "sunroot", false, null, "", "#b58900", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("sunroot")));
+                items.Add(new SimpleSelectionBoxItem(26, Android.App.Application.Context.GetString(Resource.String.PickerColorBrown), "brown", false, null, "", "#825A2C", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("brown")));
+                items.Add(new SimpleSelectionBoxItem(27, Android.App.Application.Context.GetString(Resource.String.PickerColorOlive), "olive", false, null, "", "#6D8764", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("olive")));
+                items.Add(new SimpleSelectionBoxItem(28, Android.App.Application.Context.GetString(Resource.String.PickerColorChartreuse), "chartreuse", false, null, "", "#859900", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("chartreuse")));
+                items.Add(new SimpleSelectionBoxItem(29, Android.App.Application.Context.GetString(Resource.String.PickerColorSteel), "steel", false, null, "", "#647687", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("steel")));
+                items.Add(new SimpleSelectionBoxItem(30, Android.App.Application.Context.GetString(Resource.String.PickerColorMauve), "mauve", false, null, "", "#76608A", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("mauve")));
+                items.Add(new SimpleSelectionBoxItem(31, Android.App.Application.Context.GetString(Resource.String.PickerColorTaupe), "taupe", false, null, "", "#87794E", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("taupe")));
+                items.Add(new SimpleSelectionBoxItem(32, Android.App.Application.Context.GetString(Resource.String.PickerColorWhite), "white", false, null, "", "#ffffff", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("white")));
+                items.Add(new SimpleSelectionBoxItem(33, Android.App.Application.Context.GetString(Resource.String.PickerColorGray), "gray", false, null, "", "#494949", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("gray")));
+                items.Add(new SimpleSelectionBoxItem(34, Android.App.Application.Context.GetString(Resource.String.PickerColorBlack), "black", false, null, "", "#000000", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("black")));
 
                 string currentKey = "singlecolor";
                 if (appMode == AppModeValue.light)
@@ -310,38 +310,38 @@ namespace Launcher21.Layout
             {
                 List<SimpleSelectionBoxItem> items = new List<SimpleSelectionBoxItem>();
                 var whiteIcon = Android.App.Application.Context.GetDrawable(Resource.Drawable.DeviceWhiteTone);
-                items.Add(new SimpleSelectionBoxItem(1, "Cool White", "coolwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFFFFF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("coolwhite")));
-                items.Add(new SimpleSelectionBoxItem(2, "Daylight White", "daylightwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFF4E5", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("daylightwhite")));
-                items.Add(new SimpleSelectionBoxItem(3, "Neutral White", "neutralwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFE8CC", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("neutralwhite")));
-                items.Add(new SimpleSelectionBoxItem(4, "Warm White", "warmwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFD1A0", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("warmwhite")));
-                items.Add(new SimpleSelectionBoxItem(5, "Soft White", "softwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFBE7A", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("softwhite")));
-                items.Add(new SimpleSelectionBoxItem(6, "Ultra Warm White", "ultrawarmwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFA852", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("ultrawarmwhite")));
+                items.Add(new SimpleSelectionBoxItem(1, Android.App.Application.Context.GetString(Resource.String.PickerColorCoolWhite), "coolwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFFFFF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("coolwhite")));
+                items.Add(new SimpleSelectionBoxItem(2, Android.App.Application.Context.GetString(Resource.String.PickerColorDaylightWhite), "daylightwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFF4E5", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("daylightwhite")));
+                items.Add(new SimpleSelectionBoxItem(3, Android.App.Application.Context.GetString(Resource.String.PickerColorNeutralWhite), "neutralwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFE8CC", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("neutralwhite")));
+                items.Add(new SimpleSelectionBoxItem(4, Android.App.Application.Context.GetString(Resource.String.PickerColorWarmWhite), "warmwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFD1A0", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("warmwhite")));
+                items.Add(new SimpleSelectionBoxItem(5, Android.App.Application.Context.GetString(Resource.String.PickerColorSoftWhite), "softwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFBE7A", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("softwhite")));
+                items.Add(new SimpleSelectionBoxItem(6, Android.App.Application.Context.GetString(Resource.String.PickerColorUltraWarmWhite), "ultrawarmwhite", false, whiteIcon?.GetConstantState()?.NewDrawable()?.Mutate(), "", "#FFA852", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("ultrawarmwhite")));
                 foreach (var whiteItem in items)
                     whiteItem.FixedImageTint = Android.Graphics.Color.ParseColor("#4A4A4A");
-                items.Add(new SimpleSelectionBoxItem(7, "Red", "red", false, null, "", "#FF0000", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("red")));
-                items.Add(new SimpleSelectionBoxItem(8, "Tomato", "tomato", false, null, "", "#FF6347", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("tomato")));
-                items.Add(new SimpleSelectionBoxItem(9, "Coral", "coral", false, null, "", "#FF7F50", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("coral")));
-                items.Add(new SimpleSelectionBoxItem(10, "Dark Orange", "darkorange", false, null, "", "#FF8C00", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("darkorange")));
-                items.Add(new SimpleSelectionBoxItem(11, "Orange", "orange", false, null, "", "#FFA500", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("orange")));
-                items.Add(new SimpleSelectionBoxItem(12, "Gold", "gold", false, null, "", "#FFD700", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("gold")));
-                items.Add(new SimpleSelectionBoxItem(13, "Yellow", "yellow", false, null, "", "#FFFF00", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("yellow")));
-                items.Add(new SimpleSelectionBoxItem(14, "Chartreuse", "chartreuse", false, null, "", "#7FFF00", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("chartreuse")));
-                items.Add(new SimpleSelectionBoxItem(15, "Lime", "lime", false, null, "", "#56FF01", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("lime")));
-                items.Add(new SimpleSelectionBoxItem(16, "Green", "green", false, null, "", "#00FF00", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("green")));
-                items.Add(new SimpleSelectionBoxItem(17, "Light Green", "lightgreen", false, null, "", "#9AFE9A", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("lightgreen")));
-                items.Add(new SimpleSelectionBoxItem(18, "Spring Green", "springgreen", false, null, "", "#00FF7F", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("springgreen")));
-                items.Add(new SimpleSelectionBoxItem(19, "Aquamarine", "aquamarine", false, null, "", "#7FFFD4", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("aquamarine")));
-                items.Add(new SimpleSelectionBoxItem(20, "Turquoise Blue", "turquoiseblue", false, null, "", "#48FDEB", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("turquoiseblue")));
-                items.Add(new SimpleSelectionBoxItem(21, "Cyan", "cyan", false, null, "", "#00FFFF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("cyan")));
-                items.Add(new SimpleSelectionBoxItem(22, "Sky Blue", "skyblue", false, null, "", "#92E0FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("skyblue")));
-                items.Add(new SimpleSelectionBoxItem(23, "Steel Blue", "steelblue", false, null, "", "#63B7FD", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("steelblue")));
-                items.Add(new SimpleSelectionBoxItem(24, "Dodger Blue", "dodgerblue", false, null, "", "#1E90FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("dodgerblue")));
-                items.Add(new SimpleSelectionBoxItem(25, "Blue", "blue", false, null, "", "#0000FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("blue")));
-                items.Add(new SimpleSelectionBoxItem(26, "Purple", "purple", false, null, "", "#AA22FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("purple")));
-                items.Add(new SimpleSelectionBoxItem(27, "Magenta", "magenta", false, null, "", "#FF00FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("magenta")));
-                items.Add(new SimpleSelectionBoxItem(28, "Violet", "violet", false, null, "", "#FB89FB", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("violet")));
-                items.Add(new SimpleSelectionBoxItem(29, "Deep Pink", "deeppink", false, null, "", "#FF1493", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("deeppink")));
-                items.Add(new SimpleSelectionBoxItem(30, "Pink", "pink", false, null, "", "#FF69B4", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("pink")));
+                items.Add(new SimpleSelectionBoxItem(7, Android.App.Application.Context.GetString(Resource.String.PickerColorRed), "red", false, null, "", "#FF0000", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("red")));
+                items.Add(new SimpleSelectionBoxItem(8, Android.App.Application.Context.GetString(Resource.String.PickerColorTomato), "tomato", false, null, "", "#FF6347", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("tomato")));
+                items.Add(new SimpleSelectionBoxItem(9, Android.App.Application.Context.GetString(Resource.String.PickerColorCoral), "coral", false, null, "", "#FF7F50", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("coral")));
+                items.Add(new SimpleSelectionBoxItem(10, Android.App.Application.Context.GetString(Resource.String.PickerColorDarkOrange), "darkorange", false, null, "", "#FF8C00", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("darkorange")));
+                items.Add(new SimpleSelectionBoxItem(11, Android.App.Application.Context.GetString(Resource.String.PickerColorOrange), "orange", false, null, "", "#FFA500", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("orange")));
+                items.Add(new SimpleSelectionBoxItem(12, Android.App.Application.Context.GetString(Resource.String.PickerColorGold), "gold", false, null, "", "#FFD700", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("gold")));
+                items.Add(new SimpleSelectionBoxItem(13, Android.App.Application.Context.GetString(Resource.String.PickerColorYellow), "yellow", false, null, "", "#FFFF00", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("yellow")));
+                items.Add(new SimpleSelectionBoxItem(14, Android.App.Application.Context.GetString(Resource.String.PickerColorChartreuse), "chartreuse", false, null, "", "#7FFF00", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("chartreuse")));
+                items.Add(new SimpleSelectionBoxItem(15, Android.App.Application.Context.GetString(Resource.String.PickerColorLime), "lime", false, null, "", "#56FF01", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("lime")));
+                items.Add(new SimpleSelectionBoxItem(16, Android.App.Application.Context.GetString(Resource.String.PickerColorGreen), "green", false, null, "", "#00FF00", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("green")));
+                items.Add(new SimpleSelectionBoxItem(17, Android.App.Application.Context.GetString(Resource.String.PickerColorLightGreen), "lightgreen", false, null, "", "#9AFE9A", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("lightgreen")));
+                items.Add(new SimpleSelectionBoxItem(18, Android.App.Application.Context.GetString(Resource.String.PickerColorSpringGreen), "springgreen", false, null, "", "#00FF7F", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("springgreen")));
+                items.Add(new SimpleSelectionBoxItem(19, Android.App.Application.Context.GetString(Resource.String.PickerColorAquamarine), "aquamarine", false, null, "", "#7FFFD4", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("aquamarine")));
+                items.Add(new SimpleSelectionBoxItem(20, Android.App.Application.Context.GetString(Resource.String.PickerColorTurquoiseBlue), "turquoiseblue", false, null, "", "#48FDEB", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("turquoiseblue")));
+                items.Add(new SimpleSelectionBoxItem(21, Android.App.Application.Context.GetString(Resource.String.PickerColorCyan), "cyan", false, null, "", "#00FFFF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("cyan")));
+                items.Add(new SimpleSelectionBoxItem(22, Android.App.Application.Context.GetString(Resource.String.PickerColorSkyBlue), "skyblue", false, null, "", "#92E0FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("skyblue")));
+                items.Add(new SimpleSelectionBoxItem(23, Android.App.Application.Context.GetString(Resource.String.PickerColorSteelBlue), "steelblue", false, null, "", "#63B7FD", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("steelblue")));
+                items.Add(new SimpleSelectionBoxItem(24, Android.App.Application.Context.GetString(Resource.String.PickerColorDodgerBlue), "dodgerblue", false, null, "", "#1E90FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("dodgerblue")));
+                items.Add(new SimpleSelectionBoxItem(25, Android.App.Application.Context.GetString(Resource.String.PickerColorBlue), "blue", false, null, "", "#0000FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("blue")));
+                items.Add(new SimpleSelectionBoxItem(26, Android.App.Application.Context.GetString(Resource.String.PickerColorPurple), "purple", false, null, "", "#AA22FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("purple")));
+                items.Add(new SimpleSelectionBoxItem(27, Android.App.Application.Context.GetString(Resource.String.PickerColorMagenta), "magenta", false, null, "", "#FF00FF", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("magenta")));
+                items.Add(new SimpleSelectionBoxItem(28, Android.App.Application.Context.GetString(Resource.String.PickerColorViolet), "violet", false, null, "", "#FB89FB", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("violet")));
+                items.Add(new SimpleSelectionBoxItem(29, Android.App.Application.Context.GetString(Resource.String.PickerColorDeepPink), "deeppink", false, null, "", "#FF1493", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("deeppink")));
+                items.Add(new SimpleSelectionBoxItem(30, Android.App.Application.Context.GetString(Resource.String.PickerColorPink), "pink", false, null, "", "#FF69B4", "", AppLayout.AppBackgroundStyle.singlecolor, StyleData.GetAccentTextColorValue("pink")));
 
                 return items;
             }
@@ -562,55 +562,55 @@ namespace Launcher21.Layout
                     new SimpleSelectionBoxItem((int)LightCustomEffect.None, Android.App.Application.Context.GetString(Resource.String.EffectStop) ?? "Stop Effect", "stop",
                         image: Android.App.Application.Context.GetDrawable(Resource.Drawable.MediaStopCircle),
                         colorBackground: "#37474F", colorGradient: "#263238"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.RainbowCycle, "Rainbow Cycle", "rainbow",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.RainbowCycle, LightEffectEngine.GetEffectName(LightCustomEffect.RainbowCycle), "rainbow",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescRainbow),
                         colorBackground: "#E53935", colorGradient: "#8E24AA"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.ColorBreathing, "Color Breathing", "breathing",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.ColorBreathing, LightEffectEngine.GetEffectName(LightCustomEffect.ColorBreathing), "breathing",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescBreathing),
                         colorBackground: "#5C6BC0", colorGradient: "#283593"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.CandleFlicker, "Candle Flicker", "candle",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.CandleFlicker, LightEffectEngine.GetEffectName(LightCustomEffect.CandleFlicker), "candle",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescCandle),
                         colorBackground: "#FB8C00", colorGradient: "#BF360C"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.Sunset, "Sunset", "sunset",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.Sunset, LightEffectEngine.GetEffectName(LightCustomEffect.Sunset), "sunset",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescSunset),
                         colorBackground: "#FF7043", colorGradient: "#1A237E"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.OceanWave, "Ocean Wave", "ocean",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.OceanWave, LightEffectEngine.GetEffectName(LightCustomEffect.OceanWave), "ocean",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescOcean),
                         colorBackground: "#0288D1", colorGradient: "#00695C"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.NorthernLights, "Northern Lights", "aurora",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.NorthernLights, LightEffectEngine.GetEffectName(LightCustomEffect.NorthernLights), "aurora",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescAurora),
                         colorBackground: "#00897B", colorGradient: "#6A1B9A"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.Fireplace, "Fireplace", "fireplace",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.Fireplace, LightEffectEngine.GetEffectName(LightCustomEffect.Fireplace), "fireplace",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescFireplace),
                         colorBackground: "#C62828", colorGradient: "#E65100"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.ColorJump, "Color Jump", "colorjump",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.ColorJump, LightEffectEngine.GetEffectName(LightCustomEffect.ColorJump), "colorjump",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescColorJump),
                         colorBackground: "#D81B60", colorGradient: "#F57F17"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.StrobeSoft, "Strobe Soft", "strobe",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.StrobeSoft, LightEffectEngine.GetEffectName(LightCustomEffect.StrobeSoft), "strobe",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescStrobe),
                         colorBackground: "#546E7A", colorGradient: "#37474F"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.SunriseWakeUp, "Sunrise Wake-Up", "sunrise",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.SunriseWakeUp, LightEffectEngine.GetEffectName(LightCustomEffect.SunriseWakeUp), "sunrise",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescSunrise),
                         colorBackground: "#FFB300", colorGradient: "#E64A19"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.ColorDrift, "Color Drift", "colordrift",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.ColorDrift, LightEffectEngine.GetEffectName(LightCustomEffect.ColorDrift), "colordrift",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescColorDrift),
                         colorBackground: "#7B1FA2", colorGradient: "#1565C0"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.PulseSync, "Pulse Sync", "pulsesync",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.PulseSync, LightEffectEngine.GetEffectName(LightCustomEffect.PulseSync), "pulsesync",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescPulseSync),
                         colorBackground: "#00838F", colorGradient: "#00600F"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.Lava, "Lava", "lava",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.Lava, LightEffectEngine.GetEffectName(LightCustomEffect.Lava), "lava",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescLava),
                         colorBackground: "#B71C1C", colorGradient: "#FF6F00"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.Fireflies, "Fireflies", "fireflies",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.Fireflies, LightEffectEngine.GetEffectName(LightCustomEffect.Fireflies), "fireflies",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescFireflies),
                         colorBackground: "#F9A825", colorGradient: "#263238"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.Miami, "Miami", "miami",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.Miami, LightEffectEngine.GetEffectName(LightCustomEffect.Miami), "miami",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescMiami),
                         colorBackground: "#FF80AB", colorGradient: "#4DD0E1"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.Synthwave, "Synthwave", "synthwave",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.Synthwave, LightEffectEngine.GetEffectName(LightCustomEffect.Synthwave), "synthwave",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescSynthwave),
                         colorBackground: "#D500F9", colorGradient: "#00E5FF"),
-                    new SimpleSelectionBoxItem((int)LightCustomEffect.SunsetBeach, "Sunset Beach", "sunsetbeach",
+                    new SimpleSelectionBoxItem((int)LightCustomEffect.SunsetBeach, LightEffectEngine.GetEffectName(LightCustomEffect.SunsetBeach), "sunsetbeach",
                         subTitle: Android.App.Application.Context.GetString(Resource.String.EffectDescSunsetBeach),
                         colorBackground: "#FF8F00", colorGradient: "#7E57C2"),
                 ];

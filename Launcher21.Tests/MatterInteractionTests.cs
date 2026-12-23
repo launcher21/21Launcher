@@ -104,6 +104,7 @@ namespace Launcher21.Tests
                 var ex = await Assert.ThrowsAsync<MatterInteractionException>(() =>
                     new MatterInteractionClient(channel).InvokeCheckedAsync(1, 6, 0x99));
                 Assert.Equal(0x81, ex.Status);
+                Assert.Equal("Command 0x99 rejected (status 0x81).", ex.Message);
             }
         }
 

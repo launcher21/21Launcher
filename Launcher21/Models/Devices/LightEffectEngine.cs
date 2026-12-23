@@ -1326,26 +1326,27 @@ namespace Launcher21.Models.Devices
         /// <summary>
         /// Gets the display name for a custom light effect
         /// </summary>
-        public static string GetEffectName(LightCustomEffect effect) => effect switch
-        {
-            LightCustomEffect.RainbowCycle => "Rainbow Cycle",
-            LightCustomEffect.ColorBreathing => "Color Breathing",
-            LightCustomEffect.CandleFlicker => "Candle Flicker",
-            LightCustomEffect.Sunset => "Sunset",
-            LightCustomEffect.OceanWave => "Ocean Wave",
-            LightCustomEffect.NorthernLights => "Northern Lights",
-            LightCustomEffect.Fireplace => "Fireplace",
-            LightCustomEffect.ColorJump => "Color Jump",
-            LightCustomEffect.StrobeSoft => "Strobe Soft",
-            LightCustomEffect.SunriseWakeUp => "Sunrise Wake-Up",
-            LightCustomEffect.ColorDrift => "Color Drift",
-            LightCustomEffect.PulseSync => "Pulse Sync",
-            LightCustomEffect.Lava => "Lava",
-            LightCustomEffect.Fireflies => "Fireflies",
-            LightCustomEffect.Miami => "Miami",
-            LightCustomEffect.Synthwave => "Synthwave",
-            LightCustomEffect.SunsetBeach => "Sunset Beach",
-            _ => "None"
-        };
+        public static string GetEffectName(LightCustomEffect effect) =>
+            Android.App.Application.Context.GetString(effect switch
+            {
+                LightCustomEffect.RainbowCycle => Resource.String.EffectNameRainbowCycle,
+                LightCustomEffect.ColorBreathing => Resource.String.EffectNameColorBreathing,
+                LightCustomEffect.CandleFlicker => Resource.String.EffectNameCandleFlicker,
+                LightCustomEffect.Sunset => Resource.String.EffectNameSunset,
+                LightCustomEffect.OceanWave => Resource.String.EffectNameOceanWave,
+                LightCustomEffect.NorthernLights => Resource.String.EffectNameNorthernLights,
+                LightCustomEffect.Fireplace => Resource.String.EffectNameFireplace,
+                LightCustomEffect.ColorJump => Resource.String.EffectNameColorJump,
+                LightCustomEffect.StrobeSoft => Resource.String.EffectNameStrobeSoft,
+                LightCustomEffect.SunriseWakeUp => Resource.String.EffectNameSunriseWakeUp,
+                LightCustomEffect.ColorDrift => Resource.String.EffectNameColorDrift,
+                LightCustomEffect.PulseSync => Resource.String.EffectNamePulseSync,
+                LightCustomEffect.Lava => Resource.String.EffectNameLava,
+                LightCustomEffect.Fireflies => Resource.String.EffectNameFireflies,
+                LightCustomEffect.Miami => Resource.String.EffectNameMiami,
+                LightCustomEffect.Synthwave => Resource.String.EffectNameSynthwave,
+                LightCustomEffect.SunsetBeach => Resource.String.EffectNameSunsetBeach,
+                _ => Resource.String.EffectNameNone
+            })!;
     }
 }

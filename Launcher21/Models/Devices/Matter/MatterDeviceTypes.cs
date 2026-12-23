@@ -3,47 +3,48 @@
     /// <summary>Zuordnung der Matter-Device-Type-ID (TXT-Key DT) zu einer lesbaren Bezeichnung.</summary>
     public static class MatterDeviceTypes
     {
-        private static readonly Dictionary<uint, string> Names = new()
-        {
-            [0x000A] = "Türschloss",
-            [0x000E] = "Bridge",
-            [0x000F] = "Taster",
-            [0x0015] = "Kontaktsensor",
-            [0x0017] = "PV-Anlage",
-            [0x0018] = "Batteriespeicher",
-            [0x0073] = "Waschmaschine",
-            [0x0075] = "Geschirrspüler",
-            [0x007C] = "Trockner",
-            [0x0078] = "Kochfeld",
-            [0x0079] = "Mikrowelle",
-            [0x007B] = "Backofen",
-            [0x050C] = "Wallbox",
-            [0x0022] = "Lautsprecher",
-            [0x0028] = "Videoplayer",
-            [0x002B] = "Ventilator",
-            [0x0043] = "Wassermelder",
-            [0x0076] = "Rauchmelder",
-            [0x0100] = "Lampe",
-            [0x0101] = "Lampe (dimmbar)",
-            [0x010A] = "Steckdose",
-            [0x010B] = "Steckdose (dimmbar)",
-            [0x010C] = "Lampe (Farbtemperatur)",
-            [0x010D] = "Lampe (Farbe)",
-            [0x0103] = "Lichtschalter",
-            [0x0104] = "Dimmer",
-            [0x0107] = "Bewegungssensor",
-            [0x0202] = "Rollladen/Jalousie",
-            [0x0301] = "Thermostat",
-            [0x0302] = "Temperatursensor",
-            [0x0307] = "Feuchtesensor"
-        };
-
         public static bool TryGetName(uint deviceType, out string name)
         {
-            if (deviceType != 0 && Names.TryGetValue(deviceType, out var n))
+            int resourceId = deviceType switch
             {
-                name = n;
-                return true;
+                0x000A => Resource.String.MatterTypeDoorLock,
+                0x000E => Resource.String.MatterTypeBridge,
+                0x000F => Resource.String.MatterTypeButton,
+                0x0015 => Resource.String.MatterTypeContactSensor,
+                0x0017 => Resource.String.MatterTypeSolarInverter,
+                0x0018 => Resource.String.MatterTypeBatteryStorage,
+                0x0073 => Resource.String.MatterTypeWasher,
+                0x0075 => Resource.String.MatterTypeDishwasher,
+                0x007C => Resource.String.MatterTypeDryer,
+                0x0078 => Resource.String.MatterTypeCooktop,
+                0x0079 => Resource.String.MatterTypeMicrowave,
+                0x007B => Resource.String.MatterTypeOven,
+                0x050C => Resource.String.MatterTypeEVSE,
+                0x0022 => Resource.String.MatterTypeSpeaker,
+                0x0028 => Resource.String.MatterTypeVideoPlayer,
+                0x002B => Resource.String.MatterTypeFan,
+                0x0043 => Resource.String.MatterTypeWaterLeakSensor,
+                0x0076 => Resource.String.MatterTypeSmokeSensor,
+                0x0100 => Resource.String.MatterTypeLight,
+                0x0101 => Resource.String.MatterTypeDimmableLight,
+                0x010A => Resource.String.MatterTypeOutlet,
+                0x010B => Resource.String.MatterTypeDimmableOutlet,
+                0x010C => Resource.String.MatterTypeColorTemperatureLight,
+                0x010D => Resource.String.MatterTypeColorLight,
+                0x0103 => Resource.String.MatterTypeLightSwitch,
+                0x0104 => Resource.String.MatterTypeDimmer,
+                0x0107 => Resource.String.MatterTypeMotionSensor,
+                0x0202 => Resource.String.MatterTypeCover,
+                0x0301 => Resource.String.MatterTypeThermostat,
+                0x0302 => Resource.String.MatterTypeTemperatureSensor,
+                0x0307 => Resource.String.MatterTypeHumiditySensor,
+                _ => 0
+            };
+
+            if (deviceType != 0 && resourceId != 0)
+            {
+                name = Android.App.Application.Context.Resources?.GetString(resourceId) ?? string.Empty;
+                return !string.IsNullOrEmpty(name);
             }
             name = string.Empty;
             return false;

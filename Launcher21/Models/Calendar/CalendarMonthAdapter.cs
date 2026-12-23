@@ -390,9 +390,10 @@ namespace Launcher21.Models.Calendar
             AppLayout.AppLayoutApply(vh.CalendarMonthCardView);
             AppLayout.SetCardViewStyle(vh.CalendarMonthCardView, tileSize: Math.Min(_cardSize.CardWidth, _cardSize.CardHeight));
 
+            var culture = System.Globalization.CultureInfo.CurrentCulture;
             BindMonthHeader(vh, month);
-            BindWeekdays(vh);
-            BindDays(vh, month);
+            BindWeekdays(vh, culture);
+            BindDays(vh, month, culture);
         }
 
         private static void BindMonthHeader(CalendarMonthViewHolder vh, CalendarMonth month)
@@ -402,15 +403,18 @@ namespace Launcher21.Models.Calendar
             AppLayout.SetTextViewStyle(vh.MonthName);
         }
 
-        private static void BindWeekdays(CalendarMonthViewHolder vh)
+        private static void BindWeekdays(CalendarMonthViewHolder vh, System.Globalization.CultureInfo culture)
         {
-            foreach (var weekdayView in vh.WeekDaysTextViews)
+            var names = CalendarWeekLayout.WeekdayNames(culture);
+            for (int i = 0; i < vh.WeekDaysTextViews.Count; i++)
             {
+                var weekdayView = vh.WeekDaysTextViews[i];
+                weekdayView.Text = names[i];
                 AppLayout.SetTextViewStyle(weekdayView);
             }
         }
 
-        private void BindDays(CalendarMonthViewHolder vh, CalendarMonth month)
+        private void BindDays(CalendarMonthViewHolder vh, CalendarMonth month, System.Globalization.CultureInfo culture)
         {
             int dayIndex = 0;
             int year = month.Year;
@@ -419,7 +423,7 @@ namespace Launcher21.Models.Calendar
             var daysViews = vh.DaysTextViews;
 
             // Hide days before the first day of month
-            int firstWeekDay = month.FirstWeekDay - 1;
+            int firstWeekDay = CalendarWeekLayout.FirstDayOffset(new DateTime(year, monthNum, 1), culture);
             for (int i = 0; i < firstWeekDay; i++)
             {
                 SetDayInvisible(daysViews[dayIndex++]);

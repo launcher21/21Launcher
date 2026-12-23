@@ -2435,7 +2435,7 @@ namespace Launcher21.Models.Devices
 
             // Main value: sensor selected in the settings, otherwise current power
             var main = GetSelectedMainSensor(device);
-            string powerText = main?.FullValue is { Length: > 0 } selected ? selected
+            string powerText = main?.DisplayValue is { Length: > 0 } selected ? selected
                 : power is { } p ? $"{p:F0} W" : "–";
             if (!device.IsOnline)
             {
@@ -2803,21 +2803,21 @@ namespace Launcher21.Models.Devices
                 // Motion: Compare against localized "Motion" string
                 var context = Android.App.Application.Context;
                 string motionText = context.Resources?.GetString(Resource.String.Motion)?.ToLowerInvariant() ?? "motion";
-                isAlert = val.Equals(motionText, StringComparison.Ordinal);
+                isAlert = val == motionText || val is "bewegung" or "motion";
             }
             else if (device.Type == DeviceType.DoorWindowSensor || device.Type == DeviceType.OpeningSensor)
             {
                 // Door/Window: Alert if open
                 var context = Android.App.Application.Context;
                 string openText = context.Resources?.GetString(Resource.String.Open)?.ToLowerInvariant() ?? "open";
-                isAlert = val.Equals(openText, StringComparison.Ordinal);
+                isAlert = val == openText || val is "offen" or "open";
             }
             else if (device.Type == DeviceType.FloodSensor)
             {
                 // Flood: CRITICAL red alert if wet
                 var context = Android.App.Application.Context;
                 string wetText = context.Resources?.GetString(Resource.String.Wet)?.ToLowerInvariant() ?? "wet";
-                isAlert = val.Equals(wetText, StringComparison.Ordinal);
+                isAlert = val == wetText || val is "nass" or "wet";
                 isCriticalAlert = isAlert; // Flood is critical!
             }
             else if (device.Type == DeviceType.SmokeSensor)
@@ -2825,7 +2825,7 @@ namespace Launcher21.Models.Devices
                 // Smoke: CRITICAL red alert if smoke detected
                 var context = Android.App.Application.Context;
                 string smokeText = context.Resources?.GetString(Resource.String.Smoke)?.ToLowerInvariant() ?? "smoke";
-                isAlert = val.Equals(smokeText, StringComparison.Ordinal);
+                isAlert = val == smokeText || val is "rauch" or "smoke";
                 isCriticalAlert = isAlert; // Smoke is critical!
             }
             else
@@ -3780,11 +3780,11 @@ namespace Launcher21.Models.Devices
 
             string? mainValue = isCamera ? GetCameraMainValue(device)
                 : device.Type == DeviceType.TRV
-                    ? (UsesCenterTemperatureButton(device) ? GetTrvMainSensor(device)?.FullValue : null) is { Length: > 0 } trvMain ? trvMain : vh.Value.Text
+                    ? (UsesCenterTemperatureButton(device) ? GetTrvMainSensor(device)?.DisplayValue : null) is { Length: > 0 } trvMain ? trvMain : vh.Value.Text
                 : GetActiveAlarmValue(device) is { } alarmValue ? alarmValue
                 : GetPositionMainValue(device) is { } positionValue ? positionValue
-                : buttonCount == 0 ? GetSelectedMainSensor(device)?.FullValue is { Length: > 0 } selected ? selected : device.SensorValue
-                : GetSensorToExcludeFromBadges(device)?.FullValue;
+                : buttonCount == 0 ? GetSelectedMainSensor(device)?.DisplayValue is { Length: > 0 } selected ? selected : device.DisplaySensorValue
+                : GetSensorToExcludeFromBadges(device)?.DisplayValue;
             // Unconfirmed state: full "unknown" text as main value (badges show the short "?")
             if (!string.IsNullOrEmpty(mainValue) && (device.IsStateUnknown
                 || mainValue == Android.App.Application.Context.GetString(Resource.String.SensorStateUnknownShort)))
@@ -4031,7 +4031,7 @@ namespace Launcher21.Models.Devices
 				// Battery12V/24V: Show voltage on badge when it's the default sensor (main tile shows %)
 				string text = (sensor.IsDefaultSensor && sensor.BatteryVoltageDisplay is not null)
 					? sensor.BatteryVoltageDisplay
-					: SensorTypes.ShortBadgeText(sensor.FullValue);
+					: SensorTypes.ShortBadgeText(sensor.DisplayValue);
 
 				var badge = new SensorBadgesView.Badge
 				{
@@ -4087,7 +4087,7 @@ namespace Launcher21.Models.Devices
                 int iconSize = textSize > 0 ? (int)(textSize * 1.3f) : Dp(20);
                 row.AddView(icon, new LinearLayout.LayoutParams(iconSize, iconSize) { RightMargin = Dp(8) });
 
-                var text = new TextView(context) { Text = sensor.FullValue };
+                var text = new TextView(context) { Text = sensor.DisplayValue };
                 text.SetTextColor(sensor.IsWarningActive ? AppLayout.AppStyle.ColorAlert : AppLayout.AppStyle.ColorText);
                 if (textSize > 0)
                 row.AddView(text);
@@ -4343,7 +4343,11 @@ namespace Launcher21.Models.Devices
             string quiet = Android.App.Application.Context.GetString(Resource.String.Quiet);
             return !cleanValue.Equals("false", StringComparison.OrdinalIgnoreCase)
                 && !cleanValue.Equals("off", StringComparison.OrdinalIgnoreCase)
+                && !cleanValue.Equals("aus", StringComparison.OrdinalIgnoreCase)
                 && !cleanValue.Equals("clear", StringComparison.OrdinalIgnoreCase)
+                && !cleanValue.Equals("ruhe", StringComparison.OrdinalIgnoreCase)
+                && !cleanValue.Equals("ruhig", StringComparison.OrdinalIgnoreCase)
+                && !cleanValue.Equals("quiet", StringComparison.OrdinalIgnoreCase)
                 && !cleanValue.Equals(quiet, StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrEmpty(cleanValue);
         }
@@ -4354,7 +4358,7 @@ namespace Launcher21.Models.Devices
             ?? device.Sensors?.FirstOrDefault(s => s != null && s.Type == SensorTypes.Temperature);
 
         /// <summary>Main sensor value as displayed on the tile.</summary>
-        private static string GetMainValueWithLastEvent(DeviceItem device) => device.SensorValue;
+        private static string GetMainValueWithLastEvent(DeviceItem device) => device.DisplaySensorValue;
 
         /// <summary>Shows the time since the last state change in row 5 below the main value (value moves up).</summary>
         private static void ApplySinceLine(TextView view, DeviceItem device, string? stateText = null)
@@ -4414,7 +4418,7 @@ namespace Launcher21.Models.Devices
             if (GetActiveAlarmValue(device) is { } alarm) return alarm;
             if (GetSensorToExcludeFromBadges(device) is not { } sensor) return null;
             bool active = device.IsOnline && SensorTypes.IsBinary(sensor.Type) && SensorTypes.IsActiveState(sensor.Value);
-            return active || sensor.IsWarningActive || sensor.IsToCheckActive ? sensor.FullValue : null;
+            return active || sensor.IsWarningActive || sensor.IsToCheckActive ? sensor.DisplayValue : null;
         }
 
         private static SensorItem? GetSelectedMainSensor(DeviceItem device) =>

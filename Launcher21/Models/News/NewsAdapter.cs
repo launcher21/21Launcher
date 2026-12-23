@@ -471,6 +471,7 @@ namespace Launcher21
         {
             if (string.IsNullOrEmpty(newsItem.ImageLink))
             {
+                Launcher21.Helpers.GlideImageLoader.ClearImage(vh.Image);
                 vh.HeaderSpace.Visibility = ViewStates.Gone;
             }
             else

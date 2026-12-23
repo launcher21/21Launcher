@@ -31,7 +31,7 @@ namespace Launcher21.Models.Devices
         /// <summary>Öffnet ein temporäres Commissioning-Fenster (Enhanced Commissioning Method) und liefert den Setup-Code für ein weiteres System.</summary>
         public static async Task<MatterSetupPayload> OpenMatterCommissioningWindowAsync(DeviceItem device, ushort timeoutSeconds = 300, CancellationToken ct = default)
         {
-            var address = MatterAddress(device) ?? throw new InvalidOperationException("Keine Geräteadresse.");
+            var address = MatterAddress(device) ?? throw new InvalidOperationException(Android.App.Application.Context.GetString(Resource.String.MatterErrorMissingAddress));
             var payload = new MatterSetupPayload
             {
                 Passcode = RandomPasscode(),
@@ -459,28 +459,30 @@ namespace Launcher21.Models.Devices
         public static async Task<DeviceItem?> CommissionMatterBleDeviceAsync(string setupCode, string bleAddress, CancellationToken ct = default)
         {
             LastMatterCommissionError = string.Empty;
-            string phase = "Setup-Code";
+            var context = Android.App.Application.Context;
+            string setupPhase = context.GetString(Resource.String.MatterPhaseSetupCode);
+            string phase = setupPhase;
             try
             {
                 if (!MatterSetupPayload.TryParse(setupCode, out var payload) || payload is null)
                 {
-                    LastMatterCommissionError = "Phase: Setup-Code\nCode ungültig.";
+                    LastMatterCommissionError = string.Format(context.GetString(Resource.String.MatterCommissionErrorInvalidCode), setupPhase);
                     return null;
                 }
                 var wifi = SessionWifiCredentials;
                 if (wifi is null)
                 {
-                    LastMatterCommissionError = "Phase: WLAN\nKeine WLAN-Zugangsdaten.";
+                    LastMatterCommissionError = string.Format(context.GetString(Resource.String.MatterCommissionErrorNoWifi), context.GetString(Resource.String.MatterPhaseWifi));
                     return null;
                 }
 
-                phase = "Bluetooth";
+                phase = context.GetString(Resource.String.MatterPhaseBluetooth);
                 var controller = MatterService.Controller;
                 using var discovery = new MatterDiscovery();
                 discovery.Start();
                 using var ble = await MatterBleTransport.ConnectAsync(bleAddress, ct).ConfigureAwait(false);
 
-                phase = "Commissioning (BLE/WLAN)";
+                phase = context.GetString(Resource.String.MatterPhaseCommissioningBle);
                 ulong nodeId = MatterController.AllocateNodeId();
                 var result = await controller.CommissionOverBleAsync(payload, ble, MatterBleTransport.VirtualEndpoint, nodeId, wifi, async (cfid, nid, token) =>
                 {
@@ -489,7 +491,7 @@ namespace Launcher21.Models.Devices
                     return info is not null && resolved is not null ? new IPEndPoint(resolved, info.Port) : null;
                 }, ct).ConfigureAwait(false);
 
-                phase = "Geräteabfrage";
+                phase = context.GetString(Resource.String.MatterPhaseDeviceQuery);
                 return await FinishMatterCommissioningAsync(controller, result, null, null, ct).ConfigureAwait(false);
             }
             catch (Exception ex)
@@ -499,7 +501,7 @@ namespace Launcher21.Models.Devices
                     if (SessionWifiCredentials is not null)
                         RemoveMatterWifiCredentials(SessionWifiCredentials.Ssid);
                     SessionWifiCredentials = null;
-                    LastMatterCommissionError = "Phase: WLAN\nDas WLAN-Passwort ist falsch. Bitte erneut versuchen und das Passwort neu eingeben.";
+                    LastMatterCommissionError = string.Format(context.GetString(Resource.String.MatterCommissionErrorWrongWifi), context.GetString(Resource.String.MatterPhaseWifi));
                 }
                 else
                     LastMatterCommissionError = $"Phase: {phase}\n{ex.GetType().Name}: {ex.Message}";
@@ -512,7 +514,8 @@ namespace Launcher21.Models.Devices
         public static async Task<DeviceItem?> CommissionMatterDeviceAsync(string setupCode, string? label = null, CancellationToken ct = default)
         {
             LastMatterCommissionError = string.Empty;
-            string phase = "Setup-Code";
+            var context = Android.App.Application.Context;
+            string phase = context.GetString(Resource.String.MatterPhaseSetupCode);
             try
             {
                 return await CommissionMatterDeviceCoreAsync(setupCode, label, p => phase = p, ct).ConfigureAwait(false);
@@ -527,13 +530,14 @@ namespace Launcher21.Models.Devices
 
         private static async Task<DeviceItem?> CommissionMatterDeviceCoreAsync(string setupCode, string? label, Action<string> setPhase, CancellationToken ct)
         {
+            var context = Android.App.Application.Context;
             if (!MatterSetupPayload.TryParse(setupCode, out var payload) || payload is null)
             {
-                LastMatterCommissionError = "Phase: Setup-Code\nCode ungültig.";
+                LastMatterCommissionError = string.Format(context.GetString(Resource.String.MatterCommissionErrorInvalidCode), context.GetString(Resource.String.MatterPhaseSetupCode));
                 return null;
             }
 
-            setPhase("Suche (mDNS)");
+            setPhase(context.GetString(Resource.String.MatterPhaseSearchMdns));
             var controller = MatterService.Controller;
             using var discovery = new MatterDiscovery();
             discovery.Start();
@@ -542,12 +546,12 @@ namespace Launcher21.Models.Devices
             var address0 = found is null ? null : PickMatterAddress(found.Addresses);
             if (found is null || address0 is null)
             {
-                LastMatterCommissionError = "Phase: Suche (mDNS)\nKein Gerät mit passendem Discriminator im Commissioning-Modus gefunden.\n" + discovery.GetDiagnostics();
+                LastMatterCommissionError = string.Format(context.GetString(Resource.String.MatterCommissionErrorNoMatchingDevice), context.GetString(Resource.String.MatterPhaseSearchMdns)) + "\n" + discovery.GetDiagnostics();
                 return null;
             }
 
-            setPhase($"Commissioning (PASE/Zertifikate/CASE) mit {address0}:{found.Port}");
             var commissionable = new IPEndPoint(address0, found.Port);
+            setPhase(string.Format(context.GetString(Resource.String.MatterPhaseCommissioningNetwork), commissionable));
             ulong nodeId = MatterController.AllocateNodeId();
 
             var result = await controller.CommissionAsync(payload, commissionable, nodeId, async (cfid, nid, token) =>
@@ -557,7 +561,7 @@ namespace Launcher21.Models.Devices
                 return info is not null && resolved is not null ? new IPEndPoint(resolved, info.Port) : null;
             }, found.Mrp, ct).ConfigureAwait(false);
 
-            setPhase("Geräteabfrage");
+            setPhase(context.GetString(Resource.String.MatterPhaseDeviceQuery));
             return await FinishMatterCommissioningAsync(controller, result, found.Mrp, label, ct).ConfigureAwait(false);
         }
 
@@ -1281,7 +1285,8 @@ namespace Launcher21.Models.Devices
                     changed |= device.SetSensorReading(r.Value, r.Unit, r.Format);
                 else if (sensorValue is not null)
                     changed |= device.SetSensorText(sensorValue);
-                device.RegisterReport(() => $"Matter-Abfrage: Hauptwert={device.SensorValue}, " + string.Join(", ", (device.Sensors ?? []).Select(s => $"{s.Type}={(s.IsUnknown ? "?" : s.Value)}")));
+                device.RegisterReport(() => Android.App.Application.Context.GetString(Resource.String.DeviceLogMatterPoll, device.SensorValue,
+                    string.Join(", ", (device.Sensors ?? []).Select(s => $"{s.Type}={(s.IsUnknown ? "?" : s.Value)}"))));
                 if (setpoint.HasValue && Math.Abs(device.TargetTemperature - (float)setpoint.Value) >= 0.01f)
                 {
                     device.TargetTemperature = (float)setpoint.Value;

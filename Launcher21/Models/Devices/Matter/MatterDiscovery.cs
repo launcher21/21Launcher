@@ -45,13 +45,22 @@ namespace Launcher21.Models.Devices.Matter
         private string? _lastError;
 
         /// <summary>Kurzer Diagnosetext für die UI, wenn keine Geräte gefunden werden.</summary>
-        public string GetDiagnostics() =>
-            $"Multicast-Lock: {(_multicastLock?.IsHeld == true ? "ja" : "nein")}\n" +
-            $"Browser _matterc._udp: {(_commissionableBrowser != null ? "gestartet" : "nicht gestartet")}\n" +
-            $"Browser _matter._tcp: {(_operationalBrowser != null ? "gestartet" : "nicht gestartet")}\n" +
-            $"Antworten commissionable: {Volatile.Read(ref _commissionableAnnouncements)}\n" +
-            $"Antworten operational: {Volatile.Read(ref _operationalAnnouncements)}" +
-            (_lastError is null ? string.Empty : $"\nLetzter Fehler: {_lastError}");
+        public string GetDiagnostics()
+        {
+            var context = Android.App.Application.Context;
+            string yes = context.GetString(Resource.String.Yes);
+            string no = context.GetString(Resource.String.No);
+            string started = context.GetString(Resource.String.MatterDiagnosticStarted);
+            string notStarted = context.GetString(Resource.String.MatterDiagnosticNotStarted);
+
+            return
+                $"{context.GetString(Resource.String.MatterDiagnosticMulticastLock)} {(_multicastLock?.IsHeld == true ? yes : no)}\n" +
+                $"Browser _matterc._udp: {(_commissionableBrowser != null ? started : notStarted)}\n" +
+                $"Browser _matter._tcp: {(_operationalBrowser != null ? started : notStarted)}\n" +
+                $"{context.GetString(Resource.String.MatterDiagnosticCommissionableResponses)} {Volatile.Read(ref _commissionableAnnouncements)}\n" +
+                $"{context.GetString(Resource.String.MatterDiagnosticOperationalResponses)} {Volatile.Read(ref _operationalAnnouncements)}" +
+                (_lastError is null ? string.Empty : $"\n{context.GetString(Resource.String.MatterDiagnosticLastError)} {_lastError}");
+        }
 
         public IReadOnlyCollection<MatterCommissionableInfo> CommissionableDevices => _commissionable.Values.ToList();
 
@@ -224,7 +233,7 @@ namespace Launcher21.Models.Devices.Matter
                 if (System.Text.RegularExpressions.Regex.IsMatch(name, "^[0-9A-Fa-f:-]{12,}$"))
                     return;
                 if (serviceType == "_spotify-connect._tcp" && name.StartsWith("SpotifyConnect", StringComparison.OrdinalIgnoreCase))
-                    name = "Amazon Echo/Alexa-Gerät (Spotify Connect)";
+                    name = Android.App.Application.Context.GetString(Resource.String.MatterAmazonEchoAlexa);
                 foreach (var ip in a.Addresses)
                     _namesByIp.TryAdd(ip.ToString(), name);
             }

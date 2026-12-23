@@ -1324,4 +1324,7 @@
 		<AndroidResource Remove="Resources\values\secrets_debug.xml" Condition="'$(Configuration)'!='Debug'" />
 		<AndroidResource Include="Resources\values\secrets_debug.xml" Condition="'$(Configuration)'=='Debug'" />
 	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="Resources\values-en\" />
+	</ItemGroup>
 </Project>

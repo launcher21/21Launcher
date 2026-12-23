@@ -475,7 +475,7 @@ namespace Launcher21
             AddPastCost(series.PastCompensation(ConsumptionData.PastDays), Resource.String.ConsumptionRowCompensation);
             rows.Add(new(S(Resource.String.ConsumptionRowAverage), F(series.PastAverage(ConsumptionData.PastDays)), false));
             if (series.PastMax(ConsumptionData.PastDays) is { } peak)
-                rows.Add(new(S(Resource.String.ConsumptionRowMax), $"{F(peak.Value)} ({d.DateOf(peak.Index).ToString("dd.MM.", culture)})", false));
+                rows.Add(new(S(Resource.String.ConsumptionRowMax), $"{F(peak.Value)} ({d.DateOf(peak.Index).ToString("d", culture)})", false));
 
             var content = Helpers.PopupStyle.DetailsContent(context, icon, color, S(title), rows,
                 [S(info), S(Resource.String.ConsumptionInfoDays)]);
