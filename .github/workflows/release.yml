@@ -1,8 +1,8 @@
-name: Release (ohne Google-Dienste)
+name: Release (without Google services)
 
-# Auslöser: Tag "v<Version>" pushen, z. B. v0.9.3-beta.
-# Der Tag muss zur ApplicationDisplayVersion in Launcher21.csproj passen.
-# Manuell (workflow_dispatch) wird nur gebaut und die APK als Artefakt abgelegt.
+# Trigger: push a tag "v<version>", e.g. v0.9.3-beta.
+# The tag must match ApplicationDisplayVersion in Launcher21.csproj.
+# A manual run (workflow_dispatch) only builds and stores the APK as an artifact.
 on:
   push:
     tags: ['v*']
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Version aus csproj lesen und mit Tag abgleichen
+      - name: Read version from csproj and check it against the tag
         id: version
         shell: bash
         run: |
@@ -33,7 +33,7 @@ jobs:
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "ApplicationDisplayVersion=$display, ApplicationVersion=$code"
           if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF#refs/tags/v}" != "$display" ]]; then
-            echo "::error::Tag ${GITHUB_REF#refs/tags/} passt nicht zur ApplicationDisplayVersion $display in $PROJECT"
+            echo "::error::Tag ${GITHUB_REF#refs/tags/} does not match ApplicationDisplayVersion $display in $PROJECT"
             exit 1
           fi
 
@@ -46,13 +46,13 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      - name: Android-Workloads installieren
+      - name: Install Android workloads
         run: |
           dotnet --info | head -n 20
           dotnet workload install android maui-android --skip-sign-check
           dotnet workload list
 
-      - name: Android-SDK-Komponenten installieren
+      - name: Install Android SDK components
         run: >
           dotnet build "$PROJECT" -c "$CONFIGURATION" -f "$TFM"
           -t:InstallAndroidDependencies
@@ -60,21 +60,22 @@ jobs:
           -p:AcceptAndroidSDKLicenses=True
           -nologo -v:m
 
-      - name: API-Schlüssel bereitstellen
+      - name: Provide API keys
         shell: bash
         env:
           OPENWEATHERMAP_API_KEY: ${{ secrets.OPENWEATHERMAP_API_KEY }}
-          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HERE_API_KEY: ${{ secrets.HERE_API_KEY }}
           HUE_CLIENT_ID: ${{ secrets.HUE_CLIENT_ID }}
           HUE_CLIENT_SECRET: ${{ secrets.HUE_CLIENT_SECRET }}
+        # The Spotify client ID stays empty on purpose: Spotify limits a personal app to a few
+        # allowlisted users, so every user enters their own ID in the app.
         run: |
           cat > Launcher21/Resources/values/secrets_withoutgoogle.xml <<EOF
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <string name="openweathermap_api_key">${OPENWEATHERMAP_API_KEY}</string>
-              <string name="spotify_client_id">${SPOTIFY_CLIENT_ID}</string>
+              <string name="spotify_client_id"></string>
               <string name="pexels_api_key">${PEXELS_API_KEY}</string>
               <string name="here_api_key">${HERE_API_KEY}</string>
               <string name="google_maps_api_key"></string>
@@ -83,19 +84,19 @@ jobs:
           </resources>
           EOF
 
-      - name: Keystore bereitstellen
+      - name: Provide keystore
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [[ -z "$KEYSTORE_BASE64" ]]; then
-            echo "::error::Secret KEYSTORE_BASE64 fehlt (Base64 des Release-Keystores)."
+            echo "::error::Secret KEYSTORE_BASE64 is missing (Base64 of the release keystore)."
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/launcher21.keystore"
           echo "LAUNCHER21_KEYSTORE=$RUNNER_TEMP/launcher21.keystore" >> "$GITHUB_ENV"
 
-      - name: APK bauen und signieren
+      - name: Build and sign APK
         env:
           LAUNCHER21_KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: >
@@ -103,12 +104,12 @@ jobs:
           -p:AndroidSdkDirectory="$ANDROID_HOME"
           -nologo -v:m
 
-      - name: APK umbenennen
+      - name: Rename APK
         id: apk
         shell: bash
         run: |
           src=$(find Launcher21/bin/$CONFIGURATION -name '*-Signed.apk' | head -n 1)
-          if [[ -z "$src" ]]; then echo "::error::Keine signierte APK gefunden."; exit 1; fi
+          if [[ -z "$src" ]]; then echo "::error::No signed APK found."; exit 1; fi
           name="21Launcher-${{ steps.version.outputs.display }}-withoutgoogle.apk"
           mkdir -p dist && cp "$src" "dist/$name"
           (cd dist && sha256sum "$name" > "$name.sha256")
@@ -121,7 +122,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-      - name: GitHub-Release erstellen
+      - name: Create GitHub release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
@@ -130,8 +131,8 @@ jobs:
           generate_release_notes: true
           prerelease: ${{ contains(steps.version.outputs.display, '-') }}
           body: |
-            **Variante ohne Google-Dienste** (OpenStreetMap, Spende per PayPal). Android 9 oder neuer.
+            **Variant without Google services** (OpenStreetMap, donations via PayPal). Android 9 or newer.
 
-            Installation: APK herunterladen, auf dem Gerät öffnen und die Installation aus unbekannten Quellen erlauben. Die Prüfsumme steht in der `.sha256`-Datei.
+            Installation: download the APK, open it on your device and allow installation from unknown sources. The checksum is in the `.sha256` file.
 
             versionCode ${{ steps.version.outputs.code }}

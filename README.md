@@ -1,79 +1,81 @@
 # 21Launcher
 
-**Der Android-Launcher mit integrierter Smart-Home-Zentrale.**
-Startbildschirm, Informationen, Medien, Navigation und Gerätesteuerung in einer App – übersichtlich, anpassbar und bevorzugt lokal im Heimnetz.
+**English** · [Deutsch](README.de.md)
+
+**The Android launcher with a built-in smart home hub.**
+Home screen, information, media, navigation and device control in one app – clear, customizable and preferably local on your home network.
 
 [![Release](https://img.shields.io/github/v/release/launcher21/Launcher21?include_prereleases&label=Release)](https://github.com/launcher21/Launcher21/releases)
-[![Lizenz: GPL-3.0](https://img.shields.io/badge/Lizenz-GPL--3.0-blue.svg)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-green.svg)
 
-> *English:* 21Launcher is an Android launcher with a built-in smart home hub (Shelly, Home Assistant, Matter, WLED, Philips Hue, WiZ, Govee and more). The app UI is available in English, German, Dutch and French. See the [English product page](website/en/index.html) and the [privacy policy](website/en/privacy.html).
+The app is available in English, German, Dutch and French. See also the [product page](website/en/index.html).
 
-## Funktionen
+## Features
 
-- **Startseite** – Uhr, Wetter, Favoriten und frei platzierbare Kacheln
-- **Info & Kalender** – Termine, Nachrichten (RSS), Feiertage
-- **Medien** – Musik (Spotify), Internetradio, Free-TV, Fotos
-- **Navigation** – Karten, Routing und Umgebungssuche auf OpenStreetMap-Basis
-- **Smart Home** – Shelly, Home Assistant, Matter, WLED, Philips Hue, WiZ, Govee, SwitchBot, tado°; Licht, Schalter, Klima, Sensoren, Kameras, Energie, Gruppen, Sensorwarnungen
-- **Wanddisplay-Modus** – Bildschirm nach Zeitplan ein-/ausschalten, ideal für ein Tablet an der Wand
-- **Datenübertragung & Backup** – verschlüsselter Export aller Einstellungen und Zugangsdaten
-- Kein Tracking, keine Werbung, kein eigener Server – alle Daten bleiben auf dem Gerät
+- **Home screen** – clock, weather, favorites and freely placeable tiles
+- **Info & calendar** – appointments, news (RSS), public holidays
+- **Media** – music (Spotify, with your own free Client ID), internet radio, free TV, photos
+- **Navigation** – maps, routing and nearby search based on OpenStreetMap
+- **Smart home** – Shelly, Home Assistant, Matter, WLED, Philips Hue, WiZ, Govee, SwitchBot, tado°; lights, switches, climate, sensors, cameras, energy, groups, sensor alerts
+- **Wall display mode** – turns the screen on and off on a schedule, ideal for a wall-mounted tablet
+- **Data transfer & backup** – encrypted export of all settings and credentials
+- No tracking, no ads, no server of its own – all data stays on your device
 
 ## Download
 
-| Variante | Bezug | Unterschiede |
+| Variant | Source | Differences |
 |---|---|---|
-| **Ohne Google-Dienste** | [GitHub Releases](https://github.com/launcher21/Launcher21/releases) (APK) | OpenStreetMap-Karten, Spende per PayPal |
-| **Google Play** | *in Vorbereitung* | zusätzlich Google Maps / Places, Spende per In-App-Kauf |
+| **Without Google services** | [GitHub Releases](https://github.com/launcher21/Launcher21/releases) (APK) | OpenStreetMap maps, donations via PayPal |
+| **Google Play** | *in preparation* | additionally Google Maps / Places, donations via in-app purchase |
 
-Mindestvoraussetzung: Android 9 (API 28).
+Minimum requirement: Android 9 (API 28).
 
 ## Build
 
-Voraussetzungen: .NET 11 SDK mit Workloads `android` und `maui-android`, JDK 21, Android SDK (API 36).
+Prerequisites: .NET 11 SDK with the `android` and `maui-android` workloads, JDK 21, Android SDK (API 36).
 
 ```powershell
-# API-Schlüssel anlegen (gitignored)
+# Create the API key files (gitignored)
 Copy-Item Launcher21\Resources\values\secrets_template.xml Launcher21\Resources\values\secrets.xml
 Copy-Item Launcher21\Resources\values\secrets_template.xml Launcher21\Resources\values\secrets_debug.xml
 Copy-Item Launcher21\Resources\values\secrets_template.xml Launcher21\Resources\values\secrets_withoutgoogle.xml
 
-# Signatur für Debug und Release (eigener Keystore außerhalb des Repos, Alias "launcher21")
-$env:LAUNCHER21_KEYSTORE = "C:\pfad\zu\launcher21.keystore"
+# Signing for debug and release (your own keystore outside the repo, alias "launcher21")
+$env:LAUNCHER21_KEYSTORE = "C:\path\to\launcher21.keystore"
 $env:LAUNCHER21_KEYSTORE_PASS = "…"
 
-# Debug-Build
+# Debug build
 dotnet build Launcher21\Launcher21.csproj -c Debug
 
-# Release ohne Google-Dienste
+# Release without Google services
 dotnet publish Launcher21\Launcher21.csproj -c ReleaseWithoutGoogle
 ```
 
-Leere Schlüssel sind erlaubt – betroffene Funktionen (Wetter, Spotify, Pexels, HERE, Google Maps, Hue-Fernzugriff) deaktivieren sich dann automatisch.
+Empty keys are allowed: weather then uses Open-Meteo, you can enter your own Spotify Client ID and HERE key in the app, and other features that depend on a missing key are unavailable.
 
-| Konfiguration | Secrets-Datei | Besonderheiten |
+| Configuration | Secrets file | Notes |
 |---|---|---|
-| `Debug` | `secrets_debug.xml` | gleicher Keystore wie Release, PayPal-Button sichtbar |
-| `ReleaseWithoutGoogle` | `secrets_withoutgoogle.xml` | `WITHOUT_GOOGLE` definiert, `AndroidManifestWithoutGoogle.xml`, keine Google-SDKs |
+| `Debug` | `secrets_debug.xml` | same keystore as release, PayPal button visible |
+| `ReleaseWithoutGoogle` | `secrets_withoutgoogle.xml` | defines `WITHOUT_GOOGLE`, uses `AndroidManifestWithoutGoogle.xml`, no Google SDKs |
 | `ReleaseWithGoogle` | `secrets.xml` | Google Maps, Play Billing, AOT |
 
-Releases werden per GitHub Actions gebaut: ein Tag `v*` löst den Workflow [`release.yml`](.github/workflows/release.yml) aus, der die `ReleaseWithoutGoogle`-APK signiert und als GitHub-Release veröffentlicht.
+Releases are built with GitHub Actions: a `v*` tag triggers the [`release.yml`](.github/workflows/release.yml) workflow, which signs the `ReleaseWithoutGoogle` APK and publishes it as a GitHub release.
 
-## Mitwirken
+## Contributing
 
-Fehler und Vorschläge bitte als [Issue](https://github.com/launcher21/Launcher21/issues) melden. Pull Requests sind willkommen; Hinweise zu Projektkonventionen stehen in [`.github/copilot-instructions.md`](.github/copilot-instructions.md) und unter [`docs/`](docs/).
+Please report bugs and suggestions as an [issue](https://github.com/launcher21/Launcher21/issues). Pull requests are welcome; project notes (in German) are in [`docs/`](docs/).
 
-## Unterstützen
+## Support
 
-21Launcher ist kostenlos und werbefrei. Wer die Weiterentwicklung unterstützen möchte: [paypal.me/21Launcher](https://www.paypal.me/21Launcher). Spenden sind freiwillig und schalten keine Funktionen frei.
+21Launcher is free and ad-free. If you would like to support further development: [paypal.me/21Launcher](https://www.paypal.me/21Launcher). Donations are voluntary and do not unlock any features.
 
-## Rechtliches
+## Legal
 
-- [Impressum](website/impressum.html) · [Datenschutzerklärung](website/datenschutz.html) · [Privacy Policy (EN)](website/en/privacy.html)
-- Marken- und Produktnamen (Shelly, Philips Hue, Spotify, Google, Android …) sind Eigentum der jeweiligen Rechteinhaber; 21Launcher steht in keiner Verbindung zu diesen Unternehmen.
+- [Legal notice](website/en/legal.html) · [Privacy policy](website/en/privacy.html)
+- Trademarks and product names (Shelly, Philips Hue, Spotify, Google, Android …) are the property of their respective owners; 21Launcher is not affiliated with these companies.
 
-## Lizenz
+## License
 
-21Launcher ist freie Software unter der [GNU General Public License v3.0](LICENSE).
+21Launcher is free software under the [GNU General Public License v3.0](LICENSE).
 Copyright © 2025–2026 Stefan Vogt.
