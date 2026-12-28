@@ -29,10 +29,16 @@
   <ItemGroup>
     <None Include="..\Launcher21\Resources\values\strings.xml" Link="Localization\en.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Launcher21\Resources\values-de\strings.xml" Link="Localization\de.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values-nl\strings.xml" Link="Localization\nl.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values-fr\strings.xml" Link="Localization\fr.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Launcher21\Resources\values\weather_descriptions.xml" Link="Localization\weather-en.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Launcher21\Resources\values-de\weather_descriptions.xml" Link="Localization\weather-de.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values-nl\weather_descriptions.xml" Link="Localization\weather-nl.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values-fr\weather_descriptions.xml" Link="Localization\weather-fr.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Launcher21\Resources\values\color_names.xml" Link="Localization\colors-en.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Launcher21\Resources\values-de\color_names.xml" Link="Localization\colors-de.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values-nl\color_names.xml" Link="Localization\colors-nl.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Launcher21\Resources\values-fr\color_names.xml" Link="Localization\colors-fr.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Launcher21\Models\Devices\DeviceTypeNames.cs" Link="Localization\DeviceTypeNames.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Launcher21\Models\Devices\DevicesModels.cs" Link="Localization\DevicesModels.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Launcher21\Models\Devices\LightEffectEngine.cs" Link="Localization\LightEffectEngine.txt" CopyToOutputDirectory="PreserveNewest" />

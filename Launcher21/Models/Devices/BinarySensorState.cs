@@ -15,6 +15,8 @@ internal static class BinarySensorState
             return true;
         }
         return trimmed.ToLowerInvariant() is "false" or "off" or "clear" or "closed" or "dry" or "quiet" or "no" or "none" or "inactive" or "unknown" or "unavailable"
-            or "aus" or "geschlossen" or "trocken" or "klar" or "ruhig";
+            or "aus" or "geschlossen" or "trocken" or "klar" or "ruhig"
+            or "uit" or "gesloten" or "droog" or "geen rook" or "rustig"
+            or "éteint" or "fermé" or "sec" or "sans fumée" or "calme";
     }
 }

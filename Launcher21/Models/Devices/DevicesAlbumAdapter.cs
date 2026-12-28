@@ -1726,6 +1726,8 @@ namespace Launcher21.Models.Devices
                                     BindPowerSwitch(vh, device);
                                     BindSymbol(vh, device);
                                     ApplyCameraChrome(vh);
+                                    if (device.Type is not (DeviceType.Geofence or DeviceType.EnergyFlow or DeviceType.EnergyConsumption) && device.IsSolarProducer)
+                                        ApplySolarContent(vh);
                                     AppLayout.SetViewColor(vh.Symbol);
                                     TileAnimator.Apply(vh, device, vh.AnimWarning);
                                     handled = true;
@@ -2453,11 +2455,6 @@ namespace Launcher21.Models.Devices
         private static void ApplySolarContent(DeviceViewHolder vh)
         {
             HideContentExcept(vh, [Resource.Id.imageViewDeviceIcon, Resource.Id.textViewDeviceLabel, Resource.Id.linearLayoutDeviceSensors, Resource.Id.solarFlowDevice]);
-            vh.Symbol.SetImageResource(Resource.Drawable.devicesolarpanel);
-            // Sensor symbols are colored by type; the solar icon uses the normal foreground color
-            vh.Symbol.ClearColorFilter();
-            vh.Symbol.ImageTintList = null;
-            vh.Symbol.Tag = "colorforeground";
         }
 
         /// <summary>Hides all content children except the given ones and the status/selection/favorite icons (restored by RestoreSolarContent).</summary>
@@ -3161,6 +3158,11 @@ namespace Launcher21.Models.Devices
                     solar.Alpha = device.IsOnline ? 1.0f : 0.5f;
                     BindSolarFlow(solar, device);
                 }
+            }
+            if (isSolar)
+            {
+                vh.Symbol.SetImageResource(Resource.Drawable.devicesolarpanel);
+                vh.Symbol.Tag = "colorforeground";
             }
             if (isSolar || isEnergy || isConsumption)
             {

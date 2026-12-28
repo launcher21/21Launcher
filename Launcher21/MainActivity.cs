@@ -42,6 +42,7 @@ public partial class MainActivity : AppCompatActivity,
     // Screen scheduler: tracks last hour for which wake/off was triggered
     #region Screen Scheduler Properties
     private Android.App.Admin.DevicePolicyManager? _devicePolicyManager;
+    private bool _turnOffScreenAfterDeviceAdminSettings;
     private int _lastScheduledScreenWakeHour = -1;
     private int _lastScheduledScreenOffHour  = -1;
     /// <summary>

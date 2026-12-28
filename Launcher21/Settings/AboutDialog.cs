@@ -25,17 +25,17 @@ public sealed class AboutDialog
         _context = context;
     }
 
-    public void ShowDialog()
+    public void ShowDialog(bool openSupportTab = false)
     {
         var popupDialog = new Dialog(_context);
         popupDialog.SetContentView(Resource.Layout.AboutDialog);
         AppLayout.SetPopUpLayout(popupDialog, PopUpDialogSize.Medium);
         popupDialog.Show();
 
-        InitializeViews(popupDialog);
+        InitializeViews(popupDialog, openSupportTab);
     }
 
-    private void InitializeViews(Dialog dialog)
+    private void InitializeViews(Dialog dialog, bool openSupportTab)
     {
         AppLayout.AppLayoutApply(dialog.FindViewById<LinearLayout>(Resource.Id.linearLayoutAbout)!);
 
@@ -166,6 +166,8 @@ public sealed class AboutDialog
             _activeTabIndex = 0;
             ShowTab(0);
             UpdateTabVisuals();
+            if (openSupportTab)
+                _tabRow2.GetTabAt(2)?.Select();
         }
     }
 

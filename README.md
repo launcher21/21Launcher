@@ -7,7 +7,7 @@ Startbildschirm, Informationen, Medien, Navigation und Gerätesteuerung in einer
 [![Lizenz: GPL-3.0](https://img.shields.io/badge/Lizenz-GPL--3.0-blue.svg)](LICENSE)
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-green.svg)
 
-> *English:* 21Launcher is an Android launcher with a built-in smart home hub (Shelly, Home Assistant, Matter, WLED, Philips Hue, WiZ, Govee and more). The app UI is currently German only. See the [English product page](website/en/index.html) and the [privacy policy](website/en/privacy.html).
+> *English:* 21Launcher is an Android launcher with a built-in smart home hub (Shelly, Home Assistant, Matter, WLED, Philips Hue, WiZ, Govee and more). The app UI is available in English, German, Dutch and French. See the [English product page](website/en/index.html) and the [privacy policy](website/en/privacy.html).
 
 ## Funktionen
 
@@ -39,12 +39,14 @@ Copy-Item Launcher21\Resources\values\secrets_template.xml Launcher21\Resources\
 Copy-Item Launcher21\Resources\values\secrets_template.xml Launcher21\Resources\values\secrets_debug.xml
 Copy-Item Launcher21\Resources\values\secrets_template.xml Launcher21\Resources\values\secrets_withoutgoogle.xml
 
+# Signatur für Debug und Release (eigener Keystore außerhalb des Repos, Alias "launcher21")
+$env:LAUNCHER21_KEYSTORE = "C:\pfad\zu\launcher21.keystore"
+$env:LAUNCHER21_KEYSTORE_PASS = "…"
+
 # Debug-Build
 dotnet build Launcher21\Launcher21.csproj -c Debug
 
-# Release ohne Google-Dienste (signiert, Keystore außerhalb des Repos)
-$env:LAUNCHER21_KEYSTORE = "C:\pfad\zu\launcher21.keystore"
-$env:LAUNCHER21_KEYSTORE_PASS = "…"
+# Release ohne Google-Dienste
 dotnet publish Launcher21\Launcher21.csproj -c ReleaseWithoutGoogle
 ```
 
@@ -52,7 +54,7 @@ Leere Schlüssel sind erlaubt – betroffene Funktionen (Wetter, Spotify, Pexels
 
 | Konfiguration | Secrets-Datei | Besonderheiten |
 |---|---|---|
-| `Debug` | `secrets_debug.xml` | Debug-Keystore, PayPal-Button sichtbar |
+| `Debug` | `secrets_debug.xml` | gleicher Keystore wie Release, PayPal-Button sichtbar |
 | `ReleaseWithoutGoogle` | `secrets_withoutgoogle.xml` | `WITHOUT_GOOGLE` definiert, `AndroidManifestWithoutGoogle.xml`, keine Google-SDKs |
 | `ReleaseWithGoogle` | `secrets.xml` | Google Maps, Play Billing, AOT |
 

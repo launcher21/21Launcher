@@ -549,19 +549,9 @@ namespace Launcher21.Models.Apps
 
         public static async Task Init(bool forceInit = false)
         {
-            if (!await _initSemaphore.WaitAsync(0))
-            {
-                // A pending reload (e.g. app installed/uninstalled) must not be dropped just because
-                // another init is running: the running one may already have read the flag.
-                if (!new SimpleStorage("Apps").Get("AppsChanged", false))
-                {
-                    // Already initializing - trigger event with current state
-                    TriggerInitFinishedEvent();
-                    return;
-                }
-
-                await _initSemaphore.WaitAsync();
-            }
+            // Wait for an in-progress initialization instead of publishing an event with stale,
+            // potentially empty state. Consumers otherwise treat that event as a completed load.
+            await _initSemaphore.WaitAsync();
 
             try
             {
@@ -889,6 +879,11 @@ namespace Launcher21.Models.Apps
                     }
                     _isBlocked = false;
                 }
+
+                // Publish the list right away: the online category lookup below can take minutes
+                // after a fresh install. Init publishes again once it has finished.
+                if (newApps.Count > 0)
+                    TriggerInitFinishedEvent();
 
                 await CheckAppsStillAvailableAndCategories(false).ConfigureAwait(false);
             }

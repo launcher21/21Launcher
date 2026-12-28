@@ -181,6 +181,7 @@
                 android:layout_gravity="top|end"
                 android:text="00:00"
                 android:textAlignment="center"
+                android:gravity="center_vertical"
                 android:autoSizeMinTextSize="1sp"
                 android:autoSizeTextType="uniform"
                 android:alpha="0"/>

@@ -16,18 +16,23 @@ public class WeatherChartLabelsTests
         Assert.Equal("Forecast", WeatherChartLabels.FormatTime(null, "Forecast", CultureInfo.GetCultureInfo("en-US")));
 
     [Fact]
-    public void EightForecastPointsUseRegularTimeIntervals()
+    public void LabelsStayCenteredOnTheirEvenlySpacedDataPoints()
     {
-        var labels = WeatherChartLabels.SelectPositions(Enumerable.Repeat(40f, 8).ToArray(), 800f, 10f);
+        const float chartWidth = 800f;
+        const int dataCount = 8;
+        var labels = WeatherChartLabels.SelectPositions(Enumerable.Repeat(40f, dataCount).ToArray(), chartWidth, 10f);
+
         Assert.Equal([0, 2, 4, 6], labels.Select(label => label.Index));
+        foreach (var label in labels)
+            Assert.Equal(label.Index * chartWidth / (dataCount - 1), label.Center, precision: 3);
     }
 
     [Theory]
     [InlineData(2, 300f, 60f, 2)]
     [InlineData(3, 300f, 60f, 3)]
-    [InlineData(8, 300f, 60f, 3)]
+    [InlineData(8, 300f, 60f, 4)]
     [InlineData(8, 800f, 60f, 4)]
-    [InlineData(8, 80f, 60f, 1)]
+    [InlineData(8, 80f, 60f, 2)]
     [InlineData(8, 40f, 60f, 0)]
     public void LabelsFitWithoutOverlap(int dataCount, float chartWidth, float labelWidth, int expectedCount)
     {
@@ -36,13 +41,11 @@ public class WeatherChartLabelsTests
         var labels = WeatherChartLabels.SelectPositions(widths, chartWidth, gap);
         Assert.Equal(expectedCount, labels.Length);
         Assert.Equal(labels.Length, labels.Select(label => label.Index).Distinct().Count());
-        float right = -gap;
-        foreach (var label in labels)
+        for (int i = 1; i < labels.Length; i++)
         {
-            float left = label.Center - widths[label.Index] / 2;
-            Assert.True(left >= right + gap - 0.001f);
-            right = label.Center + widths[label.Index] / 2;
-            Assert.InRange(right, 0, chartWidth);
+            float previousRight = labels[i - 1].Center + widths[labels[i - 1].Index] / 2;
+            float currentLeft = labels[i].Center - widths[labels[i].Index] / 2;
+            Assert.True(currentLeft >= previousRight + gap - 0.001f);
         }
     }
 }

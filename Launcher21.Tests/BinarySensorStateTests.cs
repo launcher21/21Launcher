@@ -19,6 +19,16 @@ public class BinarySensorStateTests
     [InlineData("Trocken")]
     [InlineData("Klar")]
     [InlineData("Ruhig")]
+    [InlineData(" uit ")]
+    [InlineData("Gesloten")]
+    [InlineData("Droog")]
+    [InlineData("Geen rook")]
+    [InlineData("Rustig")]
+    [InlineData("Éteint")]
+    [InlineData("Fermé")]
+    [InlineData("Sec")]
+    [InlineData("Sans fumée")]
+    [InlineData("Calme")]
     [InlineData("unknown")]
     [InlineData("unavailable")]
     public void KnownInactiveValuesAreRecognizedRegardlessOfLanguage(string? value)
@@ -46,6 +56,15 @@ public class BinarySensorStateTests
     [InlineData("Wet")]
     [InlineData("Rauch")]
     [InlineData("Smoke")]
+    [InlineData("Aan")]
+    [InlineData("Nat")]
+    [InlineData("Rook")]
+    [InlineData("Beweging")]
+    [InlineData("Allumé")]
+    [InlineData("Ouvert")]
+    [InlineData("Humide")]
+    [InlineData("Fumée")]
+    [InlineData("Mouvement")]
     public void OtherValuesContinueToLocalizedEvaluation(string value)
     {
         Assert.False(BinarySensorState.TryGetKnownState(value, out _));

@@ -75,7 +75,6 @@ public class ApplicationApps(
 
         _viewIsDrawn = false;
         _updateLastTime = DateTime.MinValue;
-        _visibleToUser = false;
         _viewShowGroups = true;
         _lastNotificationCheck = DateTime.MinValue;
         _menuEditVisible = false;
@@ -905,11 +904,12 @@ public class ApplicationApps(
 
     public void SetVisibleToUser(bool visible)
     {
+        bool wasVisible = _visibleToUser;
+        // Stored before the guard: the host may set it before the view exists.
+        _visibleToUser = visible;
+
         if (Activity is null || _view is null)
             return;
-
-        bool wasVisible = _visibleToUser;
-        _visibleToUser = visible;
 
         if (!visible)
             ClearSearchFocus();

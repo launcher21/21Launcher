@@ -109,6 +109,9 @@ namespace Launcher21.Settings
             ("deviceoverviewhouse06", Resource.String.PresetHouse6),
             ("deviceoverviewhouse07", Resource.String.PresetHouse7),
             ("deviceoverviewhouse08", Resource.String.PresetHouse8),
+            ("deviceoverviewhouse09", Resource.String.PresetHouse9),
+            ("deviceoverviewhouse10", Resource.String.PresetHouse10),
+            ("deviceoverviewhouse11", Resource.String.PresetHouse11),
             ("deviceoverviewflat01", Resource.String.PresetFlat1),
             ("deviceoverviewflat02", Resource.String.PresetFlat2),
             ("deviceoverviewflat03", Resource.String.PresetFlat3),
@@ -118,6 +121,17 @@ namespace Launcher21.Settings
             ("deviceoverviewflat07", Resource.String.PresetFlat7),
             ("deviceoverviewflat08", Resource.String.PresetFlat8),
             ("deviceoverviewflat09", Resource.String.PresetFlat9),
+            ("deviceoverviewflat10", Resource.String.PresetFlat10),
+            ("deviceoverviewflat11", Resource.String.PresetFlat11),
+            ("deviceoverviewflat12", Resource.String.PresetFlat12),
+            ("deviceoverviewflat13", Resource.String.PresetFlat13),
+            ("deviceoverviewfloor01", Resource.String.PresetFloor1),
+            ("deviceoverviewfloor02", Resource.String.PresetFloor2),
+            ("deviceoverviewfloor03", Resource.String.PresetFloor3),
+            ("deviceoverviewfloor04", Resource.String.PresetFloor4),
+            ("deviceoverviewfloor05", Resource.String.PresetFloor5),
+            ("deviceoverviewfloor06", Resource.String.PresetFloor6),
+            ("deviceoverviewfloor07", Resource.String.PresetFloor7),
             ("deviceoverviewcamper01", Resource.String.PresetCamper1),
             ("deviceoverviewcamper02", Resource.String.PresetCamper2),
             ("deviceoverviewcamper03", Resource.String.PresetCamper3),
@@ -664,6 +678,8 @@ namespace Launcher21.Settings
             {
                 var items = new List<SimpleSelectionBoxItem>();
                 int id = 0;
+                var galleryDrawable = AndroidX.Core.Content.ContextCompat.GetDrawable(_context, Resource.Drawable.FABImage);
+                items.Add(new SimpleSelectionBoxItem(id++, S(Resource.String.SelectFromGallery), "gallery", false, galleryDrawable));
                 foreach (var (name, resId) in PresetImages)
                 {
                     var drawableId = _context.Resources?.GetIdentifier(name, "drawable", _context.PackageName) ?? 0;
@@ -671,8 +687,6 @@ namespace Launcher21.Settings
                     var drawable = AndroidX.Core.Content.ContextCompat.GetDrawable(_context, drawableId);
                     items.Add(new SimpleSelectionBoxItem(id++, S(resId), name, false, drawable));
                 }
-                var galleryDrawable = AndroidX.Core.Content.ContextCompat.GetDrawable(_context, Resource.Drawable.FABImage);
-                items.Add(new SimpleSelectionBoxItem(id++, S(Resource.String.SelectFromGallery), "gallery", false, galleryDrawable));
 
                 var box = new SimpleSelectionBox(_context, S(Resource.String.SelectFloorPlan), items, AppLayout.AppModeValue.dark, smallItems: false, largeItems: true, noImageTint: true);
                 box.ItemSelected += (_, item) =>

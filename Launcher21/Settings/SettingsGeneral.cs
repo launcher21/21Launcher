@@ -608,7 +608,8 @@ namespace Launcher21
         /// Launcher21 as device administrator, which is required for the automatic
         /// screen-off feature (DevicePolicyManager.LockNow()) to work.
         /// </summary>
-        internal static void OpenDeviceAdminSettings(Context ctx)
+        /// <returns>True if a system settings screen was launched.</returns>
+        internal static bool OpenDeviceAdminSettings(Context ctx)
         {
             // NOTE: Do NOT add ActivityFlags.NewTask when ctx is already an Activity.
             // Launcher21 itself is the device's Home app, and starting a system settings
@@ -632,7 +633,7 @@ namespace Launcher21
                 if (IsResolvable(ctx, intent))
                 {
                     ctx.StartActivity(intent);
-                    return;
+                    return true;
                 }
             }
             catch (Exception ex)
@@ -651,7 +652,7 @@ namespace Launcher21
                 if (IsResolvable(ctx, listIntent))
                 {
                     ctx.StartActivity(listIntent);
-                    return;
+                    return true;
                 }
             }
             catch (Exception ex)
@@ -666,11 +667,14 @@ namespace Launcher21
                 var fallbackIntent = new Intent(Android.Provider.Settings.ActionSecuritySettings);
                 if (needsNewTaskFlag) fallbackIntent.AddFlags(ActivityFlags.NewTask);
                 ctx.StartActivity(fallbackIntent);
+                return true;
             }
             catch (Exception ex)
             {
                 RadioBrowserServiceAA.LogError("OpenDeviceAdminSettings: ACTION_SECURITY_SETTINGS fallback failed", ex);
             }
+
+            return false;
         }
 
         internal static bool IsDeviceAdminActive(Context ctx)

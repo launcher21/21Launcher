@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="WeatherWmoDescriptions">
+        <item>Ciel dégagé</item>
+        <item>Plutôt dégagé</item>
+        <item>Partiellement nuageux</item>
+        <item>Couvert</item>
+        <item>Brouillard</item>
+        <item>Brouillard givrant</item>
+        <item>Bruine légère</item>
+        <item>Bruine modérée</item>
+        <item>Bruine intense</item>
+        <item>Bruine verglaçante légère</item>
+        <item>Bruine verglaçante intense</item>
+        <item>Pluie faible</item>
+        <item>Pluie modérée</item>
+        <item>Pluie forte</item>
+        <item>Pluie verglaçante faible</item>
+        <item>Pluie verglaçante forte</item>
+        <item>Chutes de neige faibles</item>
+        <item>Chutes de neige modérées</item>
+        <item>Chutes de neige fortes</item>
+        <item>Neige en grains</item>
+        <item>Averses de pluie faibles</item>
+        <item>Averses de pluie modérées</item>
+        <item>Averses de pluie fortes</item>
+        <item>Averses de neige faibles</item>
+        <item>Averses de neige fortes</item>
+        <item>Orage</item>
+        <item>Orage avec grêle légère</item>
+        <item>Orage avec forte grêle</item>
+    </string-array>
+</resources>

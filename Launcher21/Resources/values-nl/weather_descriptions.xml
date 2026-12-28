@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="WeatherWmoDescriptions">
+        <item>Heldere hemel</item>
+        <item>Overwegend helder</item>
+        <item>Halfbewolkt</item>
+        <item>Bewolkt</item>
+        <item>Mist</item>
+        <item>Rijpmist</item>
+        <item>Lichte motregen</item>
+        <item>Matige motregen</item>
+        <item>Hevige motregen</item>
+        <item>Lichte ijzel door motregen</item>
+        <item>Hevige ijzel door motregen</item>
+        <item>Lichte regen</item>
+        <item>Matige regen</item>
+        <item>Hevige regen</item>
+        <item>Lichte ijzel</item>
+        <item>Hevige ijzel</item>
+        <item>Lichte sneeuwval</item>
+        <item>Matige sneeuwval</item>
+        <item>Hevige sneeuwval</item>
+        <item>Korrelsneeuw</item>
+        <item>Lichte regenbuien</item>
+        <item>Matige regenbuien</item>
+        <item>Hevige regenbuien</item>
+        <item>Lichte sneeuwbuien</item>
+        <item>Hevige sneeuwbuien</item>
+        <item>Onweer</item>
+        <item>Onweer met lichte hagel</item>
+        <item>Onweer met zware hagel</item>
+    </string-array>
+</resources>

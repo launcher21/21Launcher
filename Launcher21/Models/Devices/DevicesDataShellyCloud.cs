@@ -484,6 +484,7 @@ namespace Launcher21.Models.Devices
             var listMacs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var listRooms = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var names = await FetchShellyCloudNamesAsync(connectionId, ct, listed, listRooms, listMacs).ConfigureAwait(false);
+            await AddShellyCloudSettingsNamesAsync(connectionId, status.Keys.Union(listed.Keys, StringComparer.OrdinalIgnoreCase), names, ct).ConfigureAwait(false);
             var presentIdentifiers = new HashSet<string>(StringComparer.Ordinal);
             int count = 0;
             foreach (var (deviceId, deviceStatus) in status)
@@ -569,14 +570,16 @@ namespace Launcher21.Models.Devices
             if (creds is null) return result;
             try
             {
-                using var content = new FormUrlEncodedContent(new Dictionary<string, string> { ["auth_key"] = creds.Value.AuthKey });
-                using var response = await _scHttp.PostAsync($"{creds.Value.Server}/interface/device/get_all_lists", content, ct).ConfigureAwait(false);
-                if (!response.IsSuccessStatusCode) return result;
-                using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+                using var doc = await PostShellyCloudAsync($"{creds.Value.Server}/interface/device/get_all_lists",
+                    () => new FormUrlEncodedContent(new Dictionary<string, string> { ["auth_key"] = creds.Value.AuthKey }), ct).ConfigureAwait(false);
+                if (doc is null) return result;
                 var root = doc.RootElement;
                 if (!root.TryGetProperty("isok", out var ok) || ok.ValueKind != JsonValueKind.True
                     || !root.TryGetProperty("data", out var data) || !data.TryGetProperty("devices", out var devices) || devices.ValueKind != JsonValueKind.Object)
+                {
+                    LogShellyCloud("Device list has no devices object");
                     return result;
+                }
                 var roomNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 if (rooms is not null && data.TryGetProperty("rooms", out var roomList) && roomList.ValueKind == JsonValueKind.Object)
                 {
@@ -590,8 +593,8 @@ namespace Launcher21.Models.Devices
                 foreach (var entry in devices.EnumerateObject())
                 {
                     if (entry.Value.ValueKind != JsonValueKind.Object) continue;
-                    string id = entry.Value.TryGetProperty("id", out var idProp) && idProp.GetString() is { Length: > 0 } i ? i : entry.Name;
-                    int channel = entry.Value.TryGetProperty("channel", out var ch) && ch.TryGetInt32(out var c) ? c : 0;
+                    string id = ScText(entry.Value, "id") is { Length: > 0 } i ? i : entry.Name;
+                    int channel = int.TryParse(ScText(entry.Value, "channel"), out var c) ? c : 0;
                     if (rooms is not null && entry.Value.TryGetProperty("room_id", out var rid)
                         && roomNames.TryGetValue(rid.ToString(), out var deviceRoom))
                         rooms.TryAdd(id, deviceRoom);
@@ -603,13 +606,108 @@ namespace Launcher21.Models.Devices
                         if (!listed.TryGetValue(id, out var l)) listed[id] = l = (listModel, []);
                         l.Channels.Add(channel);
                     }
-                    if (!entry.Value.TryGetProperty("name", out var n) || n.GetString() is not { Length: > 0 } name) continue;
+                    if (ScText(entry.Value, "name") is not { Length: > 0 } name) continue;
                     result[$"{id}_{channel}"] = name;
                     result.TryAdd(id, name);
                 }
+                if (result.Count == 0 && devices.EnumerateObject().FirstOrDefault().Value is { ValueKind: JsonValueKind.Object } sample)
+                    LogShellyCloud($"Device list has no names, entry fields: {string.Join(", ", sample.EnumerateObject().Select(p => p.Name))}");
             }
             catch (Exception ex) when (ex is not OperationCanceledException) { global::Launcher21.AppLog.Swallowed(ex); }
             return result;
+        }
+
+        /// <summary>
+        /// Reads the names from the device settings (documented v2 API, max. 10 devices per request)
+        /// for all devices the device list has no name for.
+        /// </summary>
+        private static async Task AddShellyCloudSettingsNamesAsync(string connectionId, IEnumerable<string> deviceIds,
+            Dictionary<string, string> names, CancellationToken ct)
+        {
+            var creds = GetShellyCloudCredentials(connectionId);
+            var unnamed = deviceIds.Where(id => !names.ContainsKey(id)).ToList();
+            if (creds is null || unnamed.Count == 0) return;
+            try
+            {
+                string url = $"{creds.Value.Server}/v2/devices/api/get?auth_key={Uri.EscapeDataString(creds.Value.AuthKey)}";
+                foreach (var batch in unnamed.Chunk(10))
+                {
+                    await Task.Delay(ScRequestGap, ct).ConfigureAwait(false);
+                    using var doc = await PostShellyCloudAsync(url,
+                        () => JsonContent.Create(new Dictionary<string, string[]> { ["ids"] = batch, ["select"] = ["settings"] }), ct).ConfigureAwait(false);
+                    if (doc is null || doc.RootElement.ValueKind != JsonValueKind.Array) continue;
+                    foreach (var device in doc.RootElement.EnumerateArray())
+                    {
+                        if (ScText(device, "id") is { Length: > 0 } id
+                            && device.TryGetProperty("settings", out var settings) && settings.ValueKind == JsonValueKind.Object)
+                            AddShellyCloudSettingsNames(id, settings, names);
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException) { global::Launcher21.AppLog.Swallowed(ex); }
+            LogShellyCloud($"{unnamed.Count} devices without name in the list, {unnamed.Count(id => !names.ContainsKey(id))} without device name in the settings");
+        }
+
+        private static void AddShellyCloudSettingsNames(string id, JsonElement settings, Dictionary<string, string> names)
+        {
+            foreach (var prop in settings.EnumerateObject())
+            {
+                // Gen2+: "switch:0": { "name": ... }, Gen1: "relays": [ { "name": ... } ]
+                int colon = prop.Name.IndexOf(':');
+                if (colon > 0 && prop.Name[..colon] is "switch" or "light" or "cover" or "rgb" or "rgbw"
+                    && int.TryParse(prop.Name[(colon + 1)..], out int channel))
+                {
+                    if (ScText(prop.Value, "name") is { Length: > 0 } name) names.TryAdd($"{id}_{channel}", name);
+                }
+                else if (prop.Name is "relays" or "rollers" or "lights" && prop.Value.ValueKind == JsonValueKind.Array)
+                {
+                    int index = 0;
+                    foreach (var output in prop.Value.EnumerateArray())
+                    {
+                        if (ScText(output, "name") is { Length: > 0 } name) names.TryAdd($"{id}_{index}", name);
+                        index++;
+                    }
+                }
+            }
+            if ((ScText(settings, "sys", "device", "name") ?? ScText(settings, "name") ?? ScText(settings, "device", "name")) is { Length: > 0 } deviceName)
+                names.TryAdd(id, deviceName);
+        }
+
+        /// <summary>POST that waits and retries if the cloud rejects it because of its rate limit. Null on failure.</summary>
+        private static async Task<JsonDocument?> PostShellyCloudAsync(string url, Func<HttpContent> createContent, CancellationToken ct)
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                using var content = createContent();
+                using var response = await _scHttp.PostAsync(url, content, ct).ConfigureAwait(false);
+                string body = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+                bool rateLimited = response.StatusCode == System.Net.HttpStatusCode.TooManyRequests
+                    || (body.Length < 500 && body.Contains("max_req", StringComparison.Ordinal));
+                if (response.IsSuccessStatusCode && !rateLimited) return JsonDocument.Parse(body);
+                if (!rateLimited || attempt >= 3)
+                {
+                    // Path only: the query of the v2 API contains the auth key
+                    LogShellyCloud($"{new Uri(url).AbsolutePath} failed: HTTP {(int)response.StatusCode} {body[..Math.Min(body.Length, 200)]}");
+                    return null;
+                }
+                await Task.Delay(ScRequestGap * attempt, ct).ConfigureAwait(false);
+            }
+        }
+
+        private static void LogShellyCloud(string message) => Android.Util.Log.Warn("Launcher21", "ShellyCloud: " + message);
+
+        private static string? ScText(JsonElement element, params string[] path)
+        {
+            foreach (var key in path)
+            {
+                if (element.ValueKind != JsonValueKind.Object || !element.TryGetProperty(key, out element)) return null;
+            }
+            return element.ValueKind switch
+            {
+                JsonValueKind.String => element.GetString(),
+                JsonValueKind.Number => element.GetRawText(),
+                _ => null
+            };
         }
 
         /// <summary>

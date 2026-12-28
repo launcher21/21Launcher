@@ -195,6 +195,8 @@
     <string name="SystembarsHide">Hide system bars</string>
     <string name="SystembarsOverlay">Overlay system bars</string>
     <string name="KeepScreenOn">Never dim the screen</string>
+    <string name="ScreenOff">Turn off screen</string>
+    <string name="Donate">Donate</string>
     <string name="KeepScreenOnFrom">between</string>
     <string name="KeepScreenOnTo">and</string>
     <string name="KeepScreenOnTime">o\'clock</string>
@@ -1092,7 +1094,7 @@
     <string name="TabsHideSingle">Hide when there is only one tab</string>
     <string name="TabsShowHint">Briefly show tab label when swiping</string>
     <string name="ShowMenuQuickSettings">Show quick settings entry</string>
-    <string name="MenuQuickSettings">Quick settings</string>
+    <string name="MenuQuickSettings">Android quick settings</string>
     <string name="ShowMenuButton">Show menu button</string>
     <string name="PageSettings">Configure page</string>
     <string name="PageAdd">Add page</string>
@@ -1650,6 +1652,9 @@
     <string name="PresetHouse6">House 6</string>
     <string name="PresetHouse7">House 7</string>
     <string name="PresetHouse8">House 8</string>
+    <string name="PresetHouse9">House 9</string>
+    <string name="PresetHouse10">House 10</string>
+    <string name="PresetHouse11">House 11</string>
     <string name="PresetFlat1">Apartment 1</string>
     <string name="PresetFlat2">Apartment 2</string>
     <string name="PresetFlat3">Apartment 3</string>
@@ -1659,6 +1664,17 @@
     <string name="PresetFlat7">Apartment 7</string>
     <string name="PresetFlat8">Apartment 8</string>
     <string name="PresetFlat9">Apartment 9</string>
+    <string name="PresetFlat10">Apartment 10</string>
+    <string name="PresetFlat11">Apartment 11</string>
+    <string name="PresetFlat12">Apartment 12</string>
+    <string name="PresetFlat13">Apartment 13</string>
+    <string name="PresetFloor1">Floor 1</string>
+    <string name="PresetFloor2">Floor 2</string>
+    <string name="PresetFloor3">Floor 3</string>
+    <string name="PresetFloor4">Floor 4</string>
+    <string name="PresetFloor5">Floor 5</string>
+    <string name="PresetFloor6">Floor 6</string>
+    <string name="PresetFloor7">Floor 7</string>
     <string name="PresetDefault">Default</string>
     <string name="NoDevicesAvailable">No devices available</string>
     <string name="ConfirmDeleteAllDevices">Delete all {0} saved devices?</string>

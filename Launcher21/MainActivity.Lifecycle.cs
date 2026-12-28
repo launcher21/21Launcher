@@ -275,6 +275,13 @@ public partial class MainActivity
             base.OnResume();
             Launcher21.Helpers.CrashLogger.Heartbeat("MainActivity.OnResume");
 
+            if (_turnOffScreenAfterDeviceAdminSettings)
+            {
+                _turnOffScreenAfterDeviceAdminSettings = false;
+                if (SettingsGeneral.IsDeviceAdminActive(this))
+                    TurnOffScreen();
+            }
+
             // Re-run start flow when returning from launcher/notification settings
             if (!IsInitialized)
             {

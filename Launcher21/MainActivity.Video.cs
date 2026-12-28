@@ -372,24 +372,16 @@ public partial class MainActivity
                     // Ensure KeepScreenOn is cleared so the system can dim/sleep
                     ApplyKeepScreenOnFlag(false);
 
-                    // Try DevicePolicyManager.LockNow() for immediate screen-off
-                    _devicePolicyManager ??=
-                        (DevicePolicyManager?)GetSystemService(DevicePolicyService);
-
-                    if (_devicePolicyManager is not null)
+                    if (!SettingsGeneral.IsDeviceAdminActive(this))
                     {
-                        var adminComponent = new ComponentName(this,
-                            Java.Lang.Class.FromType(typeof(Launcher21AdminReceiver)));
-
-                        if (_devicePolicyManager.IsAdminActive(adminComponent))
-                        {
-                            _devicePolicyManager.LockNow();
-                            return;
-                        }
+                        _turnOffScreenAfterDeviceAdminSettings =
+                            SettingsGeneral.OpenDeviceAdminSettings(this);
+                        return;
                     }
 
-                    // Device Admin not active – KeepScreenOn was already cleared,
-                    // the system will apply its own screen timeout.
+                    _devicePolicyManager ??=
+                        (DevicePolicyManager?)GetSystemService(DevicePolicyService);
+                    _devicePolicyManager?.LockNow();
                 }
                 catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
             });

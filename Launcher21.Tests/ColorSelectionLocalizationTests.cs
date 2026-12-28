@@ -18,7 +18,7 @@ public class ColorSelectionLocalizationTests
         {
             foreach (int id in Enumerable.Range(1, count))
             {
-                foreach (string language in new[] { "en", "de" })
+                foreach (string language in new[] { "en", "de", "nl", "fr" })
                     yield return [palette, id, language];
             }
         }
@@ -63,19 +63,20 @@ public class ColorSelectionLocalizationTests
     }
 
     [Fact]
-    public void BothCatalogsContainExactlyTheResourcesUsedByAllThreePickers()
+    public void AllCatalogsContainExactlyTheResourcesUsedByAllThreePickers()
     {
         string[] used = new[] { "Background", "Accent", "LED" }
             .SelectMany(palette => LocalizedItem.Matches(GetMethod($"Get{palette}ColorSelectionBoxList")))
             .Select(match => match.Groups["resource"].Value).Distinct().Order(StringComparer.Ordinal).ToArray();
         Assert.Equal(203, used.Length);
-        foreach (string language in new[] { "en", "de" })
+        foreach (string language in new[] { "en", "de", "nl", "fr" })
             Assert.Equal(used, ReadResources(language).Keys.Order(StringComparer.Ordinal));
     }
 
     [Theory]
     [InlineData("en", "88FBB371F7903AE1BD8F1E689CCD88B0614ED6C35A8744DE5B5842660ED190DA")]
     [InlineData("de", "F308BD48F2DC00C2AD78C38AB45CFDB3F170EC1CEA8732363DB1B5804BB9A41E")]
+    [InlineData("nl", "F50CE92F1141BEC486795406FDB6CA98D9F039DA242B66AD959D906BBB9E29FA")]
     public void CatalogsPreserveEveryExplicitDisplayName(string language, string expectedFingerprint)
     {
         string catalog = string.Join("\n", ReadResources(language).OrderBy(pair => pair.Key, StringComparer.Ordinal)
@@ -114,6 +115,27 @@ public class ColorSelectionLocalizationTests
     [InlineData("de", "PickerColorUltraWarmWhite", "Extrawarmweiß")]
     [InlineData("en", "PickerColorDeepPink", "Deep Pink")]
     [InlineData("de", "PickerColorDeepPink", "Kräftiges Rosa")]
+    [InlineData("nl", "PickerColorWhite", "Wit")]
+    [InlineData("nl", "PickerColorFrenchLightGray", "Licht Frans grijs")]
+    [InlineData("nl", "PickerColorSunbleachedSand", "Door de zon gebleekt zand")]
+    [InlineData("nl", "PickerColorNonPhotoBlue", "Reproblauw")]
+    [InlineData("nl", "PickerColorMidnightBlue", "Middernachtblauw")]
+    [InlineData("nl", "PickerColorEveningSky", "Avondhemel")]
+    [InlineData("nl", "PickerColorFuchsia", "Fuchsia")]
+    [InlineData("nl", "PickerColorRustflare", "Roestgloed")]
+    [InlineData("nl", "PickerColorCoolWhite", "Koelwit")]
+    [InlineData("nl", "PickerColorDaylightWhite", "Daglichtwit")]
+    [InlineData("nl", "PickerColorNeutralWhite", "Neutraalwit")]
+    [InlineData("nl", "PickerColorWarmWhite", "Warmwit")]
+    [InlineData("nl", "PickerColorSoftWhite", "Zachtwit")]
+    [InlineData("nl", "PickerColorUltraWarmWhite", "Extrawarmwit")]
+    [InlineData("nl", "PickerColorDeepPink", "Dieproze")]
+    [InlineData("nl", "PickerColorNyanza", "Nyanza")]
+    [InlineData("nl", "PickerColorPantoneRed", "Pantone-rood")]
+    [InlineData("fr", "PickerColorWhite", "Blanc")]
+    [InlineData("fr", "PickerColorMidnightBlue", "Bleu nuit")]
+    [InlineData("fr", "PickerColorWarmWhite", "Blanc chaud")]
+    [InlineData("fr", "PickerColorPantoneRed", "Rouge Pantone")]
     public void ColorNamesUseTheSelectedLanguage(string language, string resource, string expected)
     {
         Assert.Equal(expected, ReadResources(language)[resource]);

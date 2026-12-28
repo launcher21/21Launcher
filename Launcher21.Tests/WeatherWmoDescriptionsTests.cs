@@ -26,6 +26,30 @@ public class WeatherWmoDescriptionsTests
         Assert.Equal(-1, WeatherWmoDescriptions.GetIndex(100));
     }
 
+    [Fact]
+    public void SupportedCodesMatchDutchDescriptions()
+    {
+        int[] codes = [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99];
+        string[] expected = ["Heldere hemel", "Overwegend helder", "Halfbewolkt", "Bewolkt", "Mist", "Rijpmist", "Lichte motregen", "Matige motregen", "Hevige motregen", "Lichte ijzel door motregen", "Hevige ijzel door motregen", "Lichte regen", "Matige regen", "Hevige regen", "Lichte ijzel", "Hevige ijzel", "Lichte sneeuwval", "Matige sneeuwval", "Hevige sneeuwval", "Korrelsneeuw", "Lichte regenbuien", "Matige regenbuien", "Hevige regenbuien", "Lichte sneeuwbuien", "Hevige sneeuwbuien", "Onweer", "Onweer met lichte hagel", "Onweer met zware hagel"];
+        var resources = Load("nl");
+
+        Assert.Equal(codes.Length, resources.Length);
+        for (int i = 0; i < codes.Length; i++)
+            Assert.Equal(expected[i], resources[WeatherWmoDescriptions.GetIndex(codes[i])]);
+    }
+
+    [Fact]
+    public void SupportedCodesMatchFrenchDescriptions()
+    {
+        int[] codes = [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99];
+        string[] expected = ["Ciel dégagé", "Plutôt dégagé", "Partiellement nuageux", "Couvert", "Brouillard", "Brouillard givrant", "Bruine légère", "Bruine modérée", "Bruine intense", "Bruine verglaçante légère", "Bruine verglaçante intense", "Pluie faible", "Pluie modérée", "Pluie forte", "Pluie verglaçante faible", "Pluie verglaçante forte", "Chutes de neige faibles", "Chutes de neige modérées", "Chutes de neige fortes", "Neige en grains", "Averses de pluie faibles", "Averses de pluie modérées", "Averses de pluie fortes", "Averses de neige faibles", "Averses de neige fortes", "Orage", "Orage avec grêle légère", "Orage avec forte grêle"];
+        var resources = Load("fr");
+
+        Assert.Equal(codes.Length, resources.Length);
+        for (int i = 0; i < codes.Length; i++)
+            Assert.Equal(expected[i], resources[WeatherWmoDescriptions.GetIndex(codes[i])]);
+    }
+
     private static string[] Load(string language) =>
         XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Localization", $"weather-{language}.xml"))
             .Root!.Element("string-array")!.Elements("item").Select(item => item.Value).ToArray();

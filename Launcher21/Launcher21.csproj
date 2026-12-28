@@ -244,11 +244,12 @@
     <AndroidKeyStore>False</AndroidKeyStore>
   </PropertyGroup>
   <!--
-    Release-Signatur mit eigenem Keystore (ausserhalb des Repos).
+    Gemeinsame Signatur fuer Debug und Release (ausserhalb des Repos), damit beide Builds
+    als Update installierbar sind und App-Daten erhalten bleiben.
     - Pfad: Umgebungsvariable LAUNCHER21_KEYSTORE, sonst Standardpfad unten.
     - Passwort: Umgebungsvariable LAUNCHER21_KEYSTORE_PASS (wird nie im Repo gespeichert).
   -->
-  <PropertyGroup Condition="'$(Configuration)'=='ReleaseWithoutGoogle' Or '$(Configuration)'=='ReleaseWithGoogle'">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug' Or '$(Configuration)'=='ReleaseWithoutGoogle' Or '$(Configuration)'=='ReleaseWithGoogle'">
     <Launcher21KeyStore Condition="'$(LAUNCHER21_KEYSTORE)'!=''">$(LAUNCHER21_KEYSTORE)</Launcher21KeyStore>
     <Launcher21KeyStore Condition="'$(Launcher21KeyStore)'==''">$(MSBuildProjectDirectory)\..\..\..\Launcher21_Keys\launcher21.keystore</Launcher21KeyStore>
     <AndroidKeyStore>True</AndroidKeyStore>
@@ -256,12 +257,14 @@
     <AndroidSigningKeyAlias>launcher21</AndroidSigningKeyAlias>
     <AndroidSigningStorePass>env:LAUNCHER21_KEYSTORE_PASS</AndroidSigningStorePass>
     <AndroidSigningKeyPass>env:LAUNCHER21_KEYSTORE_PASS</AndroidSigningKeyPass>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='ReleaseWithoutGoogle' Or '$(Configuration)'=='ReleaseWithGoogle'">
     <RuntimeIdentifiers>android-arm;android-arm64</RuntimeIdentifiers>
     <DebugSymbols>false</DebugSymbols>
     <DebugType>none</DebugType>
   </PropertyGroup>
-  <Target Name="Launcher21CheckReleaseSigning" BeforeTargets="_ResolveAndroidSigningKey;SignAndroidPackage" Condition="'$(Configuration)'=='ReleaseWithoutGoogle' Or '$(Configuration)'=='ReleaseWithGoogle'">
-    <Error Condition="!Exists('$(Launcher21KeyStore)')" Text="Release-Keystore nicht gefunden: $(Launcher21KeyStore). Pfad per Umgebungsvariable LAUNCHER21_KEYSTORE setzen." />
+  <Target Name="Launcher21CheckSigning" BeforeTargets="_ResolveAndroidSigningKey;SignAndroidPackage" Condition="'$(Configuration)'=='Debug' Or '$(Configuration)'=='ReleaseWithoutGoogle' Or '$(Configuration)'=='ReleaseWithGoogle'">
+    <Error Condition="!Exists('$(Launcher21KeyStore)')" Text="Signier-Keystore nicht gefunden: $(Launcher21KeyStore). Pfad per Umgebungsvariable LAUNCHER21_KEYSTORE setzen." />
     <Error Condition="'$(LAUNCHER21_KEYSTORE_PASS)'==''" Text="Umgebungsvariable LAUNCHER21_KEYSTORE_PASS (Keystore-Passwort) ist nicht gesetzt." />
   </Target>
   <ItemGroup>

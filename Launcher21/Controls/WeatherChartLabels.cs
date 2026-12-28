@@ -26,7 +26,7 @@ internal static class WeatherChartLabels
                 int index = i * indexStep;
                 float width = widths[index];
                 if (width > chartWidth) { fits = false; break; }
-                float center = Math.Clamp(index * chartWidth / (widths.Count - 1), width / 2, chartWidth - width / 2);
+                float center = index * chartWidth / (widths.Count - 1);
                 float left = center - width / 2;
                 if (left < previousRight + gap) { fits = false; break; }
                 positions[i] = new LabelPosition(index, center);

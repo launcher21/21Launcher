@@ -304,8 +304,10 @@ public partial class MainActivity
             // Register menu item click handlers
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuModeSwitch, Resource.Id.textViewMainMenuModeSwitch);
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuKeepScreenOn, Resource.Id.textViewMainMenuKeepScreenOn);
+            RegisterMenuItemPair(Resource.Id.imageViewMainMenuScreenOff, Resource.Id.textViewMainMenuScreenOff);
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuGeneral, Resource.Id.textViewMainMenuGeneral);
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuWidget, Resource.Id.textViewMainMenuWidget);
+            RegisterMenuItemPair(Resource.Id.imageViewMainMenuDonate, Resource.Id.textViewMainMenuDonate);
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuAbout, Resource.Id.textViewMainMenuAbout);
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuQuickSettings, Resource.Id.textViewMainMenuQuickSettings);
 
@@ -448,6 +450,12 @@ public partial class MainActivity
                     MenuSetKeepScreenOn(true);
                     break;
 
+                case Resource.Id.textViewMainMenuScreenOff:
+                case Resource.Id.imageViewMainMenuScreenOff:
+                    ShowHideMenu(closeAnyway: true, immediately: false);
+                    TurnOffScreen();
+                    break;
+
                 case Resource.Id.textViewMainMenuGeneral:
                 case Resource.Id.imageViewMainMenuGeneral:
                     ShowHideMenu(closeAnyway: true, immediately: false);
@@ -458,6 +466,12 @@ public partial class MainActivity
                 case Resource.Id.imageViewMainMenuWidget:
                     ShowHideMenu(closeAnyway: true, immediately: false);
                     ShowModuleSettings(currentViewPagerPage);
+                    break;
+
+                case Resource.Id.textViewMainMenuDonate:
+                case Resource.Id.imageViewMainMenuDonate:
+                    ShowHideMenu(closeAnyway: true, immediately: false);
+                    ShowAboutDialog(openSupportTab: true);
                     break;
 
                 case Resource.Id.textViewMainMenuAbout:
@@ -615,12 +629,12 @@ public partial class MainActivity
     /// <summary>
     /// Shows the About dialog.
     /// </summary>
-    private void ShowAboutDialog()
+    private void ShowAboutDialog(bool openSupportTab = false)
     {
         try
         {
             var aboutDialog = new AboutDialog(this);
-            aboutDialog.ShowDialog();
+            aboutDialog.ShowDialog(openSupportTab);
         }
         catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
     }

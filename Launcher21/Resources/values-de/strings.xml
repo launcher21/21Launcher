@@ -226,6 +226,8 @@
 	<string name="SystembarsHide">Systemleisten ausblenden</string>
 	<string name="SystembarsOverlay">Systemleisten überlagern</string>
 	<string name="KeepScreenOn">Bildschirm nie abdunkeln</string>
+	<string name="ScreenOff">Bildschirm ausschalten</string>
+	<string name="Donate">Spenden</string>
 	<string name="KeepScreenOnFrom">zwischen</string>
 	<string name="KeepScreenOnTo">und</string>
 	<string name="KeepScreenOnTime">Uhr</string>
@@ -1357,7 +1359,7 @@
 	<string name="SettingsGroupTabs">Tabs</string>
 	<string name="SettingsGroupMenu">Menü</string>
 	<string name="ShowMenuQuickSettings">Eintrag "Schnelleinstellungen" anzeigen</string>
-	<string name="MenuQuickSettings">Schnelleinstellungen</string>
+	<string name="MenuQuickSettings">Android-Schnelleinstellungen</string>
 	<string name="ShowMenuButton">Menübutton anzeigen</string>
 	<string name="PageSettings">Seite einrichten</string>
 	<string name="PageAdd">Seite hinzufügen</string>
@@ -1987,6 +1989,9 @@
 	<string name="PresetHouse6">Haus 6</string>
 	<string name="PresetHouse7">Haus 7</string>
 	<string name="PresetHouse8">Haus 8</string>
+	<string name="PresetHouse9">Haus 9</string>
+	<string name="PresetHouse10">Haus 10</string>
+	<string name="PresetHouse11">Haus 11</string>
 	<string name="PresetFlat1">Wohnung 1</string>
 	<string name="PresetFlat2">Wohnung 2</string>
 	<string name="PresetFlat3">Wohnung 3</string>
@@ -1996,6 +2001,17 @@
 	<string name="PresetFlat7">Wohnung 7</string>
 	<string name="PresetFlat8">Wohnung 8</string>
 	<string name="PresetFlat9">Wohnung 9</string>
+	<string name="PresetFlat10">Wohnung 10</string>
+	<string name="PresetFlat11">Wohnung 11</string>
+	<string name="PresetFlat12">Wohnung 12</string>
+	<string name="PresetFlat13">Wohnung 13</string>
+	<string name="PresetFloor1">Etage 1</string>
+	<string name="PresetFloor2">Etage 2</string>
+	<string name="PresetFloor3">Etage 3</string>
+	<string name="PresetFloor4">Etage 4</string>
+	<string name="PresetFloor5">Etage 5</string>
+	<string name="PresetFloor6">Etage 6</string>
+	<string name="PresetFloor7">Etage 7</string>
 	<string name="PresetCamper1">Camper 1</string>
 	<string name="PresetCamper2">Camper 2</string>
 	<string name="PresetCamper3">Camper 3</string>

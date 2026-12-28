@@ -25,7 +25,7 @@ public class LightEffectLocalizationTests
         Assert.Equal(effects, mapping.Select(pair => pair.Effect).Order(StringComparer.Ordinal));
         Assert.Equal(effects, pickerEffects.Select(pair => pair.Id).Order(StringComparer.Ordinal));
         Assert.All(pickerEffects, pair => Assert.Equal(pair.Id, pair.Name));
-        foreach (string language in new[] { "en", "de" })
+        foreach (string language in new[] { "en", "de", "nl" })
         {
             var resources = XDocument.Load(Path.Combine(DirectoryPath, $"{language}.xml"))
                 .Root!.Elements("string").ToDictionary(element => (string)element.Attribute("name")!, element => element.Value);
@@ -37,8 +37,10 @@ public class LightEffectLocalizationTests
     [Theory]
     [InlineData("en", "EffectNameRainbowCycle", "Rainbow Cycle")]
     [InlineData("de", "EffectNameRainbowCycle", "Regenbogenzyklus")]
+    [InlineData("nl", "EffectNameRainbowCycle", "Regenboogcyclus")]
     [InlineData("en", "EffectNameFireflies", "Fireflies")]
     [InlineData("de", "EffectNameFireflies", "Glühwürmchen")]
+    [InlineData("nl", "EffectNameFireflies", "Vuurvliegjes")]
     public void EffectNamesUseTheSelectedLanguage(string language, string key, string expected)
     {
         var document = XDocument.Load(Path.Combine(DirectoryPath, $"{language}.xml"));
