@@ -11,6 +11,19 @@ Startbildschirm, Informationen, Medien, Navigation und Gerätesteuerung in einer
 
 Die App-Oberfläche gibt es auf Deutsch, Englisch, Niederländisch und Französisch.
 
+## Screenshots
+
+<p align="center">
+  <img src="website/assets/screenshots/home.png" alt="Startseite" width="23%">
+  <img src="website/assets/screenshots/info.png" alt="Info und Kalender" width="23%">
+  <img src="website/assets/screenshots/devices.png" alt="Smart Home" width="23%">
+  <img src="website/assets/screenshots/media.png" alt="Medien" width="23%">
+</p>
+<p align="center">
+  <img src="website/assets/screenshots/tablet-home.jpg" alt="Startseite auf dem Tablet" width="47%">
+  <img src="website/assets/screenshots/tablet-devices.jpg" alt="Smart Home auf dem Tablet" width="47%">
+</p>
+
 ## Funktionen
 
 - **Startseite** – Uhr, Wetter, Favoriten und frei platzierbare Kacheln

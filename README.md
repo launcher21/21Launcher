@@ -11,6 +11,19 @@ Home screen, information, media, navigation and device control in one app – cl
 
 The app is available in English, German, Dutch and French. See also the [product page](website/index.html).
 
+## Screenshots
+
+<p align="center">
+  <img src="website/assets/screenshots/home.png" alt="Home screen" width="23%">
+  <img src="website/assets/screenshots/info.png" alt="Info and calendar" width="23%">
+  <img src="website/assets/screenshots/devices.png" alt="Smart home" width="23%">
+  <img src="website/assets/screenshots/media.png" alt="Media" width="23%">
+</p>
+<p align="center">
+  <img src="website/assets/screenshots/tablet-home.jpg" alt="Home screen on a tablet" width="47%">
+  <img src="website/assets/screenshots/tablet-devices.jpg" alt="Smart home on a tablet" width="47%">
+</p>
+
 ## Features
 
 - **Home screen** – clock, weather, favorites and freely placeable tiles
