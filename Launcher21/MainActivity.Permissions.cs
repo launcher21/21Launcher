@@ -15,11 +15,11 @@ public partial class MainActivity
         {
             LogPermissionsStart(result);
 
-            // Initialize UI synchronously - this creates SetContentView and the cover screen
-            // (LayoutMainLayoutCover) so the loading status text below has a TextView to write to.
-            InitContent();
+            // Shows the cover screen with the startup information and then builds the UI.
+            await InitContent();
+            if (IsDestroyed || IsReplaced)
+                return;
 
-            // Yield once so the cover screen is rendered before we run the status loop.
             await Task.Yield();
 
             // Kick off data loading in the background so it can progress in parallel.
@@ -34,8 +34,8 @@ public partial class MainActivity
             // devices) are ready - on fast devices this takes only a few hundred ms, on
             // slow tablets it avoids revealing an empty page. Network pools keep loading
             // in the background. The cap guarantees the launcher never stays covered.
-            UpdateLoadingStatus(0);
             await Task.WhenAny(dataLoadTask, Task.Delay(3000));
+            UpdateLoadingStatus(Resource.String.loading_almost_done);
 
             // Reveal the first page together with its background photo (decoded in the
             // background since SetAppLayout); cap the wait so a slow decode never blocks.

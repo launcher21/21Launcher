@@ -582,7 +582,7 @@ namespace Launcher21
                     catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
                 });
 
-                InitContent(true);
+                _ = InitContent(true);
 
                 // CRITICAL: Show the cover screen properly before hiding the main frame.
                 // Without this, if a previous HideCoverScreen animation (1.2 s) is still

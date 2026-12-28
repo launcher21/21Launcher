@@ -1436,6 +1436,7 @@
     <string name="loading_settings">Instellingen laden…</string>
     <string name="loading_layout">Interface voorbereiden…</string>
     <string name="loading_pages">Pagina\'s laden…</string>
+    <string name="loading_after_boot_hint">Je apparaat is net opnieuw opgestart, daarom duurt het starten iets langer. Een ogenblik geduld.</string>
     <string name="loading_data_apps">Apps laden…</string>
     <string name="loading_data_calendar">Kalender laden…</string>
     <string name="loading_data_photos">Foto\'s laden…</string>

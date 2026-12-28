@@ -580,6 +580,13 @@ public partial class MainActivity
     {
         // Requires parameter "ConfigurationChanges = Android.Content.PM.ConfigChanges.AppOrientation | Android.Content.PM.ConfigChanges.ScreenSize" for activity (at top)
         // means App will handle orientation changes on their own
+        // The layout is built afterwards with the new configuration
+        if (_isDrawingStartupCover)
+        {
+            base.OnConfigurationChanged(newConfig);
+            return;
+        }
+
         try
         {
             TimersStartStop(false);

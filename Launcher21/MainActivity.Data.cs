@@ -48,6 +48,12 @@ public partial class MainActivity
             _ = Task.WhenAll(appsTask, calendarTask, mediaTask, devicesTask)
                 .ContinueWith(_ => _localPoolsReady.TrySetResult(), TaskScheduler.Default);
 
+            _ = ReportLoadingProgressAsync(
+                (appsTask, Resource.String.loading_data_apps),
+                (calendarTask, Resource.String.loading_data_calendar),
+                (mediaTask, Resource.String.loading_data_media),
+                (devicesTask, Resource.String.loading_data_devices));
+
             Task[] initializationTasks =
             [
                 weatherTask,
@@ -62,6 +68,21 @@ public partial class MainActivity
             await Task.WhenAll(initializationTasks).ConfigureAwait(false);
         }
         catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+    }
+
+    /// <summary>Names the data still being loaded on the cover screen.</summary>
+    private async Task ReportLoadingProgressAsync(params (Task Task, int StatusId)[] pools)
+    {
+        foreach (var (task, statusId) in pools)
+        {
+            if (task.IsCompleted) continue;
+
+            RunOnUiThread(() =>
+            {
+                if (coverScreenVisible) UpdateLoadingStatus(statusId);
+            });
+            await Task.WhenAny(task).ConfigureAwait(false);
+        }
     }
 
     // Cache for SimpleStorage instances in CheckDataPoolRequired.

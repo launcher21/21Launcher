@@ -164,6 +164,8 @@ public partial class MainActivity : AppCompatActivity,
     protected AppInstallListener? appInstallListener { get; set; }
     protected ApplicationApps? myAppsToLaunchInside { get; set; }
     protected bool coverScreenVisible { get; set; }
+    private bool _isDrawingStartupCover;
+    private const long AfterBootHintPeriodMs = 5 * 60 * 1000;
     #endregion
 
     #region Widget Properties

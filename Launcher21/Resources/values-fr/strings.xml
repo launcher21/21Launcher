@@ -1588,6 +1588,7 @@
     <string name="loading_settings">Chargement des paramètres…</string>
     <string name="loading_layout">Préparation de l\'interface…</string>
     <string name="loading_pages">Chargement des pages…</string>
+    <string name="loading_after_boot_hint">Votre appareil vient de redémarrer, le lancement prend donc un peu plus de temps. Veuillez patienter un instant.</string>
     <string name="loading_data_apps">Chargement des applications…</string>
     <string name="loading_data_calendar">Chargement de l\'agenda…</string>
     <string name="loading_data_photos">Chargement des photos…</string>

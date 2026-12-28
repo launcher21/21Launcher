@@ -1692,6 +1692,7 @@
     <string name="loading_settings">Loading settings…</string>
     <string name="loading_layout">Preparing interface…</string>
     <string name="loading_pages">Loading pages…</string>
+    <string name="loading_after_boot_hint">Your device has just restarted, so starting takes a little longer. Please wait a moment.</string>
     <string name="loading_data_apps">Loading apps…</string>
     <string name="loading_data_calendar">Loading calendar…</string>
     <string name="loading_data_photos">Loading photos…</string>

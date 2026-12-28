@@ -18,7 +18,7 @@ public partial class MainActivity
     /// objects/GREFs which would push the GREF count over the ~46,800 limit.
     /// </summary>
     /// <param name="isReset">True if this is a reset operation.</param>
-    private async void InitContent(bool isReset = false)
+    private async Task InitContent(bool isReset = false)
     {
         try
         {
@@ -40,6 +40,15 @@ public partial class MainActivity
             }
             else
             {
+                ShowStartupCover();
+
+                // The setup below blocks the UI thread for seconds after a reboot, so draw the status texts first
+                _isDrawingStartupCover = true;
+                await WaitForNextFrameAsync();
+                _isDrawingStartupCover = false;
+                if (IsDestroyed || IsReplaced)
+                    return;
+
                 InitializeBasicUI();
             }
 
@@ -64,12 +73,10 @@ public partial class MainActivity
     }
 
     /// <summary>
-    /// Initializes basic UI components and layout.
-    /// /// </summary>
-    private void InitializeBasicUI()
+    /// Creates the view hierarchy and shows the cover screen with the startup information.
+    /// </summary>
+    private void ShowStartupCover()
     {
-        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-
         SetContentView(Resource.Layout.App_ActivityMain);
         InvalidateMainViewPagerCache();
 
@@ -93,16 +100,36 @@ public partial class MainActivity
             coverScreenVisible = true;
         }
 
-        var settingsStart = stopwatch.ElapsedMilliseconds;
-        UpdateLoadingStatus(Resource.String.loading_settings);
+        UpdateLoadingStatus(Resource.String.loading_layout);
+
+        var hintText = FindViewById<TextView>(Resource.Id.textViewCoverScreenHint);
+        if (hintText is not null && SystemClock.ElapsedRealtime() < AfterBootHintPeriodMs)
+        {
+            hintText.Visibility = ViewStates.Visible;
+        }
+    }
+
+    /// <summary>Completes after the pending view changes have been drawn.</summary>
+    private Task WaitForNextFrameAsync()
+    {
+        if (Window?.DecorView is not { } decorView)
+            return Task.CompletedTask;
+
+        var frameDrawn = new TaskCompletionSource();
+        // The animation callback runs right before drawing, the message posted from it right after
+        decorView.PostOnAnimation(new Java.Lang.Runnable(() => decorView.Post(() => frameDrawn.TrySetResult())));
+        return Task.WhenAny(frameDrawn.Task, Task.Delay(500));
+    }
+
+    /// <summary>
+    /// Initializes basic UI components and layout.
+    /// </summary>
+    private void InitializeBasicUI()
+    {
         SettingsInit();
         Launcher21.Helpers.ScreenTimeScheduler.Reschedule(this);
 
-        var layoutStart = stopwatch.ElapsedMilliseconds;
-        UpdateLoadingStatus(Resource.String.loading_layout);
         SetAppLayout(isReset: true, SettingsChange: true, isInitilize: true);
-
-        stopwatch.Stop();
     }
 
     /// <summary>
@@ -499,6 +526,9 @@ public partial class MainActivity
                         if (stringResId == 0)
                         {
                             statusText.Text = string.Empty;
+                            var hintText = FindViewById<TextView>(Resource.Id.textViewCoverScreenHint);
+                            if (hintText is not null)
+                                hintText.Visibility = ViewStates.Gone;
                             return;
                         }
                         statusText.SetText(stringResId);
@@ -647,6 +677,7 @@ public partial class MainActivity
     {
         var mainFrame = FindViewById<View>(Resource.Id.constraintLayoutMainInner);
         RemovePhotoBehindCover();
+        UpdateLoadingStatus(0);
 
         // Cancel any previous cover-screen fade-out animator so two animators
         // don't fight over coverView.Alpha and the old AnimationEnd callback
