@@ -14,10 +14,10 @@ Die App-Oberfläche gibt es auf Deutsch, Englisch, Niederländisch und Französi
 ## Screenshots
 
 <p align="center">
-  <img src="website/assets/screenshots/home.png" alt="Startseite" width="23%">
-  <img src="website/assets/screenshots/info.png" alt="Info und Kalender" width="23%">
-  <img src="website/assets/screenshots/devices.png" alt="Smart Home" width="23%">
-  <img src="website/assets/screenshots/media.png" alt="Medien" width="23%">
+  <img src="website/assets/screenshots/home.png" alt="Startseite" height="400">
+  <img src="website/assets/screenshots/info.png" alt="Info und Kalender" height="400">
+  <img src="website/assets/screenshots/devices.png" alt="Smart Home" height="400">
+  <img src="website/assets/screenshots/media.png" alt="Medien" height="400">
 </p>
 <p align="center">
   <img src="website/assets/screenshots/tablet-home.jpg" alt="Startseite auf dem Tablet" width="47%">
