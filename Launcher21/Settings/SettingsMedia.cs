@@ -516,50 +516,29 @@ public sealed class MediaSettingsDialog
         UpdateSummaries();
     }
 
-    private void SpotifyClientIdEditClick(object? sender, EventArgs e)
+    private async void SpotifyClientIdEditClick(object? sender, EventArgs e)
     {
         if (_popupDialog is null) return;
-        var res = _context.Resources;
-        string currentKey = SpotifyPlayer.GetSpotifyClientId();
+        var dialogs = new Dialogs(_context);
+        string title = _context.GetString(Resource.String.SettingsSpotifyClientIdTitle);
+        var result = await dialogs.InputBox(
+            title,
+            _context.GetString(Resource.String.SettingsSpotifyClientIdHint),
+            SpotifyPlayer.GetSpotifyClientId(),
+            _context.GetString(Resource.String.SettingsSpotifyClientIdSave),
+            _context.GetString(Resource.String.SettingsSpotifyClientIdClear),
+            "Client-ID",
+            Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextVariationPassword);
+        if (result is null) return;
 
-        var builder = new Android.App.AlertDialog.Builder(_context);
-        builder.SetTitle(res?.GetString(Resource.String.SettingsSpotifyClientIdTitle) ?? "Spotify Client-ID");
-
-        var editText = new Android.Widget.EditText(_context)
+        string entered = result.Trim();
+        if (entered.Length > 0 && entered.Length != 32)
         {
-            Hint = res?.GetString(Resource.String.SettingsSpotifyClientIdHint) ?? "Client-ID",
-            InputType = Android.Text.InputTypes.ClassText | Android.Text.InputTypes.TextVariationPassword,
-        };
-        if (!string.IsNullOrEmpty(currentKey)) editText.Text = currentKey;
-        int padding = (int)(16 * _context.Resources!.DisplayMetrics!.Density);
-        var container = new Android.Widget.FrameLayout(_context);
-        container.SetPadding(padding, padding / 2, padding, 0);
-        container.AddView(editText);
-        builder.SetView(container);
-
-        builder.SetPositiveButton(res?.GetString(Resource.String.SettingsSpotifyClientIdSave) ?? "Speichern", (_, _) =>
-        {
-            string entered = editText.Text?.Trim() ?? "";
-            if (entered.Length > 0 && entered.Length != 32)
-            {
-                new Android.App.AlertDialog.Builder(_context)
-                    .SetMessage(res?.GetString(Resource.String.SettingsSpotifyClientIdInvalid))!
-                    .SetPositiveButton(_context.GetString(Resource.String.OK), (_, _) => { })!
-                    .Show();
-                return;
-            }
-            SpotifyPlayer.SetSpotifyClientId(entered);
-            UpdateSummaries(); _isDirty = true;
-        });
-
-        builder.SetNeutralButton(res?.GetString(Resource.String.SettingsSpotifyClientIdClear) ?? "Löschen", (_, _) =>
-        {
-            SpotifyPlayer.SetSpotifyClientId("");
-            UpdateSummaries(); _isDirty = true;
-        });
-
-        builder.SetNegativeButton(Android.Resource.String.Cancel, (_, _) => { });
-        builder.Show();
+            _ = dialogs.MessageBox(title, _context.GetString(Resource.String.SettingsSpotifyClientIdInvalid), _context.GetString(Resource.String.OK));
+            return;
+        }
+        SpotifyPlayer.SetSpotifyClientId(entered);
+        UpdateSummaries(); _isDirty = true;
     }
 
     private void SpotifyClientIdInfoClick(object? sender, EventArgs e)

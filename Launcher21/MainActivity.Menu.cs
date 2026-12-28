@@ -290,6 +290,7 @@ public partial class MainActivity
             navigationView?.BringToFront();
 
             MenuSetKeepScreenOn(false);
+            MenuUpdateQuickSettingsVisibility();
 
             ImageButton? menuButton = FindViewById<ImageButton>(Resource.Id.imageButtonMenu);
             if (menuButton is not null)

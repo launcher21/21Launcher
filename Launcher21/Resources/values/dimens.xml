@@ -6,4 +6,5 @@
 	<dimen name="fontSizeLarge">26sp</dimen>
 	<dimen name="fontSizeVeryLarge">42sp</dimen>
   <dimen name="fontSizeVeryLargeNotes">100sp</dimen>
+  <dimen name="menuHeight">480dp</dimen>
 </resources>

@@ -49,6 +49,8 @@ public partial class MainActivity : ISensorEventListener2
                 var drawer = FindViewById<AndroidX.DrawerLayout.Widget.DrawerLayout>(Resource.Id.drawerLayoutMain);
                 if (drawer is not null && !drawer.IsDrawerOpen(AndroidX.Core.View.GravityCompat.Start))
                 {
+                    // An edge swipe bypasses ShowHideMenu, so the entry has to be up to date before it starts
+                    MenuUpdateQuickSettingsVisibility();
                     bool lowerHalf = ev.RawY > (Resources?.DisplayMetrics?.HeightPixels ?? int.MaxValue) / 2f;
                     drawer.SetDrawerLockMode(lowerHalf ? AndroidX.DrawerLayout.Widget.DrawerLayout.LockModeLockedClosed : AndroidX.DrawerLayout.Widget.DrawerLayout.LockModeUnlocked);
                 }

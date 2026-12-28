@@ -207,7 +207,15 @@ namespace Launcher21
                 {
                     inputEditText.Hint = hint;
                 }
-                
+
+                if (inputView is LinearLayout inputRow)
+                {
+                    inputRow.SetGravity(GravityFlags.CenterVertical);
+                    // Before the trailing spacer so the button keeps the right margin
+                    inputRow.AddView(CreatePasteButton(inputEditText), inputRow.IndexOfChild(inputEditText) + 1,
+                        new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
+                }
+
                 dialog.SetView(inputView);
 
                 if (!string.IsNullOrWhiteSpace(dialogPositiveBtnLabel))
@@ -279,7 +287,6 @@ namespace Launcher21
                 var layout = new LinearLayout(_context) { Orientation = Android.Widget.Orientation.Vertical };
                 layout.SetPadding(pad * 3 / 2, pad / 2, pad * 3 / 2, 0);
                 var inputs = new EditText[fields.Length];
-                string pasteLabel = _context.Resources?.GetString(Resource.String.Paste) ?? "Paste";
                 for (int i = 0; i < fields.Length; i++)
                 {
                     var label = new TextView(_context) { Text = fields[i].Label };
@@ -289,21 +296,7 @@ namespace Launcher21
                     row.SetGravity(GravityFlags.CenterVertical);
                     inputs[i] = new EditText(_context) { InputType = fields[i].InputType, Text = fields[i].Value ?? string.Empty, Hint = fields[i].Hint };
                     row.AddView(inputs[i], new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f));
-                    var target = inputs[i];
-                    var pasteButton = new ImageButton(_context) { ContentDescription = pasteLabel };
-                    pasteButton.SetImageResource(Resource.Drawable.ContentPaste);
-                    pasteButton.SetBackgroundColor(Color.Transparent);
-                    pasteButton.ImageTintList = Android.Content.Res.ColorStateList.ValueOf(AppLayout.AppStyle.ColorText);
-                    pasteButton.SetPadding(pad / 2, pad / 4, 0, pad / 4);
-                    pasteButton.Click += (_, _) =>
-                    {
-                        if (ReadClipboardText() is { Length: > 0 } clip)
-                        {
-                            target.Text = clip;
-                            target.SetSelection(target.Text?.Length ?? 0);
-                        }
-                    };
-                    row.AddView(pasteButton, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
+                    row.AddView(CreatePasteButton(inputs[i]), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
                     layout.AddView(row);
                 }
                 dialog.SetView(layout);
@@ -345,6 +338,25 @@ namespace Launcher21
             {
                 return Task.FromResult<string[]?>(null);
             }
+        }
+
+        private ImageButton CreatePasteButton(EditText target)
+        {
+            int pad = (int)(16 * (_context.Resources?.DisplayMetrics?.Density ?? 1f));
+            var pasteButton = new ImageButton(_context) { ContentDescription = _context.Resources?.GetString(Resource.String.Paste) ?? "Paste" };
+            pasteButton.SetImageResource(Resource.Drawable.ContentPaste);
+            pasteButton.SetBackgroundColor(Color.Transparent);
+            pasteButton.ImageTintList = Android.Content.Res.ColorStateList.ValueOf(AppLayout.AppStyle.ColorText);
+            pasteButton.SetPadding(pad / 2, pad / 4, 0, pad / 4);
+            pasteButton.Click += (_, _) =>
+            {
+                if (ReadClipboardText() is { Length: > 0 } clip)
+                {
+                    target.Text = clip;
+                    target.SetSelection(target.Text?.Length ?? 0);
+                }
+            };
+            return pasteButton;
         }
 
         private string? ReadClipboardText()
