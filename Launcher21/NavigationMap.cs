@@ -673,7 +673,7 @@ namespace Launcher21
                     try
                     {
                         string appVersion = Microsoft.Maui.ApplicationModel.AppInfo.Current.VersionString;
-                        myOsmMap.Settings.UserAgentString = $"{myOsmMap.Settings.UserAgentString} Launcher21/{appVersion} (+https://github.com/launcher21/Launcher21)";
+                        myOsmMap.Settings.UserAgentString = $"{myOsmMap.Settings.UserAgentString} Launcher21/{appVersion} (+https://github.com/launcher21/21Launcher)";
                     }
                     catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
 

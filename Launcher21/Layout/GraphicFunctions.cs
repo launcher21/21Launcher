@@ -25,7 +25,7 @@ internal static class GraphicFunctions
     // A descriptive User-Agent is required by some image hosts (e.g. Wikimedia answers generic agents with 429).
     private static readonly HttpClient _httpClient = CreateHttpClient();
 
-    internal const string ImageUserAgent = "Launcher21/1.0 (https://github.com/launcher21/Launcher21)";
+    internal const string ImageUserAgent = "Launcher21/1.0 (https://github.com/launcher21/21Launcher)";
 
     private static HttpClient CreateHttpClient()
     {

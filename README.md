@@ -5,7 +5,7 @@
 **The Android launcher with a built-in smart home hub.**
 Home screen, information, media, navigation and device control in one app – clear, customizable and preferably local on your home network.
 
-[![Release](https://img.shields.io/github/v/release/launcher21/Launcher21?include_prereleases&label=Release)](https://github.com/launcher21/Launcher21/releases)
+[![Release](https://img.shields.io/github/v/release/launcher21/21Launcher?include_prereleases&label=Release)](https://github.com/launcher21/21Launcher/releases)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-green.svg)
 
@@ -26,7 +26,7 @@ The app is available in English, German, Dutch and French. See also the [product
 
 | Variant | Source | Differences |
 |---|---|---|
-| **Without Google services** | [GitHub Releases](https://github.com/launcher21/Launcher21/releases) (APK) | OpenStreetMap maps, donations via PayPal |
+| **Without Google services** | [GitHub Releases](https://github.com/launcher21/21Launcher/releases) (APK) | OpenStreetMap maps, donations via PayPal |
 | **Google Play** | *in preparation* | additionally Google Maps / Places, donations via in-app purchase |
 
 Minimum requirement: Android 9 (API 28).
@@ -64,7 +64,7 @@ Releases are built with GitHub Actions: a `v*` tag triggers the [`release.yml`](
 
 ## Contributing
 
-Please report bugs and suggestions as an [issue](https://github.com/launcher21/Launcher21/issues). Pull requests are welcome; project notes (in German) are in [`docs/`](docs/).
+Please report bugs and suggestions as an [issue](https://github.com/launcher21/21Launcher/issues). Pull requests are welcome; project notes (in German) are in [`docs/`](docs/).
 
 ## Support
 

@@ -20,7 +20,7 @@ namespace Launcher21
         static OverpassNearbyService()
         {
             // Nominatim/Overpass usage policies require a User-Agent that identifies the application
-            _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("Launcher21/1.0 (+https://github.com/launcher21/Launcher21)");
+            _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("Launcher21/1.0 (+https://github.com/launcher21/21Launcher)");
         }
 
         /// <summary>

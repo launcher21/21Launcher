@@ -5,7 +5,7 @@
 **Der Android-Launcher mit integrierter Smart-Home-Zentrale.**
 Startbildschirm, Informationen, Medien, Navigation und Gerätesteuerung in einer App – übersichtlich, anpassbar und bevorzugt lokal im Heimnetz.
 
-[![Release](https://img.shields.io/github/v/release/launcher21/Launcher21?include_prereleases&label=Release)](https://github.com/launcher21/Launcher21/releases)
+[![Release](https://img.shields.io/github/v/release/launcher21/21Launcher?include_prereleases&label=Release)](https://github.com/launcher21/21Launcher/releases)
 [![Lizenz: GPL-3.0](https://img.shields.io/badge/Lizenz-GPL--3.0-blue.svg)](LICENSE)
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-green.svg)
 
@@ -26,7 +26,7 @@ Die App-Oberfläche gibt es auf Deutsch, Englisch, Niederländisch und Französi
 
 | Variante | Bezug | Unterschiede |
 |---|---|---|
-| **Ohne Google-Dienste** | [GitHub Releases](https://github.com/launcher21/Launcher21/releases) (APK) | OpenStreetMap-Karten, Spende per PayPal |
+| **Ohne Google-Dienste** | [GitHub Releases](https://github.com/launcher21/21Launcher/releases) (APK) | OpenStreetMap-Karten, Spende per PayPal |
 | **Google Play** | *in Vorbereitung* | zusätzlich Google Maps / Places, Spende per In-App-Kauf |
 
 Mindestvoraussetzung: Android 9 (API 28).
@@ -64,7 +64,7 @@ Releases werden per GitHub Actions gebaut: ein Tag `v*` löst den Workflow [`rel
 
 ## Mitwirken
 
-Fehler und Vorschläge bitte als [Issue](https://github.com/launcher21/Launcher21/issues) melden. Pull Requests sind willkommen; Hinweise zum Projekt stehen unter [`docs/`](docs/).
+Fehler und Vorschläge bitte als [Issue](https://github.com/launcher21/21Launcher/issues) melden. Pull Requests sind willkommen; Hinweise zum Projekt stehen unter [`docs/`](docs/).
 
 ## Unterstützen
 
