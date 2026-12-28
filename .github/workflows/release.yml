@@ -3,6 +3,8 @@ name: Release (without Google services)
 # Trigger: push a tag "v<version>", e.g. v0.9.3-beta.
 # The tag must match ApplicationDisplayVersion in Launcher21.csproj.
 # A manual run (workflow_dispatch) only builds and stores the APK as an artifact.
+# Required secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, PEXELS_API_KEY, HUE_CLIENT_ID, HUE_CLIENT_SECRET.
+# Optional: OPENWEATHERMAP_API_KEY, HERE_API_KEY.
 on:
   push:
     tags: ['v*']
