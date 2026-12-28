@@ -9,7 +9,7 @@ Home screen, information, media, navigation and device control in one app – cl
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-green.svg)
 
-The app is available in English, German, Dutch and French. See also the [product page](website/en/index.html).
+The app is available in English, German, Dutch and French. See also the [product page](website/index.html).
 
 ## Features
 
@@ -72,7 +72,7 @@ Please report bugs and suggestions as an [issue](https://github.com/launcher21/2
 
 ## Legal
 
-- [Legal notice](website/en/legal.html) · [Privacy policy](website/en/privacy.html)
+- [Legal notice](website/legal.html) · [Privacy policy](website/privacy.html)
 - Trademarks and product names (Shelly, Philips Hue, Spotify, Google, Android …) are the property of their respective owners; 21Launcher is not affiliated with these companies.
 
 ## License

@@ -63,12 +63,21 @@ h2 { font-size: 2rem; text-align: center; margin-bottom: 12px; }
     display: flex; gap: 20px; overflow-x: auto; padding: 8px 4px 16px;
     scroll-snap-type: x mandatory;
 }
+.gallery::-webkit-scrollbar { height: 6px; }
+.gallery::-webkit-scrollbar-track { background: transparent; }
+.gallery::-webkit-scrollbar-thumb { background: #333a48; border-radius: 3px; }
+@supports not selector(::-webkit-scrollbar) {
+    .gallery { scrollbar-width: thin; scrollbar-color: #333a48 transparent; }
+}
 .gallery figure { flex: 0 0 auto; width: 240px; scroll-snap-align: center; text-align: center; }
 .gallery img {
     width: 100%; aspect-ratio: 9 / 19.5; object-fit: cover;
     border-radius: 24px; border: 6px solid #2a2f3a; background: var(--card);
 }
 .gallery figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+.gallery.wide { margin-top: 24px; }
+.gallery.wide figure { width: min(480px, 85vw); }
+.gallery.wide img { aspect-ratio: 16 / 10; border-radius: 16px; }
 
 .faq { max-width: 800px; margin: 0 auto; }
 .faq details { background: var(--card); border-radius: 14px; padding: 16px 20px; margin-bottom: 12px; }
@@ -92,6 +101,8 @@ footer a { margin: 0 8px; }
 .btn.secondary { background: var(--card); color: var(--text); border: 1px solid #333a48; }
 .actions { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
 .actions .btn { margin-top: 0; }
+.btn.disabled { opacity: .5; cursor: default; pointer-events: none; }
+.card.disabled { opacity: .5; }
 .support { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 800px; margin: 0 auto; }
 .support .card { text-align: center; }
 .support .btn { margin-top: 16px; }

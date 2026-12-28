@@ -72,7 +72,7 @@ Fehler und Vorschläge bitte als [Issue](https://github.com/launcher21/21Launche
 
 ## Rechtliches
 
-- [Impressum](website/impressum.html) · [Datenschutzerklärung](website/datenschutz.html) · [Privacy Policy (EN)](website/en/privacy.html)
+- [Impressum](website/de/impressum.html) · [Datenschutzerklärung](website/de/datenschutz.html) · [Privacy Policy (EN)](website/privacy.html)
 - Marken- und Produktnamen (Shelly, Philips Hue, Spotify, Google, Android …) sind Eigentum der jeweiligen Rechteinhaber; 21Launcher steht in keiner Verbindung zu diesen Unternehmen.
 
 ## Lizenz

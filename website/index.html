@@ -1,27 +1,34 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>21Launcher – Der Android-Launcher mit Smart-Home-Zentrale</title>
-    <meta name="description" content="21Launcher ist ein moderner Android-Launcher mit integrierter Smart-Home-Steuerung für Shelly, Home Assistant, Matter, WLED, Philips Hue, WiZ und Govee.">
+    <title>21Launcher – The Android launcher with a built-in smart home hub</title>
+    <meta name="description" content="21Launcher is a modern Android launcher with integrated smart home control for Shelly, Home Assistant, Matter, WLED, Philips Hue, WiZ and Govee.">
     <link rel="icon" href="assets/icon.png">
-    <link rel="alternate" hreflang="en" href="en/">
+    <link rel="alternate" hreflang="de" href="https://21launcher.de/de/">
+    <link rel="alternate" hreflang="en" href="https://21launcher.de/">
     <link rel="stylesheet" href="assets/style.css">
+    <script>
+        // German browsers get the German page unless English was chosen explicitly
+        if (/^de\b/i.test(navigator.language) && !location.search.includes('lang=en')) {
+            location.replace('de/index.html' + location.hash);
+        }
+    </script>
 </head>
 <body>
 <header>
     <div class="container">
         <a class="brand" href="#"><img src="assets/icon.png" alt="">21Launcher</a>
         <nav>
-            <a href="#funktionen">Funktionen</a>
+            <a href="#features">Features</a>
             <a href="#screenshots">Screenshots</a>
             <a href="#smarthome">Smart Home</a>
             <a href="#highlights">Highlights</a>
             <a href="#faq">FAQ</a>
             <a href="#download">Download</a>
-            <a href="#unterstuetzen">Unterstützen</a>
-            <a class="lang" href="en/">EN</a>
+            <a href="#support">Support</a>
+            <a class="lang" href="de/index.html">DE</a>
         </nav>
     </div>
 </header>
@@ -29,24 +36,26 @@
 <main>
     <section class="hero">
         <div class="container">
-            <img src="assets/icon.png" alt="21Launcher Icon">
+            <img src="assets/icon.png" alt="21Launcher icon">
             <h1>21Launcher</h1>
-            <p>Der Android-Launcher, der Startbildschirm, Informationen und Smart Home in einer App vereint – übersichtlich, anpassbar und lokal.</p>
-            <a class="btn" href="#download">Jetzt entdecken</a>
+            <p>The Android launcher that combines home screen, information and smart home in one app – clear, customizable and local.</p>
+            <a class="btn" href="#download">Discover now</a>
         </div>
     </section>
 
-    <section id="funktionen" class="alt">
+    <section id="features" class="alt">
         <div class="container">
-            <h2>Funktionen</h2>
-            <p class="lead">Alles Wichtige auf einen Blick – in frei konfigurierbaren Seiten.</p>
+            <h2>Features</h2>
+            <p class="lead">Everything important at a glance – in freely configurable pages.</p>
             <div class="grid">
-                <div class="card"><div class="ico">🏠</div><h3>Startseite</h3><p>Uhr, Wetter und Ihre wichtigsten Apps und Kacheln direkt auf dem Startbildschirm.</p></div>
-                <div class="card"><div class="ico">📅</div><h3>Info &amp; Kalender</h3><p>Termine, Nachrichten und Informationen kompakt zusammengefasst.</p></div>
-                <div class="card"><div class="ico">🎵</div><h3>Medien</h3><p>Musik, Radio und TV schnell erreichbar und steuerbar.</p></div>
-                <div class="card"><div class="ico">🧭</div><h3>Navigation</h3><p>Karten, Routen und Mobilität mit einem Fingertipp.</p></div>
-                <div class="card"><div class="ico">📱</div><h3>Apps</h3><p>Übersichtliche App-Verwaltung mit Funktionsbuttons nach Wahl.</p></div>
-                <div class="card"><div class="ico">🎨</div><h3>Individuelles Design</h3><p>Seiten, Symbole, Farben und Stile frei anpassen – mit modernem Neumorphism-Look.</p></div>
+                <div class="card"><div class="ico">🏠</div><h3>Home</h3><p>Clock, weather and your most important apps and tiles right on the home screen.</p></div>
+                <div class="card"><div class="ico">📅</div><h3>Info &amp; Calendar</h3><p>Appointments, news and information in a compact overview.</p></div>
+                <div class="card"><div class="ico">🎵</div><h3>Media</h3><p>Music, radio and TV within easy reach.</p></div>
+                <div class="card"><div class="ico">🧭</div><h3>Navigation</h3><p>Maps, routes and mobility with a single tap.</p></div>
+                <div class="card"><div class="ico">💡</div><h3>Smart Home</h3><p>Control lights, plugs, thermostats and sensors from different vendors in one place.</p></div>
+
+                <div class="card"><div class="ico">📱</div><h3>Apps</h3><p>Clear app management with function buttons of your choice.</p></div>
+                <div class="card"><div class="ico">🎨</div><h3>Custom design</h3><p>Customize pages, icons, colors and styles – with a modern neumorphic look.</p></div>
             </div>
         </div>
     </section>
@@ -54,21 +63,32 @@
     <section id="screenshots">
         <div class="container">
             <h2>Screenshots</h2>
-            <p class="lead">Ein Blick in die App.</p>
+            <p class="lead">A look inside the app.</p>
             <div class="gallery">
-                <figure><img src="assets/screenshots/home.png" alt="Startseite" loading="lazy"><figcaption>Startseite</figcaption></figure>
-                <figure><img src="assets/screenshots/info.png" alt="Info &amp; Kalender" loading="lazy"><figcaption>Info &amp; Kalender</figcaption></figure>
+                <figure><img src="assets/screenshots/home.png" alt="Home" loading="lazy"><figcaption>Home</figcaption></figure>
+                <figure><img src="assets/screenshots/info.png" alt="Info &amp; Calendar" loading="lazy"><figcaption>Info &amp; Calendar</figcaption></figure>
                 <figure><img src="assets/screenshots/devices.png" alt="Smart Home" loading="lazy"><figcaption>Smart Home</figcaption></figure>
-                <figure><img src="assets/screenshots/device-detail.png" alt="Gerätesteuerung" loading="lazy"><figcaption>Gerätesteuerung</figcaption></figure>
-                <figure><img src="assets/screenshots/settings.png" alt="Einstellungen" loading="lazy"><figcaption>Einstellungen</figcaption></figure>
+                <figure><img src="assets/screenshots/media.png" alt="Media" loading="lazy"><figcaption>Media</figcaption></figure>
+                <figure><img src="assets/screenshots/navigation.png" alt="Navigation" loading="lazy"><figcaption>Navigation</figcaption></figure>
+                <figure><img src="assets/screenshots/theme-light.png" alt="Light theme" loading="lazy"><figcaption>Light theme</figcaption></figure>
+                <figure><img src="assets/screenshots/theme-dark.png" alt="Dark theme" loading="lazy"><figcaption>Dark theme</figcaption></figure>
+                <figure><img src="assets/screenshots/settings.png" alt="Customize theme" loading="lazy"><figcaption>Customize theme</figcaption></figure>
+            </div>
+            <div class="gallery wide">
+                <figure><img src="assets/screenshots/tablet-home.jpg" alt="Home on a tablet" loading="lazy"><figcaption>Home</figcaption></figure>
+                <figure><img src="assets/screenshots/tablet-info.jpg" alt="Info &amp; Calendar on a tablet" loading="lazy"><figcaption>Info &amp; Calendar</figcaption></figure>
+                <figure><img src="assets/screenshots/tablet-devices.jpg" alt="Smart Home on a tablet" loading="lazy"><figcaption>Smart Home</figcaption></figure>
+                <figure><img src="assets/screenshots/tablet-media.jpg" alt="Media on a tablet" loading="lazy"><figcaption>Media</figcaption></figure>
+                <figure><img src="assets/screenshots/tablet-navigation.jpg" alt="Navigation on a tablet" loading="lazy"><figcaption>Navigation</figcaption></figure>
+                <figure><img src="assets/screenshots/tablet-apps.jpg" alt="Apps on a tablet" loading="lazy"><figcaption>Apps</figcaption></figure>
             </div>
         </div>
     </section>
 
     <section id="smarthome" class="alt">
         <div class="container">
-            <h2>Smart Home integriert</h2>
-            <p class="lead">Geräte unterschiedlicher Hersteller einheitlich steuern – direkt aus dem Launcher, ohne Umweg über zusätzliche Apps.</p>
+            <h2>Built-in smart home</h2>
+            <p class="lead">Control devices from different vendors in a unified way – directly from the launcher, no extra apps needed.</p>
             <div class="chips">
                 <span class="chip">Shelly</span>
                 <span class="chip">Home Assistant</span>
@@ -79,46 +99,46 @@
                 <span class="chip">Govee</span>
             </div>
             <div class="grid" style="margin-top:40px">
-                <div class="card"><div class="ico">💡</div><h3>Licht</h3><p>Dimmer, Farbtemperatur und RGB(W)-Farben für Lampen und LED-Streifen.</p></div>
-                <div class="card"><div class="ico">🔌</div><h3>Schalter &amp; Steckdosen</h3><p>Relais und Zwischenstecker inkl. Leistungs- und Energiemessung.</p></div>
-                <div class="card"><div class="ico">🌡️</div><h3>Klima</h3><p>Heizkörperthermostate, Klimageräte, Temperatur-, Feuchte- und Drucksensoren.</p></div>
-                <div class="card"><div class="ico">🚪</div><h3>Sensoren</h3><p>Bewegung, Präsenz, Tür/Fenster, Wasser, Rauch, Helligkeit und Distanz.</p></div>
-                <div class="card"><div class="ico">⚠️</div><h3>Sensorwarnungen</h3><p>Grenzwerte mit Warn- und Alarmstufe inklusive Vorwarnung.</p></div>
-                <div class="card"><div class="ico">🗂️</div><h3>Gruppen &amp; Mehrfachauswahl</h3><p>Mehrere Geräte gemeinsam schalten – mit Gruppen- und Alle-Befehlen.</p></div>
+                <div class="card"><div class="ico">💡</div><h3>Lighting</h3><p>Dimming, color temperature and RGB(W) colors for bulbs and LED strips.</p></div>
+                <div class="card"><div class="ico">🔌</div><h3>Switches &amp; plugs</h3><p>Relays and smart plugs including power and energy metering.</p></div>
+                <div class="card"><div class="ico">🌡️</div><h3>Climate</h3><p>Radiator thermostats, climate devices, temperature, humidity and pressure sensors.</p></div>
+                <div class="card"><div class="ico">🚪</div><h3>Sensors</h3><p>Motion, presence, door/window, flood, smoke, illuminance and distance.</p></div>
+                <div class="card"><div class="ico">⚠️</div><h3>Sensor alerts</h3><p>Thresholds with warning and alarm levels including pre-warning.</p></div>
+                <div class="card"><div class="ico">🗂️</div><h3>Groups &amp; multi-select</h3><p>Switch multiple devices at once – with group and all commands.</p></div>
             </div>
         </div>
     </section>
 
     <section id="highlights">
         <div class="container">
-            <h2>Besondere Funktionen</h2>
-            <p class="lead">Details, die 21Launcher im Alltag besonders praktisch machen.</p>
+            <h2>Special features</h2>
+            <p class="lead">Details that make 21Launcher especially useful every day.</p>
             <div class="features">
-                <div class="feature"><div class="ico">🔍</div><div><h3>Automatische Geräteerkennung</h3><p>Geräte im WLAN werden automatisch gefunden und können direkt Räumen und Standorten zugeordnet werden. Cloud-Dienste lassen sich zusätzlich verbinden, z. B. Shelly Cloud, Govee, SwitchBot, Home Assistant (extern / Nabu Casa) und Philips Hue (Fernzugriff).</p></div></div>
-                <div class="feature"><div class="ico">🎛️</div><div><h3>Kacheln mit Funktionsplätzen</h3><p>Jede Gerätekachel hat einen Hauptbutton, einen linken Button und einen Icon-Button. Funktionen werden automatisch sinnvoll verteilt und lassen sich individuell ändern.</p></div></div>
-                <div class="feature"><div class="ico">🗂️</div><div><h3>Gruppen &amp; Mehrfachauswahl</h3><p>Mehrere Geräte auswählen und gemeinsam schalten oder Gruppen- und Alle-Befehle nutzen.</p><ul><li><b>Schaltverhalten invertieren:</b> Kehrt den Befehl nur bei Gruppen- und Alle-Befehlen um – die Einzelkachel bleibt unverändert.</li><li><b>Bei Mehrfachauswahl berücksichtigen:</b> Ist die Option aus, wird das Gerät komplett von der Mehrfachauswahl ausgeschlossen.</li></ul></div></div>
-                <div class="feature"><div class="ico">⚠️</div><div><h3>Sensorwarnungen</h3><p>Für jeden Sensor lassen sich Min- und Max-Werte festlegen.</p><ul><li><b>Warnung:</b> meldet sich genau beim Erreichen des Grenzwerts.</li><li><b>Alarm:</b> löst beim Grenzwert einen Alarm aus und zeigt bereits vorher eine orange Vorwarnung (innerhalb von 10 % des Bereichs).</li></ul></div></div>
-                <div class="feature"><div class="ico">🔐</div><div><h3>Datenübertragung &amp; Backup</h3><p>Geräte, Zugangsdaten und Einstellungen in einer verschlüsselten Datei auf ein anderes Gerät übertragen. Optional täglich automatisch sichern (7 Tage aufbewahrt), geschützt durch einen Backup-Code.</p></div></div>
-                <div class="feature"><div class="ico">🖥️</div><div><h3>Wanddisplay-Modus</h3><p>Mit Von/Bis-Zeiten schaltet sich der Bildschirm automatisch ein und aus – ideal für ein Tablet an der Wand als Smart-Home-Zentrale.</p></div></div>
+                <div class="feature"><div class="ico">🔍</div><div><h3>Automatic device discovery</h3><p>Devices on your Wi-Fi are found automatically and can be assigned to rooms and locations right away. Cloud services can be connected as well, e.g. Shelly Cloud, Govee, SwitchBot, Home Assistant (external / Nabu Casa) and Philips Hue (remote access).</p></div></div>
+                <div class="feature"><div class="ico">🎛️</div><div><h3>Tiles with function slots</h3><p>Every device tile has a main button, a left button and an icon button. Functions are assigned sensibly by default and can be changed individually.</p></div></div>
+                <div class="feature"><div class="ico">🗂️</div><div><h3>Groups &amp; multi-select</h3><p>Select several devices and switch them together, or use group and all commands.</p><ul><li><b>Invert switching:</b> reverses the command for group and all commands only – the single tile stays unchanged.</li><li><b>Include in multi-select:</b> when disabled, the device is completely excluded from multi-select.</li></ul></div></div>
+                <div class="feature"><div class="ico">⚠️</div><div><h3>Sensor alerts</h3><p>Set min and max values for each sensor.</p><ul><li><b>Warning:</b> triggers exactly when the threshold is reached.</li><li><b>Alarm:</b> triggers an alarm at the threshold and shows an orange pre-warning beforehand (within 10% of the range).</li></ul></div></div>
+                <div class="feature"><div class="ico">🔐</div><div><h3>Transfer &amp; backup</h3><p>Transfer devices, credentials and settings to another device in an encrypted file. Optional automatic daily backup (kept for 7 days), protected by a backup code.</p></div></div>
+                <div class="feature"><div class="ico">🖥️</div><div><h3>Wall display mode</h3><p>With from/to times the screen turns on and off automatically – perfect for a wall-mounted tablet as a smart home hub.</p></div></div>
             </div>
         </div>
     </section>
 
     <section id="faq" class="alt">
         <div class="container">
-            <h2>Häufige Fragen</h2>
-            <p class="lead">Antworten auf die wichtigsten Fragen.</p>
+            <h2>FAQ</h2>
+            <p class="lead">Answers to the most common questions.</p>
             <div class="faq">
-                <details><summary>Welche Android-Version wird benötigt?</summary><p>21Launcher läuft ab Android 9.</p></details>
-                <details><summary>Funktioniert die Steuerung ohne Cloud?</summary><p>Ja. Shelly, WLED, Hue, WiZ, Matter und Home Assistant werden bevorzugt lokal im Heimnetz gesteuert. Cloud-Verbindungen sind optional, z. B. für den Fernzugriff oder Geräte, die nur per Cloud erreichbar sind.</p></details>
-                <details><summary>Wie verbinde ich Home Assistant?</summary><p>Adresse des Home-Assistant-Servers eingeben und ein langlebiges Zugriffstoken hinterlegen (Home Assistant → Profil → Sicherheit). Für den Zugriff von unterwegs wird auch eine externe Adresse bzw. Nabu Casa unterstützt.</p></details>
-                <details><summary>Wie verbinde ich die Shelly Cloud?</summary><p>In der Shelly-App unter Benutzereinstellungen → Autorisierungs-Cloud-Schlüssel den Server und Schlüssel ablesen und in 21Launcher eintragen. Jedes Haus in der Shelly-App hat einen eigenen Schlüssel; mehrere Konten können verbunden werden.</p></details>
-                <details><summary>Woher bekomme ich den SwitchBot-Token?</summary><p>In der SwitchBot-App: Profil → Einstellungen → 10× auf die App-Version tippen → Entwickleroptionen.</p></details>
-                <details><summary>Warum benötigt die App Berechtigungen?</summary><p>Standort für Wetter und Navigation, Kalender für Termine, WLAN-Geräte für die Einbindung von Smart-Home-Geräten, Fotos für die Galerie und Benachrichtigungen für Wecker und Erinnerungen. Alle Berechtigungen können später in den Einstellungen erteilt werden.</p></details>
-                <details><summary>Wie ziehe ich auf ein neues Gerät um?</summary><p>Unter Einstellungen → Datenübertragung eine Übertragungsdatei erstellen. Sie ist verschlüsselt; den angezeigten Code beim Einlesen auf dem Zielgerät eingeben. Verbundene Dienste müssen ggf. neu autorisiert werden.</p></details>
-                <details><summary>Wie schaltet sich der Bildschirm automatisch aus?</summary><p>21Launcher muss dafür einmalig als Geräteverwaltungs-App aktiviert werden: Einstellungen → Sicherheit → Geräteverwaltungs-Apps → 21Launcher. Ohne diese Berechtigung gilt der normale System-Timeout.</p></details>
-                <details><summary>Welche Daten werden erhoben?</summary><p>Keine durch den Entwickler. 21Launcher enthält keine Werbung, kein Tracking und keine Analyse-Werkzeuge; es gibt keinen eigenen Server. Alle Einstellungen und Zugangsdaten bleiben lokal auf dem Gerät. Welche Drittanbieter (z. B. Wetter, Karten, Spotify) bei Nutzung der jeweiligen Funktion kontaktiert werden, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
-                <details><summary>Was kostet 21Launcher?</summary><p>Nichts. 21Launcher ist kostenlos und Open Source. Wer die Weiterentwicklung unterstützen möchte, kann freiwillig <a href="#unterstuetzen">spenden</a> – alle Funktionen stehen unabhängig davon zur Verfügung.</p></details>
+                <details><summary>Which Android version is required?</summary><p>21Launcher runs on Android 9 and later.</p></details>
+                <details><summary>Does it work without the cloud?</summary><p>Yes. Shelly, WLED, Hue, WiZ, Matter and Home Assistant are preferably controlled locally on your home network. Cloud connections are optional, e.g. for remote access or cloud-only devices.</p></details>
+                <details><summary>How do I connect Home Assistant?</summary><p>Enter the address of your Home Assistant server and a long-lived access token (Home Assistant → Profile → Security). External addresses and Nabu Casa are supported for remote access.</p></details>
+                <details><summary>How do I connect Shelly Cloud?</summary><p>In the Shelly app, open user settings → authorization cloud key and copy the server and key into 21Launcher. Each home in the Shelly app has its own key; multiple accounts can be connected.</p></details>
+                <details><summary>Where do I get the SwitchBot token?</summary><p>In the SwitchBot app: Profile → Settings → tap the app version 10 times → Developer options.</p></details>
+                <details><summary>Why does the app need permissions?</summary><p>Location for weather and navigation, calendar for appointments, nearby Wi-Fi devices for smart home integration, photos for the gallery and notifications for alarms and reminders. All permissions can be granted later in the settings.</p></details>
+                <details><summary>How do I move to a new device?</summary><p>Create a transfer file under Settings → Data transfer. It is encrypted; enter the displayed code when importing on the target device. Connected services may need to be re-authorized.</p></details>
+                <details><summary>How does the screen turn off automatically?</summary><p>21Launcher has to be activated once as a device admin app: Settings → Security → Device admin apps → 21Launcher. Without this permission the normal system timeout applies.</p></details>
+                <details><summary>What data is collected?</summary><p>None by the developer. 21Launcher contains no ads, no tracking and no analytics; there is no developer server. All settings and credentials stay on your device. Which third parties (e.g. weather, maps, Spotify) are contacted when you use a feature is listed in the <a href="privacy.html">privacy policy</a>.</p></details>
+                <details><summary>How much does 21Launcher cost?</summary><p>Nothing. 21Launcher is free and open source. If you want to support development you can <a href="#support">donate</a> voluntarily – all features are available regardless.</p></details>
             </div>
         </div>
     </section>
@@ -126,31 +146,31 @@
     <section id="download">
         <div class="container">
             <h2>Download</h2>
-            <p class="lead">21Launcher befindet sich derzeit im Testbetrieb und läuft ab Android 9.</p>
+            <p class="lead">21Launcher is currently in testing and runs on Android 9 and later.</p>
             <div class="actions">
-                <a class="btn" href="https://play.google.com/store/apps/details?id=de.launcher21.launcher21">Bei Google Play</a>
-                <a class="btn secondary" href="https://github.com/launcher21/21Launcher/releases">APK auf GitHub</a>
+                <span class="btn disabled">Coming soon to Google Play</span>
+                <a class="btn secondary" href="https://github.com/launcher21/21Launcher/releases">APK on GitHub</a>
             </div>
-            <p class="note">Die Google-Play-Version enthält Google Maps und die Spende per In-App-Kauf. Die APK von GitHub kommt ohne Google-Dienste aus und nutzt OpenStreetMap.</p>
+            <p class="note">The planned Google Play version includes Google Maps and in-app donations. The APK from GitHub works without Google services and uses OpenStreetMap.</p>
         </div>
     </section>
 
-    <section id="unterstuetzen" class="alt">
+    <section id="support" class="alt">
         <div class="container">
-            <h2>Unterstützen</h2>
-            <p class="lead">21Launcher ist kostenlos, werbefrei und Open Source. Wenn dir die App gefällt, freue ich mich über eine kleine Spende für Serverkosten, Testgeräte und Kaffee.</p>
+            <h2>Support the project</h2>
+            <p class="lead">21Launcher is free, ad-free and open source. If you like the app, a small donation towards server costs, test devices and coffee is much appreciated.</p>
             <div class="support">
-                <div class="card"><div class="ico">▶️</div><h3>In der App</h3><p>In der Google-Play-Version direkt in der App unter Einstellungen → Über 21Launcher → Unterstützen (2 €, 5 € oder 10 €).</p></div>
-                <div class="card"><div class="ico">💙</div><h3>Per PayPal</h3><p>Beliebiger Betrag – ohne Google-Konto.</p><a class="btn" href="https://www.paypal.me/21Launcher">Mit PayPal spenden</a></div>
+                <div class="card disabled"><div class="ico">▶️</div><h3>In the app</h3><p>Coming soon: in the Google Play version directly in the app under Settings → About 21Launcher → Support (€2, €5 or €10).</p></div>
+                <div class="card"><div class="ico">💙</div><h3>Via PayPal</h3><p>Any amount – no Google account required.</p><a class="btn" href="https://www.paypal.me/21Launcher">Donate with PayPal</a></div>
             </div>
-            <p class="note">Spenden sind freiwillig, schalten keine Funktionen frei und begründen keinen Anspruch auf Support. Eine Spendenquittung kann nicht ausgestellt werden. Hinweise zur Verarbeitung von Zahlungsdaten findest du in der <a href="datenschutz.html#spenden">Datenschutzerklärung</a>.</p>
+            <p class="note">Donations are voluntary, do not unlock any features and do not entitle you to support. No donation receipts can be issued. See the <a href="privacy.html#donations">privacy policy</a> for how payment data is handled.</p>
         </div>
     </section>
 </main>
 
 <footer>
     <div class="container">
-        © <span id="y"></span> 21Launcher · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a>
+        © <span id="y"></span> 21Launcher · <a href="legal.html">Legal notice</a> · <a href="privacy.html">Privacy</a>
     </div>
 </footer>
 <script>document.getElementById('y').textContent = new Date().getFullYear();</script>
