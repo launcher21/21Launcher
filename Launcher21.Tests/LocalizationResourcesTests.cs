@@ -69,7 +69,7 @@ public class LocalizationResourcesTests
         Assert.Contains("Mentions légales", notice);
         Assert.Contains("21Launcher", notice);
         Assert.Contains("https://policies.google.com/privacy", google);
-        Assert.Contains("https://www.paypal.com/de/legalhub/privacy-full", donations);
+        Assert.Contains("https://www.paypal.com/fr/legalhub/privacy-full", donations);
     }
 
     [Theory]
@@ -105,7 +105,7 @@ public class LocalizationResourcesTests
         Assert.Contains("Colofon", notice);
         Assert.Contains("21Launcher", notice);
         Assert.Contains("https://policies.google.com/privacy", google);
-        Assert.Contains("https://www.paypal.com/de/legalhub/privacy-full", donations);
+        Assert.Contains("https://www.paypal.com/nl/legalhub/privacy-full", donations);
     }
 
     [Theory]

@@ -340,19 +340,13 @@ namespace Launcher21
                 if (res is null)
                     return;
 
-                int result = await DataPoolApps.CheckAppsStillAvailableAndCategories(true);
-                if (result == 0)
+                // Querying categories for all installed apps takes a moment, keep the UI responsive
+                if (await Task.Run(() => DataPoolApps.CheckAppsStillAvailableAndCategories(true)))
                 {
                     Toast.MakeText(myContext, res.GetString(Resource.String.SettingsAppCategoriesResetMessage), ToastLength.Long)?.Show();
                     isDirty = true;
                 }
-                else if (result == 1)
-                {
-                    Toast.MakeText(myContext, res.GetString(Resource.String.AppsCleanUpMesssage), ToastLength.Long)?.Show();
-                    await new Dialogs(myContext).MessageBox(res.GetString(Resource.String.Connectivity), res.GetString(Resource.String.AppGroupAutoReasignNoConnectionMsg), res.GetString(Resource.String.OK));
-                    isDirty = true;
-                }
-                else if (result == -1)
+                else
                 {
                     Toast.MakeText(myContext, res.GetString(Resource.String.ErrorOccurred), ToastLength.Long)?.Show();
                 }

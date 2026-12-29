@@ -39,14 +39,20 @@
     <ul>
         <li><strong>Weather:</strong> Open-Meteo – coordinates of the selected place or your location</li>
         <li><strong>News:</strong> the RSS feeds you subscribe to (respective provider)</li>
-        <li><strong>Radio:</strong> radio-browser.info (station directory) and the stations' streaming servers</li>
-        <li><strong>TV:</strong> free-TV/IPTV channel list and the channels' streaming servers</li>
+        <li><strong>Radio:</strong> radio-browser.info (station directory), ARD Audiothek (if Germany is selected) and the stations' streaming servers</li>
+        <li><strong>TV:</strong> free-TV/IPTV channel list (GitHub) and the channels' streaming servers</li>
         <li><strong>Wallpapers:</strong> Bing (Microsoft) and Pexels</li>
         <li><strong>Maps, address and nearby search, routing:</strong> OpenStreetMap services (tile servers, Nominatim, Overpass, OSRM/Valhalla, Transitous) – location and search queries</li>
         <li><strong>Google Maps and Google Places</strong> (Google Ireland Limited) – only in the version distributed via Google Play; for the map view and place/address search, location and search queries are transmitted to Google and processed according to the <a href="https://policies.google.com/privacy">Google Privacy Policy</a></li>
         <li><strong>HERE:</strong> optional and only with your own API key</li>
         <li><strong>Spotify:</strong> only if you connect your Spotify account; sign-in takes place directly with Spotify (OAuth), the access token is stored locally</li>
         <li><strong>Smart home cloud services</strong> (Philips Hue, Govee, SwitchBot, tado°, Shelly Cloud, Home Assistant): only if you actively connect the respective service; credentials or tokens are stored locally and transmitted exclusively to that provider</li>
+        <li><strong>Map library:</strong> Leaflet is loaded from unpkg.com when a map is shown</li>
+        <li><strong>Public holidays:</strong> Nager.Date (date.nager.at), only without the calendar permission – your country</li>
+        <li><strong>Web search:</strong> the search engine you select (DuckDuckGo, Bing or Google) – your search queries</li>
+        <li><strong>Matter:</strong> the Distributed Compliance Ledger of the CSA – vendor and product ID of devices being set up</li>
+        <li><strong>WLED effect previews:</strong> GitHub</li>
+        <li><strong>Addresses and photo locations:</strong> the geocoding service of your Android device (usually Google) – coordinates or addresses</li>
     </ul>
     <p>Smart home devices on your local network (e.g. Shelly, WLED, Hue Bridge, Home Assistant, Matter) are addressed directly within your home network, without going through the internet.</p>
     <p>Some of the providers listed are located outside the EU/EEA (in particular the USA). These providers rely on adequacy decisions under Art. 45 GDPR (e.g. the EU-US Data Privacy Framework) or appropriate safeguards under Art. 46 GDPR (standard contractual clauses). The providers' privacy policies are available on their websites.</p>
@@ -64,8 +70,11 @@
         <li><strong>List of installed apps</strong> – to display and launch your apps (launcher function)</li>
         <li><strong>Foreground service</strong> – for media playback in the background</li>
         <li><strong>Battery optimisation exemption</strong> – so that alarms and device updates work reliably</li>
+        <li><strong>Notification access (optional)</strong> – to show indicators on app icons and list your notifications; they are only processed on your device</li>
+        <li><strong>Device administrator (optional)</strong> – only to lock the screen</li>
+        <li><strong>All files access (optional)</strong> – to back up and restore your settings and to manage your photos</li>
     </ul>
-    <p>All permissions serve the app's functionality only. The data processed (e.g. calendar entries, photos, app list) remains on your device and is not transmitted to the developer.</p>
+    <p>All permissions serve the app's functionality only. The data processed (e.g. calendar entries, photos, app list) remains on your device apart from the requests listed in section 4 and is not transmitted to the developer.</p>
 
     <h3>6. Storage and deletion</h3>
     <p>All data stored by the app remains locally on your device. You can remove it at any time by disconnecting individual services in the app, by clearing the app data in the Android settings or by uninstalling the app.</p>
@@ -73,7 +82,7 @@
     <h3 id="donations">7. Donations</h3>
     <p>Donations are voluntary and do not unlock any features.</p>
     <p><strong>Google Play:</strong> If you obtained the app via Google Play, donations are made as in-app purchases via Google Play Billing. Payment is processed by Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland. The developer does not receive any payment data, only a pseudonymised order number and the amount. The <a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies.</p>
-    <p><strong>PayPal:</strong> In the version distributed outside Google Play, donations are made via PayPal.me; when you tap the donate button you leave the app and are redirected to PayPal. Payment is processed by PayPal (Europe) S.à r.l. et Cie, S.C.A., 22–24 Boulevard Royal, L-2449 Luxembourg. The developer receives the donor's name and e-mail address and the amount from PayPal; this data is used solely to process and attribute the donation and to comply with statutory retention obligations, and is not passed on to third parties. The legal basis is Art. 6(1)(b) GDPR. The <a href="https://www.paypal.com/en/legalhub/privacy-full">PayPal Privacy Statement</a> applies.</p>
+    <p><strong>PayPal:</strong> In the version distributed outside Google Play, donations are made via PayPal.me; when you tap the donate button you leave the app and are redirected to PayPal. Payment is processed by PayPal (Europe) S.à r.l. et Cie, S.C.A., 22–24 Boulevard Royal, L-2449 Luxembourg. The developer receives the donor's name and e-mail address and the amount from PayPal; this data is used solely to process and attribute the donation and to comply with statutory retention obligations, and is not passed on to third parties. The legal basis is Art. 6(1)(b) GDPR. The <a href="https://www.paypal.com/ie/legalhub/privacy-full">PayPal Privacy Statement</a> applies.</p>
 
     <h3>8. This website</h3>
     <p>This website uses no cookies, no tracking services and loads no external resources. The website is hosted on GitHub Pages (GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA). When you access it, GitHub processes technically necessary data, in particular your IP address, and stores it for security purposes. The legal basis is Art. 6(1)(f) GDPR (legitimate interest in secure and stable operation). Data may be transferred to the USA; GitHub is certified under the EU-US Data Privacy Framework. The <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> applies.</p>

@@ -83,6 +83,7 @@
     <Compile Include="..\Launcher21\Models\Devices\EnergyFlowData.cs" Link="Devices\EnergyFlowData.cs" />
     <Compile Include="..\Launcher21\Models\Devices\ConsumptionData.cs" Link="Devices\ConsumptionData.cs" />
     <Compile Include="..\Launcher21\Models\Apps\AppGroups.cs" Link="Apps\AppGroups.cs" />
+    <Compile Include="..\Launcher21\Models\Apps\AppCategoryRules.cs" Link="Apps\AppCategoryRules.cs" />
     <Compile Include="..\Launcher21\Models\Apps\CustomAppCategories.cs" Link="Apps\CustomAppCategories.cs" />
     <Compile Include="..\Launcher21\Models\Apps\AppFolders.cs" Link="Apps\AppFolders.cs" />
     <Compile Include="..\Launcher21\Helpers\AlarmSchedule.cs" Link="Helpers\AlarmSchedule.cs" />

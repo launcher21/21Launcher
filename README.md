@@ -9,7 +9,7 @@ Home screen, information, media, navigation and device control in one app – cl
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 ![Android 9+](https://img.shields.io/badge/Android-9%2B-green.svg)
 
-The app is available in English, German, Dutch and French. See also the [product page](website/index.html).
+The app is available in English, German, Dutch and French. See also the [product page](https://21launcher.de/).
 
 ## Screenshots
 
@@ -85,10 +85,13 @@ Please report bugs and suggestions as an [issue](https://github.com/launcher21/2
 
 ## Legal
 
-- [Legal notice](website/legal.html) · [Privacy policy](website/privacy.html)
+- [Legal notice](https://21launcher.de/legal.html) · [Privacy policy](https://21launcher.de/privacy.html)
 - Trademarks and product names (Shelly, Philips Hue, Spotify, Google, Android …) are the property of their respective owners; 21Launcher is not affiliated with these companies.
 
 ## License
 
 21Launcher is free software under the [GNU General Public License v3.0](LICENSE).
 Copyright © 2025–2026 Stefan Vogt.
+
+The copyright holder grants an [additional permission](GPL-linking-exception.txt) under GPL section 7 to combine the app with the Google Maps, Places, Play services and Play Billing libraries.
+Third-party components and fonts are listed with their license texts in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

@@ -184,7 +184,6 @@ namespace Launcher21.Models.Apps
         private static Context? _context;
         private static readonly Lock _lockObject = new();
         private static readonly Android.OS.Handler _mainHandler = new(Android.OS.Looper.MainLooper!);
-        private static readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(10) };
 
         // Dictionary-based category mapping for O(1) lookups
         private static readonly Dictionary<string, CategoryInfo> CategoryMap = new(StringComparer.OrdinalIgnoreCase)
@@ -396,7 +395,103 @@ namespace Launcher21.Models.Apps
             ["com.bumble.app"] = new("dating", false),
 
             // Books & Reference
-            ["com.amazon.kindle"] = new("books_and_reference", true)
+            ["com.amazon.kindle"] = new("books_and_reference", true),
+
+            // Popular apps in Germany, France and the Netherlands
+            ["com.starfinanz.smob.android.sfinanzstatus"] = new("finance", false),
+            ["com.starfinanz.mobile.android.pushtan"] = new("finance", false),
+            ["de.fiduciagad.banking.vr"] = new("finance", false),
+            ["de.fiduciagad.securego.vr"] = new("finance", false),
+            ["de.ingdiba.bankingapp"] = new("finance", false),
+            ["de.commerzbanking.mobil"] = new("finance", false),
+            ["de.postbank.banking"] = new("finance", false),
+            ["de.postbank.bestsign"] = new("finance", false),
+            ["com.dkbcodefactory.banking"] = new("finance", false),
+            ["de.comdirect.app"] = new("finance", false),
+            ["com.db.pwcc.dbmobile"] = new("finance", false),
+            ["de.number26.android"] = new("finance", false),
+            ["de.traderepublic.app"] = new("finance", false),
+            ["com.revolut.revolut"] = new("finance", false),
+            ["com.google.android.apps.walletnfcrel"] = new("finance", false),
+            ["com.ing.mobile"] = new("finance", false),
+            ["nl.rabomobiel"] = new("finance", false),
+            ["com.abnamro.nl.mobile.payments"] = new("finance", false),
+            ["fr.creditagricole.androidapp"] = new("finance", false),
+            ["net.bnpparibas.mescomptes"] = new("finance", false),
+            ["mobi.societegenerale.mobile.lappli"] = new("finance", false),
+            ["com.fullsix.android.labanquepostale.accountaccess"] = new("finance", false),
+            ["com.boursorama.android.clients"] = new("finance", false),
+            ["de.zalando.mobile"] = new("shopping", false),
+            ["de.cellular.ottohybrid"] = new("shopping", false),
+            ["com.lidl.eci.lidlplus"] = new("shopping", false),
+            ["de.rewe.app.mobile"] = new("shopping", false),
+            ["de.edeka.genuss"] = new("shopping", false),
+            ["de.apptiv.business.android.aldi_de"] = new("shopping", false),
+            ["de.penny.app"] = new("shopping", false),
+            ["com.kaufland.Kaufland"] = new("shopping", false),
+            ["de.payback.client.android"] = new("shopping", false),
+            ["de.dm.meindm.android"] = new("shopping", false),
+            ["com.ingka.ikea.app"] = new("shopping", false),
+            ["com.ebay.kleinanzeigen"] = new("shopping", false),
+            ["fr.vinted"] = new("shopping", false),
+            ["com.einnovation.temu"] = new("shopping", false),
+            ["com.zzkko"] = new("shopping", false),
+            ["com.alibaba.aliexpresshd"] = new("shopping", false),
+            ["com.icemobile.albertheijn"] = new("shopping", false),
+            ["com.bol.shop"] = new("shopping", false),
+            ["fr.leboncoin"] = new("shopping", false),
+            ["nl.marktplaats.android"] = new("shopping", false),
+            ["com.yopeso.lieferando"] = new("food_and_drink", false),
+            ["com.ubercab.eats"] = new("food_and_drink", false),
+            ["de.pixelhouse"] = new("food_and_drink", false),
+            ["com.mcdonalds.app"] = new("food_and_drink", false),
+            ["de.hafas.android.db"] = new("travel_and_local", false),
+            ["com.vsct.vsc.mobile.horaireetresa.android"] = new("travel_and_local", false),
+            ["nl.ns.android.activity"] = new("travel_and_local", false),
+            ["de.flixbus.app"] = new("travel_and_local", false),
+            ["com.tripadvisor.tripadvisor"] = new("travel_and_local", false),
+            ["de.mobile.android.app"] = new("auto_and_vehicles", false),
+            ["com.autoscout24"] = new("auto_and_vehicles", false),
+            ["com.zdf.android.mediathek"] = new("entertainment", false),
+            ["de.swr.avp.ard"] = new("entertainment", false),
+            ["de.prosiebensat1digital.seventv"] = new("entertainment", false),
+            ["de.rtli.tvnow"] = new("entertainment", false),
+            ["com.wbd.stream"] = new("entertainment", false),
+            ["fr.francetv.pluzz"] = new("entertainment", false),
+            ["nl.uitzendinggemist"] = new("entertainment", false),
+            ["com.plexapp.android"] = new("entertainment", false),
+            ["org.videolan.vlc"] = new("video_players", false),
+            ["de.ard.audiothek"] = new("music_and_audio", false),
+            ["com.soundcloud.android"] = new("music_and_audio", false),
+            ["deezer.android.app"] = new("music_and_audio", false),
+            ["com.audible.application"] = new("music_and_audio", false),
+            ["de.danoeh.antennapod"] = new("music_and_audio", false),
+            ["de.tagesschau"] = new("news_and_magazines", false),
+            ["de.heute.mobile"] = new("news_and_magazines", false),
+            ["de.spiegel.android.app.spon"] = new("news_and_magazines", false),
+            ["com.netbiscuits.bild.android"] = new("news_and_magazines", false),
+            ["de.zeit.online"] = new("news_and_magazines", false),
+            ["nl.nos.app"] = new("news_and_magazines", false),
+            ["com.lemonde.androidapp"] = new("news_and_magazines", false),
+            ["de.wetteronline.wetterapp"] = new("weather", false),
+            ["com.wetter.androidclient"] = new("weather", false),
+            ["de.dwd.warnapp"] = new("weather", false),
+            ["de.tk.tkapp"] = new("medical", false),
+            ["de.komoot.android"] = new("health_and_fitness", false),
+            ["com.google.android.apps.chromecast.app"] = new("house_and_home", false),
+            ["de.avm.android.smarthome"] = new("house_and_home", false),
+            ["io.homeassistant.companion.android"] = new("house_and_home", false),
+            ["com.govee.home"] = new("house_and_home", false),
+            ["com.wizconnected.wiz2"] = new("house_and_home", false),
+            ["com.xiaomi.smarthome"] = new("house_and_home", false),
+            ["com.tplink.iot"] = new("house_and_home", false),
+            ["com.ikea.tradfri.lighting"] = new("house_and_home", false),
+            ["de.avm.android.fritzapp"] = new("communication", false),
+            ["de.avm.android.myfritz2"] = new("tools", false),
+            ["com.x8bit.bitwarden"] = new("tools", false),
+            ["com.governikus.ausweisapp2"] = new("tools", false),
+            ["de.dhl.paket"] = new("tools", false),
+            ["de.telekom.android.customercenter"] = new("tools", false)
         };
 
         // Optimized category methods using Dictionary
@@ -880,8 +975,7 @@ namespace Launcher21.Models.Apps
                     _isBlocked = false;
                 }
 
-                // Publish the list right away: the online category lookup below can take minutes
-                // after a fresh install. Init publishes again once it has finished.
+                // Publish the list right away; Init publishes again once the categorization below has finished.
                 if (newApps.Count > 0)
                     TriggerInitFinishedEvent();
 
@@ -1231,15 +1325,13 @@ namespace Launcher21.Models.Apps
             }
         }
 
-        public static async Task<int> CheckAppsStillAvailableAndCategories(bool immediately = false)
+        /// <summary>Syncs the list with the installed apps and categorizes apps without category.</summary>
+        /// <param name="reassignAll">Also re-categorizes apps that already have a category.</param>
+        public static async Task<bool> CheckAppsStillAvailableAndCategories(bool reassignAll = false)
         {
             try
             {
-                int retVal = 0;
-                bool doCategoryCheck = false;
                 bool listChanged = false;
-                var storageAppsSettings = new SimpleStorage("Apps");
-                DateTime LastCatCheck = storageAppsSettings.Get("AppLastCategoryCheck", DateTime.MinValue);
 
                 SystemApps = GetAppsFromSystem();
 
@@ -1265,28 +1357,7 @@ namespace Launcher21.Models.Apps
                     }
                 }
 
-                // Check for unset Categories
-                if (immediately || LastCatCheck.AddDays(1) < DateTime.Now)
-                {
-                    doCategoryCheck = true;
-
-                    if (ConnectivityCheck.GetNetworkStatus() != ConnectivityCheck.CurrentNetworkState.WiFi)
-                        doCategoryCheck = false;
-                }
-
-                if (doCategoryCheck && immediately)
-                {
-                    Platform.CurrentActivity?.RunOnUiThread(() =>
-                    {
-                        Toast.MakeText(Android.App.Application.Context, 
-                            Android.App.Application.Context.Resources?.GetString(Resource.String.AppGroupAutoReasignBackgroundMessage), 
-                            ToastLength.Long)?.Show();
-                    });
-                }
-                else
-                {
-                    retVal = 1;
-                }
+                var roleCategories = new Lazy<Dictionary<string, string>>(GetRoleCategories);
 
                 // Check for uninstalled Apps
                 for (int i = Apps!.Count - 1; i >= 0; i--)
@@ -1304,37 +1375,17 @@ namespace Launcher21.Models.Apps
                                 _saveRequired = true;
                             }
                         }
-                        else
+                        else if (reassignAll || Apps[i].Category == "none")
                         {
-                            // Stufe 2+3: Offline – immer für Apps ohne Kategorie
-                            if (Apps[i].Category == "none")
+                            string category = GetAppCategoryOffline(Apps[i].PackageName, roleCategories);
+                            if (category != "none" && category != Apps[i].Category)
                             {
-                                string offlineCategory = GetAppCategoryOffline(Apps[i].PackageName);
-                                if (offlineCategory != "none")
+                                Apps[i].Category = category;
+                                listChanged = true;
+                                lock (_lockObject)
                                 {
-                                    Apps[i].Category = offlineCategory;
-                                    listChanged = true;
-                                    lock (_lockObject)
-                                    {
-                                        _updateLastTime = DateTime.Now;
-                                        _saveRequired = true;
-                                    }
-                                }
-                            }
-
-                            // Stufe 4+5: Online – nur bei WLAN + täglichem Check
-                            if (doCategoryCheck && (immediately || Apps[i].Category == "none"))
-                            {
-                                string onlineCategory = await GetAppCategoryOnlineAsync(Apps[i].PackageName);
-                                if (onlineCategory != "none" && onlineCategory != Apps[i].Category)
-                                {
-                                    Apps[i].Category = onlineCategory;
-                                    listChanged = true;
-                                    lock (_lockObject)
-                                    {
-                                        _updateLastTime = DateTime.Now;
-                                        _saveRequired = true;
-                                    }
+                                    _updateLastTime = DateTime.Now;
+                                    _saveRequired = true;
                                 }
                             }
                         }
@@ -1342,9 +1393,6 @@ namespace Launcher21.Models.Apps
                     catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
                 }
 
-                if (doCategoryCheck && _saveRequired)
-                    storageAppsSettings.Put("AppLastCategoryCheck", DateTime.Today);
-                
                 // ? Thread-Safe: Check _saveRequired under lock before saving
                 bool shouldSave;
                 lock (_lockObject)
@@ -1373,44 +1421,96 @@ namespace Launcher21.Models.Apps
                     }
                 }
 
-                return retVal;
+                return true;
             }
             catch (Exception)
             {
-                return -1;
+                return false;
             }
         }
 
-        // Stufe 2+3: Offline-Kategorisierung (kein Netzwerk nötig)
-        private static string GetAppCategoryOffline(string packageName)
+        // Offline-Kategorisierung ohne Netzwerk, die verlässlichste Quelle zuerst
+        private static string GetAppCategoryOffline(string packageName, Lazy<Dictionary<string, string>> roleCategories)
         {
-            // Stufe 2: Android PackageManager (Category + Permissions)
-            string category = GetCategoryFromPackageManager(packageName);
+            if (DefaultAppConfigs.TryGetValue(packageName, out var config)) return config.Category;
+
+            // Vom Entwickler angegeben (ApplicationInfo.Category, ab API 26)
+            string category = GetCategoryFromApplicationInfo(packageName);
             if (category != "none") return category;
 
-            // Stufe 3: Lokale Heuristik (Package-Name-Muster)
-            return GetCategoryFromHeuristic(packageName);
+            if (roleCategories.Value.TryGetValue(packageName, out var roleCategory)) return roleCategory;
+
+            category = AppCategoryRules.FromPackageName(packageName);
+            if (category != "none") return category;
+
+            return AppCategoryRules.FromPermissions(GetRequestedPermissions(packageName));
         }
 
-        // Stufe 4+5: Online-Kategorisierung (Netzwerk erforderlich)
-        private static async Task<string> GetAppCategoryOnlineAsync(string packageName)
+        // Android weiß, welche Apps Aufgaben wie Browser, E-Mail oder Karten übernehmen können
+        private static Dictionary<string, string> GetRoleCategories()
         {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             try
             {
-                // Stufe 4: F-Droid JSON API
-                string category = await GetCategoryFromFDroid(packageName);
-                if (category != "none") return category;
+                var packageManager = Android.App.Application.Context.PackageManager;
+                if (packageManager is null) return result;
 
-                // Stufe 5: Google Play Store HTML (letzter Ausweg)
-                return await GetCategoryFromGooglePlayWeb(packageName);
+                void Add(string category, IEnumerable<ResolveInfo>? matches)
+                {
+                    foreach (var match in matches ?? [])
+                    {
+                        string? package = match.ActivityInfo?.PackageName ?? match.ServiceInfo?.PackageName;
+                        if (package is not null)
+                            result.TryAdd(package, category);
+                    }
+                }
+
+                void Role(string category, string role) =>
+                    Add(category, packageManager.QueryIntentActivities(
+                        new Intent(Intent.ActionMain).AddCategory("android.intent.category." + role), 0));
+
+                void Handler(string category, string action, string? data = null)
+                {
+                    var intent = new Intent(action);
+                    if (data is not null)
+                        intent.SetData(Android.Net.Uri.Parse(data));
+                    Add(category, packageManager.QueryIntentActivities(intent, PackageInfoFlags.MatchDefaultOnly));
+                }
+
+                // The first entry per package wins, so the more specific roles come first
+                Add("maps_and_navigation", packageManager.QueryIntentServices(
+                    new Intent("androidx.car.app.CarAppService").AddCategory("androidx.car.app.category.NAVIGATION"), 0));
+                Role("maps_and_navigation", "APP_MAPS");
+                Role("communication", "APP_EMAIL");
+                Handler("communication", Intent.ActionSendto, "mailto:");
+                Role("communication", "APP_MESSAGING");
+                Handler("communication", Intent.ActionSendto, "smsto:");
+                Role("communication", "APP_CONTACTS");
+                Handler("communication", Intent.ActionDial);
+                Role("communication", "APP_BROWSER");
+                Add("communication", packageManager.QueryIntentActivities(
+                    new Intent(Intent.ActionView, Android.Net.Uri.Parse("https://example.com")).AddCategory(Intent.CategoryBrowsable),
+                    PackageInfoFlags.MatchAll));
+                Role("productivity", "APP_CALENDAR");
+                Handler("maps_and_navigation", Intent.ActionView, "geo:0,0");
+                Role("photography", "APP_GALLERY");
+                Handler("photography", Android.Provider.MediaStore.ActionImageCapture);
+                Role("tools", "APP_CALCULATOR");
+                Role("tools", "APP_MARKET");
+                Role("tools", "APP_FILES");
+                Handler("tools", Android.Provider.AlarmClock.ActionSetAlarm);
+                Role("weather", "APP_WEATHER");
+                Role("health_and_fitness", "APP_FITNESS");
+                Role("music_and_audio", "APP_MUSIC");
+                Add("music_and_audio", packageManager.QueryIntentServices(
+                    new Intent("android.media.browse.MediaBrowserService"), 0));
             }
-            catch (Exception)
-            {
-                return "none";
-            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+
+            return result;
         }
 
-        private static string GetCategoryFromPackageManager(string appName)
+        private static string GetCategoryFromApplicationInfo(string appName)
         {
             try
             {
@@ -1440,18 +1540,7 @@ namespace Launcher21.Models.Apps
                     _ => "none"
                 };
 
-                if (categoryFromEnum != "none") return categoryFromEnum;
-
-                // Permissions als zusätzliche Kategorie-Hinweise
-                try
-                {
-                    var packageInfo = context.PackageManager.GetPackageInfo(appName, PackageInfoFlags.Permissions);
-                    return GetCategoryFromPermissions(packageInfo?.RequestedPermissions?.ToArray());
-                }
-                catch (Exception)
-                {
-                    return "none";
-                }
+                return categoryFromEnum;
             }
             catch (Exception)
             {
@@ -1459,151 +1548,20 @@ namespace Launcher21.Models.Apps
             }
         }
 
-        private static string GetCategoryFromPermissions(string[]? permissions)
-        {
-            if (permissions is null || permissions.Length == 0) return "none";
-
-            bool Has(string keyword) => permissions.Any(p => p.Contains(keyword, StringComparison.OrdinalIgnoreCase));
-
-            if (Has("CALL_PHONE") || Has("READ_CALL_LOG") || Has("PROCESS_OUTGOING_CALLS")) return "communication";
-            if (Has("SEND_SMS") || Has("RECEIVE_SMS") || Has("READ_SMS")) return "communication";
-            if (Has("READ_CONTACTS") || Has("WRITE_CONTACTS")) return "social";
-            if (Has("BODY_SENSORS") || Has("ACTIVITY_RECOGNITION")) return "health_and_fitness";
-            if (Has("READ_CALENDAR") || Has("WRITE_CALENDAR")) return "productivity";
-            if (Has("RECORD_AUDIO") && Has("CAMERA")) return "video_players";
-            if (Has("RECORD_AUDIO")) return "music_and_audio";
-            if (Has("CAMERA")) return "photography";
-            if (Has("ACCESS_FINE_LOCATION") || Has("ACCESS_COARSE_LOCATION")) return "maps_and_navigation";
-
-            return "none";
-        }
-
-        private static string GetCategoryFromHeuristic(string packageName)
-        {
-            string p = packageName.ToLower();
-
-            bool Has(params string[] keywords) => keywords.Any(p.Contains);
-
-            if (Has("camera", "photo", "gallery", "scanner", "selfie")) return "photography";
-            if (Has("music", "audio", "radio", "podcast", "sound", "tune", "spotify", "player")) return "music_and_audio";
-            if (Has("video", "movie", "stream", "tube", "flix", "netflix", "youtube")) return "video_players";
-            if (Has("game", "chess", "puzzle", "arcade", "casino", "rpg")) return "games";
-            if (Has(".map", "navigation", ".gps", "route", "transit", "uber", "taxi", "maps")) return "maps_and_navigation";
-            if (Has("mail", "email", "gmail", "outlook", "inbox")) return "communication";
-            if (Has("chat", "messenger", ".sms", "dialer", "phone", "whatsapp", "telegram", "signal", "viber")) return "communication";
-            if (Has("news", "magazine", ".rss", "feed", "article", "journal")) return "news_and_magazines";
-            if (Has("weather", "forecast", "meteo")) return "weather";
-            if (Has("bank", "finance", "money", "wallet", "budget", "stock", "invest", "paypal", "pay")) return "finance";
-            if (Has("shop", "store", "market", "amazon", "ebay", "kaufen")) return "shopping";
-            if (Has("health", "fitness", "workout", "gym", ".run", "sport", "training", "diet", "calorie")) return "health_and_fitness";
-            if (Has("calendar", ".note", ".todo", "task", "reminder", "office", ".doc", ".pdf")) return "productivity";
-            if (Has("facebook", "instagram", "twitter", "tiktok", "snapchat", "reddit", "pinterest")) return "social";
-            if (Has("travel", "hotel", "flight", "booking", "airbnb", "trip")) return "travel_and_local";
-            if (Has("food", "recipe", "restaurant", "delivery", "cook", "drink")) return "food_and_drink";
-            if (Has("book", "read", "ebook", "kindle", "library")) return "books_and_reference";
-            if (Has("education", "learn", "school", "study", "language", "course")) return "education";
-            if (Has("smart", ".iot", ".hue", "nest", "thermostat", "homekit")) return "house_and_home";
-            if (Has("setting", ".tool", "util", "manager", "cleaner", "antivir", ".vpn", "backup", "security")) return "tools";
-
-            return "none";
-        }
-
-        // F-Droid Kategorie-Mapping auf unsere internen Kategorien
-        private static readonly Dictionary<string, string> FDroidCategoryMap = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["Connectivity"] = "communication",
-            ["Development"] = "tools",
-            ["Games"] = "games",
-            ["Graphics"] = "photography",
-            ["Internet"] = "communication",
-            ["Money"] = "finance",
-            ["Multimedia"] = "entertainment",
-            ["Navigation"] = "maps_and_navigation",
-            ["Office"] = "productivity",
-            ["Phone & SMS"] = "communication",
-            ["Reading"] = "books_and_reference",
-            ["Science & Education"] = "education",
-            ["Security"] = "tools",
-            ["Sports & Health"] = "health_and_fitness",
-            ["System"] = "tools",
-            ["Theming"] = "personalization",
-            ["Time"] = "productivity",
-            ["Writing"] = "productivity"
-        };
-
-        private static async Task<string> GetCategoryFromFDroid(string packageName)
+        private static string[]? GetRequestedPermissions(string appName)
         {
             try
             {
-                var uri = new Uri($"https://f-droid.org/api/v1/packages/{packageName}");
-                _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Launcher21/1.0");
-
-                var response = await _httpClient.GetAsync(uri);
-                if (!response.IsSuccessStatusCode) return "none";
-
-                var content = await response.Content.ReadAsStringAsync();
-                var json = Newtonsoft.Json.Linq.JObject.Parse(content);
-
-                var categories = json["categories"]?.ToObject<List<string>>();
-                if (categories is null || categories.Count == 0) return "none";
-
-                foreach (var cat in categories)
-                {
-                    if (FDroidCategoryMap.TryGetValue(cat, out string? mapped))
-                        return mapped;
-                }
-
-                return "none";
+                var packageInfo = Android.App.Application.Context.PackageManager?.GetPackageInfo(appName, PackageInfoFlags.Permissions);
+                return packageInfo?.RequestedPermissions?.ToArray();
             }
             catch (Exception)
             {
-                return "none";
+                return null;
             }
         }
 
-        private static async Task<string> GetCategoryFromGooglePlayWeb(string appName)
-        {
-            try
-            {
-                const string GOOGLE_URL = "https://play.google.com/store/apps/details?id=";
-                const string searchStrStart = "\"ANDROID\",\"applicationCategory\":\"";
-                const string searchStrEnd = "\",\"image\"";
-
-                var uri = new Uri($"{GOOGLE_URL}{appName}&hl=en");
-                _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
-
-                var response = await _httpClient.GetAsync(uri);
-                if (!response.IsSuccessStatusCode)
-                    return "tools";
-
-                var content = await response.Content.ReadAsStringAsync();
-                int startPos = content.IndexOf(searchStrStart, StringComparison.Ordinal);
-
-                if (startPos <= 0)
-                    return "tools";
-
-                startPos += searchStrStart.Length;
-                int endPos = content.IndexOf(searchStrEnd, startPos, StringComparison.Ordinal);
-
-                if (endPos <= 1 || endPos - startPos is <= 0 or >= 40)
-                    return "tools";
-
-                string category = content[startPos..endPos].ToLower();
-                
-                // Handle special cases
-                if (category.StartsWith("game_", StringComparison.OrdinalIgnoreCase))
-                    category = "games";
-
-                // Validate category exists in our mapping
-                return GetCategorySortPosition(category) < 100 ? category : "tools";
-            }
-            catch (Exception)
-            {
-                return "tools";
-            }
-        }
-
-        public static bool IsFilePresent(string fileName)
+public static bool IsFilePresent(string fileName)
         {
             string path = Path.Combine(SysEnvironment.GetFolderPath(SysEnvironment.SpecialFolder.ApplicationData), fileName);
             return File.Exists(path);

@@ -1026,7 +1026,7 @@ private static string GetCurrentLanguage()
                 }
 
                 // Build style items per tier
-                // Free (OSM):      1=Standard 2=Satellite 3=Voyager 4=Terrain 5=Light
+                // Free (OSM):      1=Standard 2=Satellite 3=Humanitarian 4=Terrain 5=Light
                 // Standard (HERE): 1=Standard 2=Satellite 3=Reduced 4=Traffic
                 // Premium (Google):
                 //   Toggles:       101=3D  102=Traffic
@@ -1064,7 +1064,7 @@ private static string GetCurrentLanguage()
                     List<(int id, int title)> styleEntries = isStandard
                         ? [(1, Resource.String.MapStyleStandard), (2, Resource.String.MapStyleSatellite),
                            (3, Resource.String.MapStyleReduced), (4, Resource.String.Traffic)]
-                        : [(1, Resource.String.MapStyleStandard), (3, Resource.String.MapStyleVoyager),
+                        : [(1, Resource.String.MapStyleStandard), (3, Resource.String.MapStyleHumanitarian),
                            (4, Resource.String.MapStyleTerrain), (5, Resource.String.MapStyleLight)];
                     foreach (var (id, title) in styleEntries)
                         items.Add(new SimpleSelectionBoxItem(id, context.GetString(title), selected: myMapStyle == id));

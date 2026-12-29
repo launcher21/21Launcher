@@ -79,7 +79,7 @@ public sealed class AboutDialog
         {
             string welcomeText = _context.GetString(Resource.String.WelcomeMessage);
 #if !WITHOUT_GOOGLE
-            welcomeText += _context.GetString(Resource.String.WelcomeMessageGoogleHint);
+            welcomeText += " " + _context.GetString(Resource.String.WelcomeMessageGoogleHint);
 #endif
             projektText.Text = welcomeText;
         }
@@ -102,6 +102,9 @@ public sealed class AboutDialog
 
         if (dialog.FindViewById<LinearLayout>(Resource.Id.linearLayoutAboutFonts) is { } fontContainer)
             AddFontEntries(fontContainer);
+
+        if (dialog.FindViewById<Button>(Resource.Id.buttonAboutLicenses) is { } licensesButton)
+            licensesButton.Click += async (_, _) => await ShowLicenseTextsAsync();
 
         SetupSupportTab(dialog, appName);
 
@@ -241,6 +244,8 @@ public sealed class AboutDialog
         (Resource.String.PermissionNotifications,             Resource.String.PermissionNotificationsMessage),
         (Resource.String.PermissionLauncher,                  Resource.String.PermissionLauncherMessage),
         (Resource.String.PermissionBatteryOptimization,       Resource.String.PermissionBatteryOptimizationMessage),
+        (Resource.String.PermissionCamera,                    Resource.String.PermissionCameraMessage),
+        (Resource.String.PermissionBluetooth,                 Resource.String.PermissionBluetoothMessage),
     ];
 
     private void BuildPermissionList(LinearLayout container)
@@ -464,6 +469,29 @@ public sealed class AboutDialog
 #endif
     }
 
+    private static readonly string[] LicenseAssets =
+        ["third_party_notices.txt", "gpl_linking_exception.txt", "gpl-3.0.txt"];
+
+    private async Task ShowLicenseTextsAsync()
+    {
+        try
+        {
+            string text = await Task.Run(() => string.Join("\n\n\n", LicenseAssets.Select(ReadAsset)));
+            await new Dialogs(_context).MessageBox(
+                _context.GetString(Resource.String.AboutShowLicenses), text, _context.GetString(Resource.String.OK));
+        }
+        catch (Exception ex)
+        {
+            AppLog.Swallowed(ex);
+        }
+    }
+
+    private string ReadAsset(string name)
+    {
+        using var reader = new StreamReader(_context.Assets!.Open(name));
+        return reader.ReadToEnd();
+    }
+
     private void AddLibraryEntries(LinearLayout container)
     {
         var libraries = new List<LibraryInfo>
@@ -472,7 +500,27 @@ public sealed class AboutDialog
                 "Android Color Picker",
                 "Piotr Adamus",
                 "Apache License 2.0",
-                "https://github.com/PiotrAdamus/ColorPicker"),
+                "https://github.com/chiralcode/Android-Color-Picker"),
+            new(
+                ".NET for Android",
+                ".NET Foundation",
+                "MIT License",
+                "https://github.com/dotnet/android"),
+            new(
+                "EmbedIO",
+                "Unosquare, Mario A. Di Vece, Geovanni Perez",
+                "MIT License",
+                "https://github.com/unosquare/embedio"),
+            new(
+                "SWAN",
+                "Unosquare, Mario A. Di Vece, Geovanni Perez",
+                "MIT License",
+                "https://github.com/unosquare/swan"),
+            new(
+                "Bing",
+                "Microsoft",
+                "",
+                "https://www.bing.com"),
             new(
                 "AndroidX Car App",
                 "Android Open Source Project",
@@ -541,10 +589,25 @@ public sealed class AboutDialog
                 "MIT License",
                 "https://github.com/tmds/Tmds.MDns"),
             new(
-                "WLED",
-                "Aircoookie & Contributors",
+                "WLED.NET",
+                "Kevin Smith",
                 "MIT License",
-                "https://github.com/Aircoookie/WLED"),
+                "https://github.com/kevbite/WLED.NET"),
+            new(
+                "ZXing.Net",
+                "Michael Jahn",
+                "Apache License 2.0",
+                "https://github.com/micjahn/ZXing.Net"),
+            new(
+                "ARD Audiothek",
+                "ARD",
+                "",
+                "https://www.ardaudiothek.de"),
+            new(
+                "Nager.Date",
+                "Nager",
+                "",
+                "https://date.nager.at"),
             new(
                 "Free-TV / IPTV",
                 "Free-TV Community",
@@ -561,7 +624,7 @@ public sealed class AboutDialog
                 "ODbL 1.0, Tile Usage Policy",
                 "https://www.openstreetmap.org/copyright"),
             new(
-                "OSM Humanitarian Style (Voyager)",
+                "OSM Humanitarian Style",
                 "Humanitarian OSM Team, OpenStreetMap France",
                 _context.GetString(Resource.String.AboutOsmStyleLicense),
                 "https://www.openstreetmap.fr"),
@@ -651,6 +714,7 @@ public sealed class AboutDialog
         ("Bonbon",                "Ksenia Erulevich",             "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Bonbon"),
         ("Brawler",               "Cyreal",                       "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Brawler"),
         ("Carme",                 "Santiago Orozco",              "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Carme"),
+        ("Caveat",                "Impallari Type",               "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Caveat"),
         ("Cutive Mono",           "Vernon Adams",                 "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Cutive+Mono"),
         ("Dekko",                 "Sorkin Type",                  "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Dekko"),
         ("Didact Gothic",         "Daniel Johnson, Huerta Tipográfica", "SIL Open Font License 1.1", "https://fonts.google.com/specimen/Didact+Gothic"),

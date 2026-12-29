@@ -39,14 +39,20 @@
     <ul>
         <li><strong>Wetter:</strong> Open-Meteo – Übermittlung der Koordinaten des gewählten Ortes bzw. Ihres Standorts</li>
         <li><strong>Nachrichten:</strong> die von Ihnen abonnierten RSS-Feeds (jeweiliger Anbieter)</li>
-        <li><strong>Radio:</strong> radio-browser.info (Senderverzeichnis) sowie die Streaming-Server der Sender</li>
-        <li><strong>TV:</strong> Free-TV/IPTV-Senderliste sowie die Streaming-Server der Sender</li>
+        <li><strong>Radio:</strong> radio-browser.info (Senderverzeichnis), ARD Audiothek (bei Auswahl Deutschland) sowie die Streaming-Server der Sender</li>
+        <li><strong>TV:</strong> Free-TV/IPTV-Senderliste (GitHub) sowie die Streaming-Server der Sender</li>
         <li><strong>Hintergrundbilder:</strong> Bing (Microsoft) und Pexels</li>
         <li><strong>Karten, Adress- und Umgebungssuche, Routing:</strong> OpenStreetMap-Dienste (Kachelserver, Nominatim, Overpass, OSRM/Valhalla, Transitous) – Übermittlung von Standort bzw. Suchanfragen</li>
         <li><strong>Google Maps und Google Places</strong> (Google Ireland Limited) – nur in der über Google Play bezogenen Version; für Kartenansicht, Orts- und Adresssuche werden Standort und Suchanfragen an Google übermittelt und gemäß der <a href="https://policies.google.com/privacy">Datenschutzerklärung von Google</a> verarbeitet</li>
         <li><strong>HERE:</strong> optional und nur mit eigenem API-Schlüssel</li>
         <li><strong>Spotify:</strong> nur wenn Sie Ihr Spotify-Konto verbinden; die Anmeldung erfolgt direkt bei Spotify (OAuth), das Zugriffstoken wird lokal gespeichert</li>
         <li><strong>Smart-Home-Cloud-Dienste</strong> (Philips Hue, Govee, SwitchBot, tado°, Shelly Cloud, Home Assistant): nur wenn Sie den jeweiligen Dienst aktiv verbinden; Zugangsdaten bzw. Token werden lokal gespeichert und ausschließlich an den jeweiligen Anbieter übermittelt</li>
+        <li><strong>Kartenbibliothek:</strong> Leaflet wird beim Anzeigen einer Karte von unpkg.com geladen</li>
+        <li><strong>Feiertage:</strong> Nager.Date (date.nager.at), nur ohne Kalender-Berechtigung – Ihr Land</li>
+        <li><strong>Websuche:</strong> die von Ihnen gewählte Suchmaschine (DuckDuckGo, Bing oder Google) – Ihre Suchanfragen</li>
+        <li><strong>Matter:</strong> Distributed Compliance Ledger der CSA – Hersteller- und Produkt-ID der einzurichtenden Geräte</li>
+        <li><strong>Vorschaubilder der WLED-Effekte:</strong> GitHub</li>
+        <li><strong>Adressen und Foto-Aufnahmeorte:</strong> der Geocoding-Dienst Ihres Android-Geräts (meist Google) – Koordinaten bzw. Adressen</li>
     </ul>
     <p>Smart-Home-Geräte im lokalen Netzwerk (z. B. Shelly, WLED, Hue Bridge, Home Assistant, Matter) werden direkt im Heimnetz angesprochen, ohne Umweg über das Internet.</p>
     <p>Einige der genannten Anbieter haben ihren Sitz außerhalb der EU/des EWR (insbesondere USA). Die Anbieter stützen sich dabei auf Angemessenheitsbeschlüsse gemäß Art. 45 DSGVO (z. B. EU-US Data Privacy Framework) oder geeignete Garantien gemäß Art. 46 DSGVO (Standardvertragsklauseln). Die Datenschutzerklärungen der Anbieter finden Sie auf deren Webseiten.</p>
@@ -64,8 +70,11 @@
         <li><strong>Liste installierter Apps</strong> – zum Anzeigen und Starten Ihrer Apps (Launcher-Funktion)</li>
         <li><strong>Vordergrunddienst</strong> – für die Medienwiedergabe im Hintergrund</li>
         <li><strong>Ausnahme von der Akku-Optimierung</strong> – damit Wecker und Geräteaktualisierungen zuverlässig funktionieren</li>
+        <li><strong>Benachrichtigungszugriff (optional)</strong> – für Indikatoren an App-Symbolen und die Anzeige Ihrer Benachrichtigungen; diese werden nur auf dem Gerät verarbeitet</li>
+        <li><strong>Geräteadministrator (optional)</strong> – nur zum Sperren des Bildschirms</li>
+        <li><strong>Zugriff auf alle Dateien (optional)</strong> – zum Sichern und Wiederherstellen Ihrer Einstellungen und zum Verwalten Ihrer Fotos</li>
     </ul>
-    <p>Alle Berechtigungen dienen ausschließlich dem Funktionsumfang der App. Die dabei verarbeiteten Daten (z. B. Kalendereinträge, Fotos, App-Liste) verbleiben auf Ihrem Gerät und werden nicht an den Entwickler übermittelt.</p>
+    <p>Alle Berechtigungen dienen ausschließlich dem Funktionsumfang der App. Die dabei verarbeiteten Daten (z. B. Kalendereinträge, Fotos, App-Liste) verbleiben – abgesehen von den in Abschnitt 4 genannten Abfragen – auf Ihrem Gerät und werden nicht an den Entwickler übermittelt.</p>
 
     <h3>6. Speicherung und Löschung</h3>
     <p>Alle von der App gespeicherten Daten verbleiben lokal auf Ihrem Gerät. Sie können diese jederzeit durch Trennen einzelner Dienste in der App, durch Löschen der App-Daten in den Android-Einstellungen oder durch Deinstallation vollständig entfernen.</p>

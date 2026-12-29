@@ -12,6 +12,9 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Modified: ported from Java to C# for .NET for Android and adapted for 21Launcher.
+ * Original: https://github.com/chiralcode/Android-Color-Picker
  */
 
 using Android.Content;

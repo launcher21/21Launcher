@@ -53,7 +53,6 @@ namespace Launcher21
         private static readonly string[] FallbackOverpassUrls =
         {
             "https://overpass.private.coffee/api/interpreter",
-            "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
             "https://overpass.kumi.systems/api/interpreter"
         };
 

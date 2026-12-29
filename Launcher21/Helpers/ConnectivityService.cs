@@ -1,81 +1,13 @@
 ﻿using Android.Bluetooth;
 using Android.Content;
-using Android.Net;
 using Android.OS;
 using Java.Util;
 using Launcher21.Helpers;
-using Microsoft.Maui.Networking;
 using System.Buffers;
 using System.Text;
 
 namespace Launcher21.Models
 {
-    public sealed class ConnectivityCheck
-    {
-        public enum CurrentNetworkState
-        {
-            NoNetwork,
-            WiFi,
-            Mobile,
-            None
-        }
-
-        public static CurrentNetworkState GetNetworkStatus()
-        {
-            try
-            {
-                if (Connectivity.NetworkAccess != NetworkAccess.Internet)
-                    return CurrentNetworkState.None;
-
-                if (Android.App.Application.Context
-                    .GetSystemService(Android.Content.Context.ConnectivityService) is not ConnectivityManager connMgr)
-                    return CurrentNetworkState.NoNetwork;
-
-                if (Build.VERSION.SdkInt >= BuildVersionCodes.Q)
-                {
-                    // Modern API (Android 29+)
-                    var activeNetwork = connMgr.ActiveNetwork;
-                    if (activeNetwork is null)
-                        return CurrentNetworkState.NoNetwork;
-
-                    var capabilities = connMgr.GetNetworkCapabilities(activeNetwork);
-                    if (capabilities is null)
-                        return CurrentNetworkState.NoNetwork;
-
-                    if (capabilities.HasTransport(Android.Net.TransportType.Wifi))
-                        return CurrentNetworkState.WiFi;
-                    if (capabilities.HasTransport(Android.Net.TransportType.Cellular))
-                        return CurrentNetworkState.Mobile;
-
-                    return CurrentNetworkState.None;
-                }
-                else
-                {
-                    // Legacy API (Android < 29)
-#pragma warning disable CA1422
-                    var activeNetwork = connMgr.ActiveNetworkInfo;
-                    if (activeNetwork?.IsConnectedOrConnecting != true)
-                        return CurrentNetworkState.NoNetwork;
-
-                    return activeNetwork.Type switch
-                    {
-                        ConnectivityType.Wifi => CurrentNetworkState.WiFi,
-                        ConnectivityType.Mobile => CurrentNetworkState.Mobile,
-                        _ => CurrentNetworkState.None
-                    };
-#pragma warning restore CA1422
-                }
-            }
-            catch (Exception)
-            {
-                return CurrentNetworkState.None;
-            }
-        }
-
-        public static bool GetIsInternetConnected() => 
-            Connectivity.NetworkAccess == NetworkAccess.Internet;
-    }
-
     public sealed class ModuleBluetooth : IDisposable
     {
         // From: https://stackoverflow.com/questions/51493042/bluetooth-connection-between-xamarin-android-and-uwp/51589235#51589235

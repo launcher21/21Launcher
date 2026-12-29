@@ -206,6 +206,21 @@
                     android:text="@string/AboutOpenSource"
                     android:textColor="@android:color/white"
                     android:layout_marginBottom="12dp"/>
+                <!-- Eigener Container: verhindert, dass der Button per layout_weight Restplatz füllt -->
+                <LinearLayout
+                    android:orientation="vertical"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp">
+                    <Button
+                        android:id="@+id/buttonAboutLicenses"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:minHeight="0dp"
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
+                        android:text="@string/AboutShowLicenses"/>
+                </LinearLayout>
                 <!-- Library entries container -->
                 <LinearLayout
                     android:id="@+id/linearLayoutAboutLibraries"
