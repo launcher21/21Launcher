@@ -87,6 +87,13 @@ h2 { font-size: 2rem; text-align: center; margin-bottom: 12px; }
 .faq summary::after { content: "+"; position: absolute; right: 0; color: var(--accent); font-size: 1.3rem; line-height: 1; }
 .faq details[open] summary::after { content: "\2212"; }
 .faq details p { color: var(--muted); margin-top: 10px; }
+.faq ul, .faq ol { color: var(--muted); margin: 8px 0 0 20px; }
+.faq li { margin-top: 4px; }
+.faq code { overflow-wrap: anywhere; }
+.faq h2 { font-size: 1.3rem; text-align: left; margin: 32px 0 14px; }
+.faq + .actions { margin-top: 24px; }
+.page-title { font-size: 2rem; text-align: center; margin-bottom: 12px; }
+nav a[aria-current] { color: var(--text); }
 
 .feature { display: grid; grid-template-columns: 56px 1fr; gap: 16px; background: var(--card); border-radius: var(--radius); padding: 24px; }
 .feature .ico { font-size: 2rem; }
@@ -99,7 +106,6 @@ h2 { font-size: 2rem; text-align: center; margin-bottom: 12px; }
 footer { padding: 32px 0; text-align: center; color: var(--muted); font-size: .9rem; border-top: 1px solid #252a35; }
 footer a { margin: 0 8px; }
 
-.btn.secondary { background: var(--card); color: var(--text); border: 1px solid #333a48; }
 .actions { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
 .actions .btn { margin-top: 0; }
 .btn.disabled { opacity: .5; cursor: default; pointer-events: none; }

@@ -54,8 +54,8 @@
             <a href="#screenshots">Screenshots</a>
             <a href="#smarthome">Smart Home</a>
             <a href="#highlights">Highlights</a>
-            <a href="#faq">FAQ</a>
             <a href="#download">Download</a>
+            <a href="faq.html">FAQ</a>
             <a href="#support">Support</a>
             <a class="lang" href="de/index.html">DE</a>
         </nav>
@@ -68,7 +68,7 @@
             <img src="assets/icon.png" alt="21Launcher icon">
             <h1>21Launcher</h1>
             <p>The Android launcher that combines home screen, information and smart home in one app – clear, customizable and local.</p>
-            <a class="btn" href="#download">Discover now</a>
+            <a class="btn" href="#download">Download</a>
         </div>
     </section>
 
@@ -153,34 +153,31 @@
         </div>
     </section>
 
-    <section id="faq" class="alt">
-        <div class="container">
-            <h2>FAQ</h2>
-            <p class="lead">Answers to the most common questions.</p>
-            <div class="faq">
-                <details><summary>Which Android version is required?</summary><p>21Launcher runs on Android 9 and later.</p></details>
-                <details><summary>Does it work without the cloud?</summary><p>Yes. Shelly, WLED, Hue, WiZ, Matter and Home Assistant are preferably controlled locally on your home network. Cloud connections are optional, e.g. for remote access or cloud-only devices.</p></details>
-                <details><summary>How do I connect Home Assistant?</summary><p>Enter the address of your Home Assistant server and a long-lived access token (Home Assistant → Profile → Security). External addresses and Nabu Casa are supported for remote access.</p></details>
-                <details><summary>How do I connect Shelly Cloud?</summary><p>In the Shelly app, open user settings → authorization cloud key and copy the server and key into 21Launcher. Each home in the Shelly app has its own key; multiple accounts can be connected.</p></details>
-                <details><summary>Where do I get the SwitchBot token?</summary><p>In the SwitchBot app: Profile → Settings → tap the app version 10 times → Developer options.</p></details>
-                <details><summary>Why does the app need permissions?</summary><p>Location for weather and navigation, calendar for appointments, nearby Wi-Fi devices for smart home integration, photos for the gallery and notifications for alarms and reminders. All permissions can be granted later in the settings.</p></details>
-                <details><summary>How do I move to a new device?</summary><p>Create a transfer file under Settings → Data transfer. It is encrypted; enter the displayed code when importing on the target device. Connected services may need to be re-authorized.</p></details>
-                <details><summary>How does the screen turn off automatically?</summary><p>21Launcher has to be activated once as a device admin app: Settings → Security → Device admin apps → 21Launcher. Without this permission the normal system timeout applies.</p></details>
-                <details><summary>What data is collected?</summary><p>None by the developer. 21Launcher contains no ads, no tracking and no analytics; there is no developer server. All settings and credentials stay on your device. Which third parties (e.g. weather, maps, Spotify) are contacted when you use a feature is listed in the <a href="privacy.html">privacy policy</a>.</p></details>
-                <details><summary>How much does 21Launcher cost?</summary><p>Nothing. 21Launcher is free and open source. If you want to support development you can <a href="#support">donate</a> voluntarily – all features are available regardless.</p></details>
-            </div>
-        </div>
-    </section>
-
-    <section id="download">
+    <section id="download" class="alt">
         <div class="container">
             <h2>Download</h2>
             <p class="lead">21Launcher is currently in testing and runs on Android 9 and later.</p>
             <div class="actions">
                 <span class="btn disabled">Coming soon to Google Play</span>
-                <a class="btn secondary" href="https://github.com/launcher21/21Launcher/releases">APK on GitHub</a>
+                <a class="btn" href="https://github.com/launcher21/21Launcher/releases">APK on GitHub</a>
             </div>
             <p class="note">The planned Google Play version includes Google Maps and in-app donations. The APK from GitHub works without Google services and uses OpenStreetMap.</p>
+        </div>
+    </section>
+
+    <section id="faq">
+        <div class="container">
+            <h2>FAQ</h2>
+            <p class="lead">The most important answers up front.</p>
+            <div class="faq">
+                <details><summary>Which Android version is required?</summary><p>21Launcher runs on Android 9 and later.</p></details>
+                <details><summary>What data is collected?</summary><p>None by the developer. 21Launcher contains no ads, no tracking and no analytics; there is no developer server. All settings and credentials stay on your device. Which third parties (e.g. weather, maps, Spotify) are contacted when you use a feature is listed in the <a href="privacy.html">privacy policy</a>.</p></details>
+                <details><summary>Why does the app need permissions?</summary><p>Location for weather and navigation, calendar for appointments, nearby devices (Wi-Fi and Bluetooth) for smart home devices, camera for scanning Matter QR codes, photos for the gallery, and notifications and alarms for alarm clock and timer. All permissions can also be granted later; without them only the respective feature is missing.</p></details>
+                <details><summary>How much does 21Launcher cost?</summary><p>Nothing. 21Launcher is free and open source. If you want to support development you can <a href="#support">donate</a> voluntarily – all features are available regardless.</p></details>
+            </div>
+            <div class="actions">
+                <a class="btn" href="faq.html">View all questions</a>
+            </div>
         </div>
     </section>
 

@@ -48,8 +48,8 @@
             <a href="#screenshots">Screenshots</a>
             <a href="#smarthome">Smart Home</a>
             <a href="#highlights">Highlights</a>
-            <a href="#faq">FAQ</a>
             <a href="#download">Download</a>
+            <a href="faq.html">FAQ</a>
             <a href="#unterstuetzen">Unterstützen</a>
             <a class="lang" href="../index.html?lang=en">EN</a>
         </nav>
@@ -62,7 +62,7 @@
             <img src="../assets/icon.png" alt="21Launcher Icon">
             <h1>21Launcher</h1>
             <p>Der Android-Launcher, der Startbildschirm, Informationen und Smart Home in einer App vereint – übersichtlich, anpassbar und lokal.</p>
-            <a class="btn" href="#download">Jetzt entdecken</a>
+            <a class="btn" href="#download">Zum Download</a>
         </div>
     </section>
 
@@ -147,34 +147,31 @@
         </div>
     </section>
 
-    <section id="faq" class="alt">
-        <div class="container">
-            <h2>Häufige Fragen</h2>
-            <p class="lead">Antworten auf die wichtigsten Fragen.</p>
-            <div class="faq">
-                <details><summary>Welche Android-Version wird benötigt?</summary><p>21Launcher läuft ab Android 9.</p></details>
-                <details><summary>Funktioniert die Steuerung ohne Cloud?</summary><p>Ja. Shelly, WLED, Hue, WiZ, Matter und Home Assistant werden bevorzugt lokal im Heimnetz gesteuert. Cloud-Verbindungen sind optional, z. B. für den Fernzugriff oder Geräte, die nur per Cloud erreichbar sind.</p></details>
-                <details><summary>Wie verbinde ich Home Assistant?</summary><p>Adresse des Home-Assistant-Servers eingeben und ein langlebiges Zugriffstoken hinterlegen (Home Assistant → Profil → Sicherheit). Für den Zugriff von unterwegs wird auch eine externe Adresse bzw. Nabu Casa unterstützt.</p></details>
-                <details><summary>Wie verbinde ich die Shelly Cloud?</summary><p>In der Shelly-App unter Benutzereinstellungen → Autorisierungs-Cloud-Schlüssel den Server und Schlüssel ablesen und in 21Launcher eintragen. Jedes Haus in der Shelly-App hat einen eigenen Schlüssel; mehrere Konten können verbunden werden.</p></details>
-                <details><summary>Woher bekomme ich den SwitchBot-Token?</summary><p>In der SwitchBot-App: Profil → Einstellungen → 10× auf die App-Version tippen → Entwickleroptionen.</p></details>
-                <details><summary>Warum benötigt die App Berechtigungen?</summary><p>Standort für Wetter und Navigation, Kalender für Termine, WLAN-Geräte für die Einbindung von Smart-Home-Geräten, Fotos für die Galerie und Benachrichtigungen für Wecker und Erinnerungen. Alle Berechtigungen können später in den Einstellungen erteilt werden.</p></details>
-                <details><summary>Wie ziehe ich auf ein neues Gerät um?</summary><p>Unter Einstellungen → Datenübertragung eine Übertragungsdatei erstellen. Sie ist verschlüsselt; den angezeigten Code beim Einlesen auf dem Zielgerät eingeben. Verbundene Dienste müssen ggf. neu autorisiert werden.</p></details>
-                <details><summary>Wie schaltet sich der Bildschirm automatisch aus?</summary><p>21Launcher muss dafür einmalig als Geräteverwaltungs-App aktiviert werden: Einstellungen → Sicherheit → Geräteverwaltungs-Apps → 21Launcher. Ohne diese Berechtigung gilt der normale System-Timeout.</p></details>
-                <details><summary>Welche Daten werden erhoben?</summary><p>Keine durch den Entwickler. 21Launcher enthält keine Werbung, kein Tracking und keine Analyse-Werkzeuge; es gibt keinen eigenen Server. Alle Einstellungen und Zugangsdaten bleiben lokal auf dem Gerät. Welche Drittanbieter (z. B. Wetter, Karten, Spotify) bei Nutzung der jeweiligen Funktion kontaktiert werden, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
-                <details><summary>Was kostet 21Launcher?</summary><p>Nichts. 21Launcher ist kostenlos und Open Source. Wer die Weiterentwicklung unterstützen möchte, kann freiwillig <a href="#unterstuetzen">spenden</a> – alle Funktionen stehen unabhängig davon zur Verfügung.</p></details>
-            </div>
-        </div>
-    </section>
-
-    <section id="download">
+    <section id="download" class="alt">
         <div class="container">
             <h2>Download</h2>
             <p class="lead">21Launcher befindet sich derzeit im Testbetrieb und läuft ab Android 9.</p>
             <div class="actions">
                 <span class="btn disabled">Demnächst bei Google Play</span>
-                <a class="btn secondary" href="https://github.com/launcher21/21Launcher/releases">APK auf GitHub</a>
+                <a class="btn" href="https://github.com/launcher21/21Launcher/releases">APK auf GitHub</a>
             </div>
             <p class="note">Die geplante Google-Play-Version enthält Google Maps und die Spende per In-App-Kauf. Die APK von GitHub kommt ohne Google-Dienste aus und nutzt OpenStreetMap.</p>
+        </div>
+    </section>
+
+    <section id="faq">
+        <div class="container">
+            <h2>Häufige Fragen</h2>
+            <p class="lead">Die wichtigsten Antworten vorab.</p>
+            <div class="faq">
+                <details><summary>Welche Android-Version wird benötigt?</summary><p>21Launcher läuft ab Android 9.</p></details>
+                <details><summary>Welche Daten werden erhoben?</summary><p>Keine durch den Entwickler. 21Launcher enthält keine Werbung, kein Tracking und keine Analyse-Werkzeuge; es gibt keinen eigenen Server. Alle Einstellungen und Zugangsdaten bleiben lokal auf dem Gerät. Welche Drittanbieter (z. B. Wetter, Karten, Spotify) bei Nutzung der jeweiligen Funktion kontaktiert werden, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
+                <details><summary>Warum benötigt die App Berechtigungen?</summary><p>Standort für Wetter und Navigation, Kalender für Termine, Geräte in der Nähe (WLAN und Bluetooth) für Smart-Home-Geräte, Kamera zum Scannen von Matter-QR-Codes, Fotos für die Galerie sowie Benachrichtigungen und Alarme für Wecker und Timer. Alle Berechtigungen können auch später erteilt werden; ohne sie fehlt nur die jeweilige Funktion.</p></details>
+                <details><summary>Was kostet 21Launcher?</summary><p>Nichts. 21Launcher ist kostenlos und Open Source. Wer die Weiterentwicklung unterstützen möchte, kann freiwillig <a href="#unterstuetzen">spenden</a> – alle Funktionen stehen unabhängig davon zur Verfügung.</p></details>
+            </div>
+            <div class="actions">
+                <a class="btn" href="faq.html">Alle Fragen ansehen</a>
+            </div>
         </div>
     </section>
 

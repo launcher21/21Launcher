@@ -11,6 +11,16 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://21launcher.de/"/>
     </url>
     <url>
+        <loc>https://21launcher.de/faq.html</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://21launcher.de/de/faq.html"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://21launcher.de/faq.html"/>
+    </url>
+    <url>
+        <loc>https://21launcher.de/de/faq.html</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://21launcher.de/de/faq.html"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://21launcher.de/faq.html"/>
+    </url>
+    <url>
         <loc>https://21launcher.de/legal.html</loc>
         <xhtml:link rel="alternate" hreflang="de" href="https://21launcher.de/de/impressum.html"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://21launcher.de/legal.html"/>

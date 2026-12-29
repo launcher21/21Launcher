@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Frequently asked questions – 21Launcher</title>
+    <meta name="description" content="Frequently asked questions about 21Launcher: permissions, layout, widgets, connecting smart home devices and data transfer.">
+    <link rel="icon" href="assets/icon.png">
+    <link rel="canonical" href="https://21launcher.de/faq.html">
+    <link rel="alternate" hreflang="de" href="https://21launcher.de/de/faq.html">
+    <link rel="alternate" hreflang="en" href="https://21launcher.de/faq.html">
+    <link rel="alternate" hreflang="x-default" href="https://21launcher.de/faq.html">
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header>
+    <div class="container">
+        <a class="brand" href="index.html?lang=en"><img src="assets/icon.png" alt="">21Launcher</a>
+        <nav>
+            <a href="index.html?lang=en#features">Features</a>
+            <a href="index.html?lang=en#screenshots">Screenshots</a>
+            <a href="index.html?lang=en#smarthome">Smart Home</a>
+            <a href="index.html?lang=en#highlights">Highlights</a>
+            <a href="index.html?lang=en#download">Download</a>
+            <a href="faq.html" aria-current="page">FAQ</a>
+            <a href="index.html?lang=en#support">Support</a>
+            <a class="lang" href="de/faq.html">DE</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section>
+        <div class="container">
+            <h1 class="page-title">Frequently asked questions</h1>
+            <p class="lead">Answers about setup, usage and smart home.</p>
+            <div class="faq">
+                <h2>General</h2>
+                <details><summary>Which Android version is required?</summary><p>21Launcher runs on Android 9 and later.</p></details>
+                <details><summary>What data is collected?</summary><p>None by the developer. 21Launcher contains no ads, no tracking and no analytics; there is no developer server. All settings and credentials stay on your device. Which third parties (e.g. weather, maps, Spotify) are contacted when you use a feature is listed in the <a href="privacy.html">privacy policy</a>.</p></details>
+                <details><summary>Why does the app need permissions?</summary><p>Location for weather and navigation, calendar for appointments, nearby devices (Wi-Fi and Bluetooth) for smart home devices, camera for scanning Matter QR codes, photos for the gallery, and notifications and alarms for alarm clock and timer. All permissions can also be granted later; without them only the respective feature is missing.</p></details>
+                <details><summary>How much does 21Launcher cost?</summary><p>Nothing. 21Launcher is free and open source. If you want to support development you can <a href="index.html?lang=en#support">donate</a> voluntarily – all features are available regardless.</p></details>
+                <h2>Layout &amp; screen</h2>
+                <details><summary>How can I change the layout?</summary><p>Open the menu by swiping from the left edge (upper half of the screen) or with the menu button. Then under Settings → General:</p><ul><li><b>Customize theme:</b> light, dark or automatic, background (color, style or photo), accent color, font, spacing, rounded corners, tile style, system bars and menu button.</li><li><b>Pages:</b> reorder and hide pages, change title and icon, and set 1 to 5 widgets per page. Empty slots are filled with “+”.</li></ul></details>
+                <details><summary>How can I change the widget (page) settings?</summary><p>There are three ways:</p><ul><li>long-press the page icon in the bottom bar,</li><li>choose “Current widget” in the menu, or</li><li>tap the gear next to the widget under Settings → General → Pages.</li></ul></details>
+                <details><summary>How can I keep the screen on?</summary><p>Enable “Never dim the screen” in the menu, or set a time range under Settings → General → Screen (0 to 0 = always). To protect the battery this only applies while plugged in by default; alternatively you can set a minimum battery level. The screen stays on while 21Launcher is shown.</p></details>
+                <details><summary>How does the screen turn off automatically?</summary><p>With the time range under Settings → General → Screen the screen turns on at the start and off at the end once the device is not in use. 21Launcher has to be activated once as a device admin app: Android settings → Security → Device admin apps → 21Launcher. Without this permission the normal system timeout applies. “Turn off screen” in the menu switches it off immediately.</p></details>
+                <h2>Widgets &amp; content</h2>
+                <details><summary>How can I influence the news sources?</summary><p>In the settings of the “Weather, news &amp; calendar” widget you can choose the country (determines the sources, the device region by default), the sections and the number of articles. The news in the slideshow of “Time, status &amp; info” has its own section selection. Individual sources cannot currently be added or hidden.</p></details>
+                <details><summary>Why are my own photos not shown?</summary><ul><li>The photos permission must be granted for <b>all</b> photos, not only selected ones.</li><li>“Show camera photos” only shows the camera folder. For screenshots, downloads or messenger pictures also enable “Show other photos” (off by default).</li><li>If “Show only favorites” is active, only photos marked as favorites appear.</li></ul></details>
+                <details><summary>How can I group apps?</summary><p>Long-press an app and drag it onto another one to create a folder. Just drag more apps into it. Folders can be renamed and dissolved. You can also assign apps to categories: long-press an app, tap the category button and pick a category or create a new one.</p></details>
+                <details><summary>How are apps assigned to categories?</summary><p>Automatically and entirely offline – nothing is looked up on the internet. Known apps, the Android category declared by the app developer, the app's system role (e.g. browser, email, maps, gallery), the package name and permissions are evaluated. Every assignment can be changed; “Reset app categories” in the “Apps &amp; websites” settings restores the automatic assignment.</p></details>
+                <details><summary>How can I set an alarm, stopwatch or timer?</summary><p>Tap the clock in the “Time, status &amp; info” widget. “Alarm &amp; Timer” offers three alarms (Mon–Sun, Mon–Fri, Sat–Sun), a timer and a stopwatch. Alarms need the notification and alarm permissions. If you prefer the system clock, enable “Tapping the clock opens the default alarm app” in the widget settings.</p></details>
+                <details><summary>How is the location for the weather determined?</summary><p>By the location of the device. Without location permission the last known location is used, otherwise a default location matching the device region. You can choose Open-Meteo or OpenWeatherMap (with your own API key) as data source.</p></details>
+                <details><summary>Why doesn't the calendar show my appointments?</summary><ul><li>The calendar permission must be granted – without it only public holidays are shown.</li><li>The calendar (Google, Outlook etc.) must be synced in Android.</li><li>Monthly calendar or appointments must be enabled in the “Weather, news &amp; calendar” widget settings.</li><li>Appointments outside the default time range (3 months back, 12 months ahead) are not loaded.</li></ul></details>
+                <details><summary>How can I choose which radio/TV stations are shown?</summary><p>In the settings of the “Photos, radio &amp; TV” widget:</p><ul><li><b>Radio → Sources:</b> public broadcasters (ARD), top private stations, live radio (by country) or add your own stations manually.</li><li><b>TV:</b> enable Live TV and choose the country.</li><li>Mark your favorite stations with the star; the favorites button then shows only those.</li></ul></details>
+                <details><summary>How can I connect Spotify?</summary><p>You need the Spotify app and a Spotify Premium account (required by Spotify for your own client ID).</p><ol><li>Create an app at <a href="https://developer.spotify.com/dashboard">developer.spotify.com/dashboard</a>.</li><li>Enter <code>http://127.0.0.1:8888/callback</code> as redirect URI.</li><li>Copy the client ID.</li><li>In 21Launcher, enter the client ID under “Photos, radio &amp; TV” → Spotify and choose “Connect”.</li></ol></details>
+                <details><summary>How can I choose the map service?</summary><p>In the “Navigation” widget settings under “Navigation service”: OpenStreetMap (default, free) or HERE with your own API key from developer.here.com (free tier).</p></details>
+                <h2>Smart home</h2>
+                <details><summary>How do I add smart home devices?</summary><p>Open the device search with “+” in the “Devices” widget. Under “Local services” select the systems and tap “Start search”; under “Cloud services” you can connect accounts. Shelly, WLED, WiZ and Govee can also be added manually by IP address. Existing connections are edited under “Manage connections” in the widget settings.</p></details>
+                <details><summary>How do I connect Home Assistant?</summary><p>Choose “Connect Home Assistant” in the device search and select the server found or enter its address. Sign in via browser or with a long-lived access token (Home Assistant → Profile → Security). For remote access use “Home Assistant (remote / Nabu Casa)” under “Cloud services”.</p></details>
+                <details><summary>How do I connect Shelly Cloud?</summary><p>In the Shelly app, open user settings → authorization cloud key and enter the server and key in 21Launcher under “Cloud services” → Shelly Cloud. Each home in the Shelly app has its own key; multiple accounts can be connected. On your home network Shelly devices are also found without the cloud.</p></details>
+                <details><summary>How do I connect SwitchBot?</summary><p>In the SwitchBot app, go to Profile → Settings, tap the app version 10 times and copy the token and client secret from the developer options. Enter both in 21Launcher under “Cloud services” → SwitchBot. Bluetooth devices require a SwitchBot hub for this.</p></details>
+                <details><summary>How do I connect Philips Hue?</summary><p>Search for Philips Hue under “Local services”, then press the link button on the Hue Bridge. For remote access use “Philips Hue (remote access)” under “Cloud services” and sign in via browser.</p></details>
+                <details><summary>How do I connect tado°?</summary><p>Choose tado° under “Cloud services”, sign in via browser and confirm the device code shown.</p></details>
+                <details><summary>How do I connect Govee lights?</summary><p>Enable “LAN Control” for each device in the Govee Home app, then search for Govee under “Local services”. Alternatively use Govee Cloud with an API key, which you request in the Govee Home app under Profile → Settings and receive by email.</p></details>
+                <details><summary>How do I connect WiZ lights?</summary><p>Enable “Local communication” in the WiZ app, then search for WiZ under “Local services”.</p></details>
+                <details><summary>How do I connect WLED lights?</summary><p>Search for WLED under “Local services” or add the device manually by IP address. The light must be on the same network.</p></details>
+                <details><summary>How do I connect solar inverters?</summary><p>Search for Solarman inverters under “Local services” (Deye microinverters such as SUN600/800/2000G3, read-only). At night the inverter provides no data; some logger versions block the required port 8899. Alternatively, a device that measures the production (e.g. a smart plug on a balcony solar system) can be set to “Show as solar generator” in its device settings.</p></details>
+                <details><summary>How do I connect Matter devices?</summary><p>Under “Local services” → “Matter devices” search for devices, scan the QR code or enter the 11 or 21 digit code. New devices need the Wi-Fi password and Bluetooth; Thread devices also need a Thread border router. Devices already set up in another app have to be shared from there first.</p></details>
+                <details><summary>Does it work without the cloud?</summary><p>Yes. Shelly, WLED, Hue, WiZ, Govee (LAN), Matter, Solarman and Home Assistant are preferably controlled locally on your home network. Cloud connections are optional, e.g. for remote access or for cloud-only systems (SwitchBot, tado°).</p></details>
+                <details><summary>How does the smart home overview work?</summary><p>The “Devices” widget offers an “Overview” tab and further tabs by category or by room/group. The overview shows a floor plan: via ⋮ → “Configure location” → Floor plans choose up to three plans or use your own images, and place devices, sensors or groups on them with ⋮ → “Add point”. Multiple locations are supported.</p></details>
+                <details><summary>How can I configure the status tile?</summary><p>In the overview, ⋮ → “Configure location” → Status tile lets you show, hide and position it. Under “Configure displayed values” (also via the gear on the tile) you choose the values: open windows/doors, motion, alarms, warnings, battery alerts, lights on, switches on, devices offline and individual sensors. “Include in overview status” in the device settings defines whether a device is counted.</p></details>
+                <h2>Moving &amp; transfer</h2>
+                <details><summary>How do I move to a new device?</summary><p>Under Settings → General → Data transfer:</p><ul><li><b>Via Wi-Fi:</b> choose “Receive from another device” on the new device and “Send to another device” on the old one, then enter the code shown.</li><li><b>Via file:</b> create an encrypted transfer file and import it on the new device with the code shown.</li></ul><p>Connected services may need to be authorized again. There is also an optional daily backup, restored with “Restore backup”.</p></details>
+                <details><summary>How can I copy the settings to another device?</summary><p>Also with data transfer. You can choose what is transferred: “Devices” (devices, rooms, groups, locations and credentials) and/or “Settings and layout”. Only the selected sections are replaced on the target device; the source device stays unchanged.</p></details>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        © <span id="y"></span> 21Launcher · <a href="legal.html">Legal notice</a> · <a href="privacy.html">Privacy</a>
+    </div>
+</footer>
+<script>document.getElementById('y').textContent = new Date().getFullYear();</script>
+</body>
+</html>
