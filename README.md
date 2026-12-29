@@ -14,14 +14,14 @@ The app is available in English, German, Dutch and French. See also the [product
 ## Screenshots
 
 <p align="center">
-  <img src="website/assets/screenshots/home.png" alt="Home screen" height="400">
-  <img src="website/assets/screenshots/info.png" alt="Info and calendar" height="400">
-  <img src="website/assets/screenshots/devices.png" alt="Smart home" height="400">
-  <img src="website/assets/screenshots/media.png" alt="Media" height="400">
+  <img src="website/assets/screenshots/home.webp" alt="Home screen" height="400">
+  <img src="website/assets/screenshots/info.webp" alt="Info and calendar" height="400">
+  <img src="website/assets/screenshots/devices.webp" alt="Smart home" height="400">
+  <img src="website/assets/screenshots/media.webp" alt="Media" height="400">
 </p>
 <p align="center">
-  <img src="website/assets/screenshots/tablet-home.jpg" alt="Home screen on a tablet" width="47%">
-  <img src="website/assets/screenshots/tablet-devices.jpg" alt="Smart home on a tablet" width="47%">
+  <img src="website/assets/screenshots/tablet-home.webp" alt="Home screen on a tablet" width="47%">
+  <img src="website/assets/screenshots/tablet-devices.webp" alt="Smart home on a tablet" width="47%">
 </p>
 
 ## Features

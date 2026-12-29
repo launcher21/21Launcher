@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://21launcher.de/</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://21launcher.de/de/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://21launcher.de/"/>
+    </url>
+    <url>
+        <loc>https://21launcher.de/de/</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://21launcher.de/de/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://21launcher.de/"/>
+    </url>
+    <url>
+        <loc>https://21launcher.de/legal.html</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://21launcher.de/de/impressum.html"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://21launcher.de/legal.html"/>
+    </url>
+    <url>
+        <loc>https://21launcher.de/de/impressum.html</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://21launcher.de/de/impressum.html"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://21launcher.de/legal.html"/>
+    </url>
+    <url>
+        <loc>https://21launcher.de/privacy.html</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://21launcher.de/de/datenschutz.html"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://21launcher.de/privacy.html"/>
+    </url>
+    <url>
+        <loc>https://21launcher.de/de/datenschutz.html</loc>
+        <xhtml:link rel="alternate" hreflang="de" href="https://21launcher.de/de/datenschutz.html"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://21launcher.de/privacy.html"/>
+    </url>
+</urlset>
