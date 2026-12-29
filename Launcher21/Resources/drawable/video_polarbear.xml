@@ -1,1 +1,30 @@
-<!-- drawable/video_polarbear.xml --><vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="24dp" android:width="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#000000" android:fillType="evenOdd" android:pathData="M3,11C3,8.5 5,7.5 8,7.5L14,7.5C15.5,7.5 16.5,8 17,9L19,7.8L19.3,7L20,7.3L20.2,8C21,8.3 21.6,9.2 22,10.2L22,11C21.5,11.6 20.5,11.8 19.5,11.6L18,12.5C17.6,13.5 17.5,14 17.5,14.5L18,18L18.5,18.5L18.5,19L16,19L15.8,15C14,15.5 10,15.5 8.5,15L8,19L5.5,19L5.5,18.5L6,18L5.5,15.5C4,15 3,13.5 3,11ZM20.3,9.2A0.4,0.4 0 1,0 21.1,9.2A0.4,0.4 0 1,0 20.3,9.2Z" /><path android:fillColor="#000000" android:pathData="M2,4.5C5,2.5 8,5.5 11,3.5C14,1.5 17,4.5 20,2.5L20,3.7C17,5.7 14,2.7 11,4.7C8,6.7 5,3.7 2,5.7Z" /></vector>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Polar lights: aurora curtain above mountains. Tinted by the tile, so only shape and alpha matter. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M3,6.5V11.7M5.6,4.5V10.5M8.2,5.1V11.1M10.8,6.5V12.7M13.4,5.1V11.5M16,3.1V9.7M18.6,2.9V8.5M21.2,4.5V10.1"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="2.5"
+                android:endX="0"
+                android:endY="12.5"
+                android:startColor="#26000000"
+                android:endColor="#FF000000" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#000000"
+        android:pathData="M1,21.5L7,15.3L10,18.3L15,13.9L23,21.5Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M1.8,2.8a0.7,0.7 0,1 0,1.4 0a0.7,0.7 0,1 0,-1.4 0ZM10.6,2.2a0.6,0.6 0,1 0,1.2 0a0.6,0.6 0,1 0,-1.2 0ZM21.2,14a0.6,0.6 0,1 0,1.2 0a0.6,0.6 0,1 0,-1.2 0Z" />
+</vector>

@@ -399,6 +399,7 @@ namespace Launcher21
             ConfigureCardView(vh);
             ConfigureHeader(vh, newsItem);
             ConfigureContent(vh, newsItem);
+            ConfigureAttribution(vh, newsItem);
             ConfigureImage(vh, newsItem);
         }
 
@@ -465,6 +466,21 @@ namespace Launcher21
                 ? $"{newsItem.PubDate:d} {newsItem.PubDate:t}"
                 : $"{newsItem.Source} - {newsItem.PubDate:d} {newsItem.PubDate:t}";
             vh.Info.SetPadding(0, 0, (AppLayout.AppSize?.LayoutBaseSize ?? 10) / 2, 0);
+        }
+
+        private void ConfigureAttribution(NewsViewHolder vh, News newsItem)
+        {
+            // With the text area visible, the info line already names the source
+            if (!JustImageHeader || string.IsNullOrWhiteSpace(newsItem.Source))
+            {
+                vh.Attribution.Visibility = ViewStates.Gone;
+                return;
+            }
+
+            var context = vh.Attribution.Context!;
+            vh.Attribution.Text = string.Format(context.GetString(Resource.String.NewsAttribution) ?? "Source: {0}", newsItem.Source);
+            vh.Attribution.LayoutParameters!.Height = (int)(_cardSize.CardHeight * 0.05);
+            vh.Attribution.Visibility = ViewStates.Visible;
         }
 
         private void ConfigureImage(NewsViewHolder vh, News newsItem)
@@ -592,6 +608,7 @@ namespace Launcher21
         public TextView Header { get; }
         public TextView Content { get; }
         public TextView Info { get; }
+        public TextView Attribution { get; }
 
         public NewsViewHolder(View itemView, Action<int> listener) : base(itemView)
         {
@@ -604,7 +621,8 @@ namespace Launcher21
             Header = itemView.FindViewById<TextView>(Resource.Id.textViewNewsHeader)!;
             Content = itemView.FindViewById<TextView>(Resource.Id.textViewNewsContent)!;
             Info = itemView.FindViewById<TextView>(Resource.Id.textViewNewsInfo)!;
-            
+            Attribution = itemView.FindViewById<TextView>(Resource.Id.textViewNewsAttribution)!;
+
             itemView.Click += (sender, e) => listener(LayoutPosition);
         }
     }

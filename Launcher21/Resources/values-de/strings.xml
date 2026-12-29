@@ -2182,6 +2182,7 @@
   <string name="WebsiteCount">{0} Website(s)</string>
   <string name="HumidityShort">rF</string>
   <string name="PhotoAttribution">Foto von {0} / Pexels</string>
+    <string name="NewsAttribution">Quelle: {0}</string>
   <string name="LayoutLoading">Wird geladen…</string>
   <string name="LayoutInfoShelly">Shelly-Info</string>
   <string name="LayoutInfoHue">Philips-Hue-Info</string>

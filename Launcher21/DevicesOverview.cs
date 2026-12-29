@@ -1966,7 +1966,10 @@ public sealed partial class DevicesOverview : Fragment
 
         public Action<bool>? DragStateChanged { get; set; }
 
-        public override int ItemCount => Math.Max(_floorPlans.Count, 1);
+        public override int ItemCount => PageIndexes.Count;
+
+        // Only changed image slots are stored; the first image is always shown (default if not changed)
+        private List<int> PageIndexes => _floorPlans.Select(f => f.PageIndex).Append(0).Distinct().Order().ToList();
 
         public FloorPlanAdapter(Context context, List<FloorPlanConfig> floorPlans, List<DeviceMapPoint> points, 
             AndroidX.Fragment.App.FragmentManager fragmentManager)
@@ -2076,14 +2079,14 @@ public sealed partial class DevicesOverview : Fragment
             _boundViewHolders.Add(new WeakReference<FloorPlanViewHolder>(vh));
             vh.SetAnimationsPaused(_animationsPaused);
 
-            var config = position < _floorPlans.Count 
-                ? _floorPlans[position] 
-                : new FloorPlanConfig { PageIndex = position, ImageSource = "deviceoverviewhouse01" };
-            
-            var pagePoints = _points.Where(p => p.PageIndex == position).ToList();
-            
+            int pageIndex = PageIndexes[position];
+            var config = _floorPlans.FirstOrDefault(f => f.PageIndex == pageIndex)
+                ?? new FloorPlanConfig { PageIndex = pageIndex, ImageSource = "deviceoverviewhouse01" };
+
+            var pagePoints = _points.Where(p => p.PageIndex == pageIndex).ToList();
+
             vh.Bind(_context, config, pagePoints, _addMode, _fragmentManager,
-                (point) => PointClicked?.Invoke(this, (point, position)),
+                (point) => PointClicked?.Invoke(this, (point, pageIndex)),
                 (mapPoint) => PointRemoved?.Invoke(this, mapPoint),
                 (mapPoint) => PointMoved?.Invoke(this, mapPoint),
                 DragStateChanged);

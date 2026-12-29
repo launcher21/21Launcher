@@ -69,8 +69,9 @@ namespace Launcher21
                     _                       => await _googleFallback.GetRoute(location, destination, travelMode, departureTime, arrivalTime),
                 };
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                global::Launcher21.AppLog.Swallowed(ex);
                 return "";
             }
         }

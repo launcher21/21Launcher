@@ -1771,6 +1771,7 @@
     <string name="WebsiteCount">{0} website(s)</string>
     <string name="HumidityShort">RV</string>
     <string name="PhotoAttribution">Foto van {0} / Pexels</string>
+        <string name="NewsAttribution">Bron: {0}</string>
     <string name="LayoutLoading">Laden…</string>
     <string name="LayoutInfoShelly">Shelly-info</string>
     <string name="LayoutInfoHue">Philips Hue-info</string>

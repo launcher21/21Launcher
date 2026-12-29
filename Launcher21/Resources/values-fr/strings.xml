@@ -1714,6 +1714,7 @@
     <string name="WebsiteCount">{0} site(s) web</string>
     <string name="HumidityShort">HR</string>
     <string name="PhotoAttribution">Photo de {0} / Pexels</string>
+        <string name="NewsAttribution">Source : {0}</string>
     <string name="LayoutLoading">Chargement…</string>
     <string name="LayoutInfoShelly">Infos Shelly</string>
     <string name="LayoutInfoHue">Infos Philips Hue</string>

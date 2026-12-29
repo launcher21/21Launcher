@@ -859,7 +859,9 @@ namespace Launcher21
                 if (myLocList is null)
                     return;
 
-                myLocList.Insert(0, location.Replace("|", "") + "|" + Coordinates.Latitude + "|" + Coordinates.Longitude);
+                myLocList.Insert(0, string.Join('|', location.Replace("|", ""),
+                    Coordinates.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    Coordinates.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)));
 
 
                 if (mySettings.Get("NavigationRouteSortAlphabetical", false))
@@ -897,9 +899,10 @@ namespace Launcher21
                     if (myLocList[i].IndexOf(location) == 0)
                     {
                         var myValues = myLocList[i].Split("|");
+                        // Older entries may contain a decimal comma
                         LatLng myLocation = new LatLng(
-                            Convert.ToDouble(myValues[1], System.Globalization.CultureInfo.InvariantCulture),
-                            Convert.ToDouble(myValues[2], System.Globalization.CultureInfo.InvariantCulture));
+                            Convert.ToDouble(myValues[1].Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture),
+                            Convert.ToDouble(myValues[2].Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture));
                         return myLocation;
                     }
                 }
@@ -1538,8 +1541,9 @@ namespace Launcher21
 
                 CheckButtonEnable();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                global::Launcher21.AppLog.Swallowed(ex);
                 SetRouteInfoText(Resources?.GetString(Resource.String.MapRouteSearchNoResult) ?? "Fehler bei der Routensuche");
             }
             finally

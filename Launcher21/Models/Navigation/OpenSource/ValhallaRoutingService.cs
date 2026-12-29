@@ -45,6 +45,7 @@ namespace Launcher21
                 string json = JsonConvert.SerializeObject(requestBody);
                 using var content = new StringContent(json, Encoding.UTF8, "application/json");
                 var response = await _httpClient.PostAsync(BaseUrl, content);
+                response.EnsureSuccessStatusCode();
                 string responseJson = await response.Content.ReadAsStringAsync();
 
                 var valhalla = JsonConvert.DeserializeObject<ValhallaResponse>(responseJson);
@@ -54,8 +55,9 @@ namespace Launcher21
                 var parserDirection = ConvertToParserDirection(valhalla, travelMode, language);
                 return JsonConvert.SerializeObject(parserDirection);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                global::Launcher21.AppLog.Swallowed(ex);
                 return "";
             }
         }

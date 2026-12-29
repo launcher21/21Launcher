@@ -59,8 +59,9 @@ namespace Launcher21
                 var parserDirection = ConvertToParserDirection(osrmResponse, travelMode, language);
                 return JsonConvert.SerializeObject(parserDirection);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                global::Launcher21.AppLog.Swallowed(ex);
                 return "";
             }
         }
