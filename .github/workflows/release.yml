@@ -112,7 +112,7 @@ jobs:
         run: |
           src=$(find Launcher21/bin/$CONFIGURATION -name '*-Signed.apk' | head -n 1)
           if [[ -z "$src" ]]; then echo "::error::No signed APK found."; exit 1; fi
-          name="21Launcher-${{ steps.version.outputs.display }}-withoutgoogle.apk"
+          name="21Launcher-${{ steps.version.outputs.display }}-googlefree.apk"
           mkdir -p dist && cp "$src" "dist/$name"
           (cd dist && sha256sum "$name" > "$name.sha256")
           echo "path=dist/$name" >> "$GITHUB_OUTPUT"
@@ -120,7 +120,7 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: 21Launcher-${{ steps.version.outputs.display }}-withoutgoogle
+          name: 21Launcher-${{ steps.version.outputs.display }}-googlefree
           path: dist/*
           if-no-files-found: error
 

@@ -1,0 +1,11 @@
+{
+    "video_aquarium": { "titles": { "en": "Aquarium", "de": "Aquarium", "fr": "Aquarium", "nl": "Aquarium" } },
+    "video_aquarium2": { "icon": "video_aquarium", "titles": { "en": "Aquarium 2", "de": "Aquarium 2", "fr": "Aquarium 2", "nl": "Aquarium 2" } },
+    "video_beach": { "titles": { "en": "Beach", "de": "Strand", "fr": "Plage", "nl": "Strand" } },
+    "video_fireplace": { "titles": { "en": "Fireplace", "de": "Kaminfeuer", "fr": "Cheminée", "nl": "Haardvuur" } },
+    "video_forest": { "titles": { "en": "Forest", "de": "Wald", "fr": "Forêt", "nl": "Bos" } },
+    "video_polarlights": { "icon": "video_polarbear", "titles": { "en": "Polar Lights", "de": "Polarlichter", "fr": "Aurores boréales", "nl": "Poollicht" } },
+    "video_rain": { "titles": { "en": "Rain", "de": "Regen", "fr": "Pluie", "nl": "Regen" } },
+    "video_snow": { "titles": { "en": "Snow", "de": "Schnee", "fr": "Neige", "nl": "Sneeuw" } },
+    "video_waterfall": { "titles": { "en": "Waterfall", "de": "Wasserfall", "fr": "Cascade", "nl": "Waterval" } }
+}

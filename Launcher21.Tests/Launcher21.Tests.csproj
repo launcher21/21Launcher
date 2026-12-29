@@ -46,6 +46,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Launcher21\Models\Media\RelaxVideoStore.cs" Link="Media\RelaxVideoStore.cs" />
     <Compile Include="..\Launcher21\Helpers\NavigationDistanceFormatter.cs" Link="Navigation\NavigationDistanceFormatter.cs" />
     <Compile Include="..\Launcher21\Helpers\NavigationTimeFormatter.cs" Link="Navigation\NavigationTimeFormatter.cs" />
     <Compile Include="..\Launcher21\Helpers\TemperatureDisplayFormatter.cs" Link="Devices\TemperatureDisplayFormatter.cs" />

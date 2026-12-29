@@ -344,7 +344,8 @@ public static class DataPoolMedia
             }
 
             var newStations = await ReadData(DataFileName, DoReset);
-            SyncDefaultVideoStations(newStations);
+            await RefreshRelaxVideoList(forceRefresh);
+            SyncVideoStations(newStations);
             newStations = await CheckSpotifyPlaylists(newStations);
 
             // Load radio/ARD stations - only force a re-fetch from API if RadioBrowserService
@@ -635,7 +636,8 @@ public static class DataPoolMedia
                 int resID = Android.App.Application.Context.Resources!
                     .GetIdentifier(resourceName, "drawable", Android.App.Application.Context.PackageName);
 
-                Drawable? myDrawable = Android.App.Application.Context.GetDrawable(resID);
+                // New videos from the website have no app drawable
+                Drawable? myDrawable = resID == 0 ? null : Android.App.Application.Context.GetDrawable(resID);
 
                 if (myDrawable is not null)
                 {
@@ -1064,8 +1066,7 @@ public static class DataPoolMedia
             if (resetToDefault || !IsFilePresent(fileName))
             {
                 var stations = new List<MediaStation>();
-                // TV stations now loaded dynamically from FreeTVService in LoadStations
-                stations.AddRange(GetDefaultStationsVideo());
+                // TV stations now loaded dynamically from FreeTVService, relax videos from the website list
                 //stations.AddRange(GetDefaultStationsRadio());
 
                 await SaveData(fileName, stations);
@@ -1282,6 +1283,18 @@ public static class DataPoolMedia
         }
     }
 
+    private static RelaxVideoStore? _relaxVideos;
+
+    public static RelaxVideoStore RelaxVideos => _relaxVideos ??= new(
+        IOPath.Combine(Android.App.Application.Context.NoBackupFilesDir!.AbsolutePath, "videos"),
+        new HttpClient(new Xamarin.Android.Net.AndroidMessageHandler { ReadTimeout = TimeSpan.FromSeconds(30) })
+        {
+            Timeout = TimeSpan.FromSeconds(30)
+        });
+
+    public static string? GetRelaxVideoName(string? streamLink) =>
+        streamLink?.StartsWith("appinternal/") == true ? streamLink["appinternal/".Length..] : null;
+
     public static MediaCategory GetMediaCategoryFromString(string category) => category switch
     {
         "tv" => MediaCategory.TV,
@@ -1309,12 +1322,9 @@ public static class DataPoolMedia
                 return stationLink;
             }
 
-            // Handle internal resources
-            if (stationLink.StartsWith("appinternal/"))
+            if (GetRelaxVideoName(stationLink) is { } videoName)
             {
-                var packageName = Android.App.Application.Context.PackageName;
-                string resName = stationLink["appinternal/".Length..];
-                return $"android.resource://{packageName}/raw/{resName}";
+                return Android.Net.Uri.FromFile(new Java.IO.File(RelaxVideos.GetPath(videoName)))!.ToString()!;
             }
 
             // Handle playlist files
@@ -1351,65 +1361,76 @@ public static class DataPoolMedia
         }
     }
 
-    private static void SyncDefaultVideoStations(List<MediaStation> stations)
+    // The website is only contacted when relax videos are switched on in at least one media module
+    private static async Task RefreshRelaxVideoList(bool forceRefresh)
     {
         try
         {
-            var defaults = GetDefaultStationsVideo();
-            var defaultLinks = defaults.Select(d => d.StreamLink).ToHashSet();
+            if (!forceRefresh && RelaxVideos.ListTimeUtc > DateTime.UtcNow.AddHours(-6)) return;
+            if (!IsRelaxVideoEnabled()) return;
 
-            if (stations.RemoveAll(s => s.Category == "video" && !defaultLinks.Contains(s.StreamLink)) > 0)
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+            await Task.Run(() => RelaxVideos.RefreshAsync(timeout.Token));
+        }
+        catch (Exception ex)
+        {
+            LogError("RefreshRelaxVideoList", ex);
+        }
+    }
+
+    private static bool IsRelaxVideoEnabled()
+    {
+        // All modules share the default preferences file, keys are "SettingsMedia{module}|{key}"
+        var context = Android.App.Application.Context;
+        var preferences = context.GetSharedPreferences(context.PackageName + "_preferences", Android.Content.FileCreationMode.Private);
+        return preferences?.All?.Keys.Any(key =>
+            key.EndsWith("|MediaTVShowRelaxVideos", StringComparison.Ordinal) && preferences.GetBoolean(key, false)) == true;
+    }
+
+    private static void SyncVideoStations(List<MediaStation> stations)
+    {
+        try
+        {
+            // Without a list (never received) the saved stations are kept as they are
+            if (RelaxVideos.Videos is not { } videos) return;
+
+            var links = videos.Select(video => "appinternal/" + video.Name).ToHashSet();
+            if (stations.RemoveAll(s => s.Category == "video" && !links.Contains(s.StreamLink)) > 0)
             {
                 _saveRequired = true;
             }
 
-            foreach (var def in defaults)
+            string language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            var usedIds = stations.Select(s => s.ID).ToHashSet();
+
+            foreach (var video in videos)
             {
-                int index = stations.FindIndex(s => s.StreamLink == def.StreamLink);
-                if (index < 0)
-                {
-                    stations.Add(def);
-                    _saveRequired = true;
-                }
-                else if (stations[index].Icon != def.Icon)
-                {
-                    var old = stations[index];
-                    def.SortPosition = old.SortPosition;
-                    def.Favorite = old.Favorite;
-                    def.FavoriteSortPosition = old.FavoriteSortPosition;
-                    def.Calls = old.Calls;
-                    stations[index] = def;
-                    _saveRequired = true;
-                }
+                string link = "appinternal/" + video.Name;
+                string title = video.Title(language);
+                string icon = video.Icon ?? (video.Name.StartsWith("video_") ? video.Name : "video_" + video.Name);
+                int index = stations.FindIndex(s => s.StreamLink == link);
+                var old = index < 0 ? null : stations[index];
+                if (old is not null && old.Label == title && old.Description == title && old.Icon == icon) continue;
+
+                // IDs below 5000 are persisted, so favorites and sort order survive
+                int id = old?.ID ?? Enumerable.Range(200, 4800).First(candidate => !usedIds.Contains(candidate));
+                usedIds.Add(id);
+
+                var station = new MediaStation(id, title, title, "video", icon, "", link, "", "12/31/2000",
+                    old?.SortPosition ?? id, id, old?.Favorite ?? false, false,
+                    old?.FavoriteSortPosition ?? 1000, 1000, false, old?.Calls ?? 0, 1, false);
+
+                if (index < 0) stations.Add(station);
+                else stations[index] = station;
+                _saveRequired = true;
             }
         }
         catch (Exception ex)
         {
-            LogError("SyncDefaultVideoStations", ex);
+            LogError("SyncVideoStations", ex);
         }
     }
 
-    private static List<MediaStation> GetDefaultStationsVideo()
-    {
-        try
-        {
-            List<MediaStation> retList = new List<MediaStation>();
-
-            retList.Add(new MediaStation(200, "Beach", "Strand", "video", "video_beach", "", "appinternal/video_beach", "", "12/31/2000", 200, 200, false, false, 1000, 1000, false, 0, 1, false));
-            retList.Add(new MediaStation(201, "Waterfall", "Wasserfall", "video", "video_waterfall", "", "appinternal/video_waterfall", "", "12/31/2000", 201, 201, false, false, 1000, 1000, false, 0, 1, false));
-            retList.Add(new MediaStation(202, "Forest", "Wald", "video", "video_forest", "", "appinternal/video_forest", "", "12/31/2000", 202, 202, false, false, 1000, 1000, false, 0, 1, false));
-            retList.Add(new MediaStation(204, "Rain", "Regen", "video", "video_rain", "", "appinternal/video_rain", "", "12/31/2000", 204, 204, false, false, 1000, 1000, false, 0, 1, false));
-            retList.Add(new MediaStation(205, "Snow", "Schnee", "video", "video_snow", "", "appinternal/video_snow", "", "12/31/2000", 205, 205, false, false, 1000, 1000, false, 0, 1, false));
-            retList.Add(new MediaStation(206, "Fireplace", "Kaminfeuer", "video", "video_fireplace", "", "appinternal/video_fireplace", "", "12/31/2000", 206, 206, false, false, 1000, 1000, false, 0, 1, false));
-            retList.Add(new MediaStation(208, "Aquarium", "Aquarium", "video", "video_aquarium", "", "appinternal/video_aquarium", "", "12/31/2000", 208, 208, false, false, 1000, 1000, false, 0, 1, false));
-            retList.Add(new MediaStation(212, "Aquarium 2", "Aquarium 2", "video", "video_aquarium", "", "appinternal/video_aquarium2", "", "12/31/2000", 212, 212, false, false, 1000, 1000, false, 0, 1, false));
-            retList.Add(new MediaStation(213, "Polar Lights", "Polarlichter", "video", "video_polarbear", "", "appinternal/video_polarlights", "", "12/31/2000", 213, 213, false, false, 1000, 1000, false, 0, 1, false));
-
-            return retList;
-        }
-        catch (Exception) { return new List<MediaStation>(); }
-    }
-    
     private static void LogError(string methodName, Exception ex)
     {
     }

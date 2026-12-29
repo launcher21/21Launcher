@@ -57,6 +57,7 @@ namespace Launcher21
         private bool _isInitializing;
         private bool _isInitialized;
         private bool _isDisposed;
+        private CancellationTokenSource? _videoDownload;
 
         private Java.Lang.Runnable? _pendingPlayerRunnable;
         private Java.Lang.Runnable? _pendingPlayerResizeRunnable;
@@ -1224,6 +1225,13 @@ namespace Launcher21
                 station ??= _dataAdapter?.GetStation(0);
                 if (station is null) return false;
 
+                if (DataPoolMedia.GetRelaxVideoName(station.StreamLink) is { } videoName &&
+                    !DataPoolMedia.RelaxVideos.IsAvailable(videoName))
+                {
+                    _ = DownloadRelaxVideoAsync(station, videoName);
+                    return false;
+                }
+
                 // Cancel any pending player operations from a previous start/stop
                 CancelPendingPlayerOperations();
 
@@ -1348,6 +1356,61 @@ namespace Launcher21
                 LogError("MediaPlayerStart", ex);
                 _isPlaying = false;
                 return false;
+            }
+        }
+
+        private async Task DownloadRelaxVideoAsync(MediaStation station, string videoName)
+        {
+            // The tapped tile is already highlighted - show what is actually playing instead
+            bool isMediaPlaying = MPlayer.PlayingSource is MediaCategory.TV or MediaCategory.Video &&
+                                  MPlayer.PlayerCurrentStatus != MediaPlayerStatus.stopped;
+            _dataAdapter?.SetPlayingStation(isMediaPlaying ? MPlayer.PlayingStationID : -1);
+
+            if (Activity is not { } activity || _videoDownload is not null) return;
+
+            using var cancellation = new CancellationTokenSource();
+            _videoDownload = cancellation;
+            int sequence = _playerOperationSequence;
+            var dialogs = new Dialogs(activity);
+            string title = activity.GetString(Resource.String.RelaxVideo);
+
+            try
+            {
+                var store = DataPoolMedia.RelaxVideos;
+                if (store.Find(videoName) is null)
+                {
+                    await Task.Run(() => store.RefreshAsync(cancellation.Token));
+                }
+                var video = store.Find(videoName) ?? throw new InvalidOperationException($"Unknown video {videoName}");
+                int megabytes = (int)Math.Ceiling(video.Size / 1048576.0);
+
+                using (dialogs.BusyBox(title, activity.GetString(Resource.String.RelaxVideoDownloading, megabytes), cancellation.Cancel))
+                {
+                    await Task.Run(() => store.DownloadAsync(videoName, cancellation.Token)).WaitAsync(cancellation.Token);
+                }
+
+                if (_isDisposed || _playerOperationSequence != sequence) return;
+
+                _isPlaylistSet = false;
+                _dataAdapter?.SetPlayingStation(station.ID);
+                MediaPlayerStart(station);
+            }
+            catch (Exception) when (cancellation.IsCancellationRequested)
+            {
+                // Cancelled by the user
+            }
+            catch (Exception ex)
+            {
+                global::Launcher21.AppLog.Swallowed(ex);
+                if (!_isDisposed)
+                {
+                    await dialogs.MessageBox(title, activity.GetString(Resource.String.RelaxVideoDownloadFailed),
+                        activity.GetString(Resource.String.OK));
+                }
+            }
+            finally
+            {
+                _videoDownload = null;
             }
         }
 

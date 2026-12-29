@@ -3,7 +3,7 @@ name: Deploy website
 on:
   push:
     branches: [master]
-    paths: ['website/**', '.github/workflows/pages.yml']
+    paths: ['website/**', '.github/workflows/pages.yml', '.github/scripts/video-list.js']
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v6
+      - name: Create video list
+        run: node .github/scripts/video-list.js website/videos
       - uses: actions/upload-pages-artifact@v5
         with:
           path: website

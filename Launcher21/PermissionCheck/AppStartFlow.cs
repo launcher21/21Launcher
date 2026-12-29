@@ -344,7 +344,7 @@ namespace Launcher21.PermissionCheck
 
                     var builder = new AlertDialog.Builder(_activity);
                     builder.SetTitle(title);
-                    builder.SetMessage(message);
+                    builder.SetMessage($"{message}\n\n{_activity.GetString(Resource.String.SafetyNoticeText)}");
                     builder.SetPositiveButton(yes, (_, _) =>
                     {
                         // SmartHome enabled - Devices page stays visible (default), house status and device tiles are shown on the home page

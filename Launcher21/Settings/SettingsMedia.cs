@@ -1421,6 +1421,8 @@ public sealed class MediaSettingsDialog
                 break;
             case Resource.Id.checkBoxMediaTVDisplayRelaxVideos:
                 _settings.Put("MediaTVShowRelaxVideos", e.IsChecked);
+                // Reload after closing so the video list gets fetched from the website
+                if (e.IsChecked) _reloadRequired = true;
                 break;
         }
 

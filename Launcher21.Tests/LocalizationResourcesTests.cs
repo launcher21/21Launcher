@@ -60,8 +60,10 @@ public class LocalizationResourcesTests
         string google = french["AboutDatenschutzGoogleServices"].Value;
         string donations = french["AboutDatenschutzDonationPlay"].Value + " " + french["AboutDatenschutzDonationPayPal"].Value;
         string privacy = string.Format(french["AboutDatenschutzText"].Value, "21Launcher", google, donations);
-        string notice = string.Format(french["AboutImpressumText"].Value, "21Launcher");
+        string safety = french["SafetyNoticeText"].Value;
+        string notice = string.Format(french["AboutImpressumText"].Value, "21Launcher", safety);
 
+        Assert.Contains(safety, notice);
         Assert.Contains("Politique de confidentialité", privacy);
         Assert.Contains("21Launcher", privacy);
         Assert.Contains(google, privacy);
@@ -96,8 +98,10 @@ public class LocalizationResourcesTests
         string google = dutch["AboutDatenschutzGoogleServices"].Value;
         string donations = dutch["AboutDatenschutzDonationPlay"].Value + " " + dutch["AboutDatenschutzDonationPayPal"].Value;
         string privacy = string.Format(dutch["AboutDatenschutzText"].Value, "21Launcher", google, donations);
-        string notice = string.Format(dutch["AboutImpressumText"].Value, "21Launcher");
+        string safety = dutch["SafetyNoticeText"].Value;
+        string notice = string.Format(dutch["AboutImpressumText"].Value, "21Launcher", safety);
 
+        Assert.Contains(safety, notice);
         Assert.Contains("Privacyverklaring", privacy);
         Assert.Contains("21Launcher", privacy);
         Assert.Contains(google, privacy);

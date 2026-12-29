@@ -530,4 +530,4 @@ Proprietary libraries [Google Play]
 Media
 ========================================================================
 
-The background videos were generated with AI tools (Google, xAI).
+The background videos (website/videos, downloaded by the app on first use) were generated with AI tools (Google, xAI).

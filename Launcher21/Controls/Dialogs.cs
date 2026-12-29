@@ -21,12 +21,13 @@ namespace Launcher21
         }
 
         /// <summary>
-        /// Shows a non-cancelable styled dialog with a loading spinner and message. Dispose the result to close it.
+        /// Shows a styled dialog with a loading spinner and message. Dispose the result to close it.
+        /// The dialog can only be cancelled by the user if <paramref name="onCancel"/> is given.
         /// </summary>
-        public IDisposable BusyBox(string dialogTitle, string dialogMessage)
+        public IDisposable BusyBox(string dialogTitle, string dialogMessage, Action? onCancel = null)
         {
             var dialog = CreateDialog(dialogTitle, out var closeButton);
-            closeButton.Visibility = ViewStates.Gone;
+            if (onCancel is null) closeButton.Visibility = ViewStates.Gone;
 
             int pad = (int)(16 * (_context.Resources?.DisplayMetrics?.Density ?? 1f));
             var layout = new LinearLayout(_context) { Orientation = Android.Widget.Orientation.Horizontal };
@@ -39,9 +40,15 @@ namespace Launcher21
             layout.AddView(spinner);
             layout.AddView(text);
             dialog.SetView(layout);
-            dialog.SetCancelable(false);
+            dialog.SetCancelable(onCancel is not null);
 
             var alertDialog = dialog.Create();
+            if (onCancel is not null)
+            {
+                alertDialog.SetCanceledOnTouchOutside(false);
+                alertDialog.CancelEvent += (_, _) => onCancel();
+                closeButton.Click += (_, _) => alertDialog.Cancel();
+            }
             alertDialog.Show();
             AppLayout.SetPopUpLayout(alertDialog, PopUpDialogSize.NoSize);
             return new BusyHandle(alertDialog);

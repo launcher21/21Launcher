@@ -89,7 +89,8 @@ public sealed class AboutDialog
 
         // Populate text content
         if (dialog.FindViewById<TextView>(Resource.Id.textViewAboutImpressum) is { } impressumText)
-            impressumText.Text = string.Format(_context.GetString(Resource.String.AboutImpressumText), appName);
+            impressumText.Text = string.Format(_context.GetString(Resource.String.AboutImpressumText), appName,
+                $"{_context.GetString(Resource.String.SafetyNoticeTitle)}\n{_context.GetString(Resource.String.SafetyNoticeText)}");
 
         if (dialog.FindViewById<TextView>(Resource.Id.textViewAboutDatenschutz) is { } datenschutzText)
             datenschutzText.Text = string.Format(_context.GetString(Resource.String.AboutDatenschutzText), appName, GoogleServicesPrivacyText(), DonationPrivacyText());

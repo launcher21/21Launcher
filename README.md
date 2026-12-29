@@ -87,6 +87,8 @@ Please report bugs and suggestions as an [issue](https://github.com/launcher21/2
 
 - [Legal notice](https://21launcher.de/legal.html) · [Privacy policy](https://21launcher.de/privacy.html)
 - Trademarks and product names (Shelly, Philips Hue, Spotify, Google, Android …) are the property of their respective owners; 21Launcher is not affiliated with these companies.
+- **Smart home and sensors:** 21Launcher is not a safety system. Switching commands, displayed states and warnings may fail, be delayed or be wrong. Do not rely on it where people or property could be at risk. You use these functions at your own responsibility; statutory liability remains unaffected.
+
 
 ## License
 

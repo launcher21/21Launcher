@@ -587,6 +587,10 @@ namespace Launcher21
         {
             if (station == null || string.IsNullOrEmpty(station.MediaLink)) return;
 
+            // Relax videos that are not downloaded yet must not end up in the playlist
+            if (DataPoolMedia.GetRelaxVideoName(station.StreamLink) is { } videoName &&
+                !DataPoolMedia.RelaxVideos.IsAvailable(videoName)) return;
+
             try
             {
                 if (PlayerController == null) return;
