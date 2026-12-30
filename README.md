@@ -28,7 +28,7 @@ The app is available in English, German, Dutch and French. See also the [product
 
 - **Home screen** – clock, weather, favorites and freely placeable tiles
 - **Info & calendar** – appointments, news (RSS), public holidays
-- **Media** – music (Spotify Premium, with your own free Client ID), internet radio, free TV, photos
+- **Media** – music (Spotify Premium, with your own free Client ID), internet radio (also in Android Auto), free TV, photos
 - **Navigation** – maps, routing and nearby search with OpenStreetMap or, optionally, Google Maps
 - **Smart home** – Shelly, Home Assistant, Matter, WLED, Philips Hue, WiZ, Govee, SwitchBot, tado°; lights, switches, climate, sensors, cameras, energy, groups, sensor alerts
 - **Wall display mode** – turns the screen on and off on a schedule, ideal for a wall-mounted tablet

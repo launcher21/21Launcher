@@ -28,7 +28,7 @@ Die App-Oberfläche gibt es auf Deutsch, Englisch, Niederländisch und Französi
 
 - **Startseite** – Uhr, Wetter, Favoriten und frei platzierbare Kacheln
 - **Info & Kalender** – Termine, Nachrichten (RSS), Feiertage
-- **Medien** – Musik (Spotify Premium, mit eigener kostenloser Client-ID), Internetradio, Free-TV, Fotos
+- **Medien** – Musik (Spotify Premium, mit eigener kostenloser Client-ID), Internetradio (auch in Android Auto), Free-TV, Fotos
 - **Navigation** – Karten, Routing und Umgebungssuche mit OpenStreetMap oder wahlweise Google Maps
 - **Smart Home** – Shelly, Home Assistant, Matter, WLED, Philips Hue, WiZ, Govee, SwitchBot, tado°; Licht, Schalter, Klima, Sensoren, Kameras, Energie, Gruppen, Sensorwarnungen
 - **Wanddisplay-Modus** – Bildschirm nach Zeitplan ein-/ausschalten, ideal für ein Tablet an der Wand
