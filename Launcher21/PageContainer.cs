@@ -680,6 +680,16 @@ public class PageContainer : AndroidX.Fragment.App.Fragment
         NotifyNewModulesVisible();
     }
 
+    // A settings redraw recreates the page fragments, which stay paused/hidden until told they are
+    // visible. Delayed so the pager has laid out the new pages first.
+    private void NotifyRedrawnModulesVisible()
+    {
+        myView?.PostDelayed(() =>
+        {
+            if (VisibleToUser) SetVisibleToUser(true);
+        }, 300);
+    }
+
     // Posted behind the pending fragment commits, so the new modules already exist when they are notified
     private void NotifyNewModulesVisible()
     {
@@ -937,6 +947,7 @@ public class PageContainer : AndroidX.Fragment.App.Fragment
                 if (myNavigationModules is not null) { foreach (Navigation myNavigationModule in myNavigationModules) { myNavigationModule.Redraw(SettingsChange); } }
                 if (myApplicationModules is not null) { foreach (Application myApplicationModule in myApplicationModules) { myApplicationModule.Redraw(SettingsChange); } }
                 if (myDevicesModules is not null) { foreach (Devices myDevicesModule in myDevicesModules) { myDevicesModule.Redraw(SettingsChange); } }
+                if (SettingsChange) NotifyRedrawnModulesVisible();
             }
         }
         catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
@@ -971,6 +982,7 @@ public class PageContainer : AndroidX.Fragment.App.Fragment
                     if (myDevicesModules is not null) { foreach (var m in myDevicesModules) m.Redraw(true); }
                     break;
             }
+            NotifyRedrawnModulesVisible();
         }
         catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
     }

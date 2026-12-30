@@ -196,6 +196,8 @@ namespace Launcher21.Helpers
             {
                 if (Build.VERSION.SdkInt >= BuildVersionCodes.Q)
                 {
+                    // MediaStore only lists files of the current installation; files of earlier
+                    // installations (e.g. after reinstall) are restored via the file picker
                     var resolver = Android.App.Application.Context.ContentResolver!;
                     var collection = MediaStore.Files.GetContentUri(MediaStore.VolumeExternal)!;
                     string[] projection = [IBaseColumns.Id, MediaStore.IMediaColumns.DisplayName, MediaStore.IMediaColumns.DateAdded];
@@ -208,19 +210,6 @@ namespace Launcher21.Helpers
                         string name = cursor.GetString(1) ?? string.Empty;
                         var created = DateTimeOffset.FromUnixTimeSeconds(cursor.GetLong(2)).LocalDateTime;
                         result.Add(new BackupFile(name, created, ContentUris.WithAppendedId(collection, id), null));
-                    }
-
-                    // MediaStore only lists files of the current installation - files of earlier
-                    // installations (e.g. after reinstall) are only visible via direct folder access
-                    var publicFolder = Path.Combine(Android.OS.Environment.ExternalStorageDirectory!.AbsolutePath, RelativeFolder);
-                    if (Directory.Exists(publicFolder))
-                    {
-                        foreach (var file in Directory.GetFiles(publicFolder, FilePrefix + "*"))
-                        {
-                            string name = Path.GetFileName(file);
-                            if (!result.Any(b => b.Name == name))
-                                result.Add(new BackupFile(name, File.GetLastWriteTime(file), null, file));
-                        }
                     }
                 }
                 else if (GetLegacyFolder() is { } folder && Directory.Exists(folder))
@@ -266,9 +255,9 @@ namespace Launcher21.Helpers
         private static void DeleteOldBackups()
         {
             var limit = DateTime.Now.AddDays(-KeepDays);
-            // Only backups of this installation are rotated (on Android 10+ these are the MediaStore entries);
-            // backups of earlier installations stay untouched until the user restored or deleted them
-            var backups = GetBackups().Where(b => b.Uri is not null || Build.VERSION.SdkInt < BuildVersionCodes.Q).ToList();
+            // Only backups of this installation are listed and rotated; backups of earlier
+            // installations stay untouched until the user deletes them
+            var backups = GetBackups();
             if (backups.Count == 0) return;
             // Keep at most KeepDays backups and none older than KeepDays; the newest backup is always kept
             foreach (var backup in backups.Skip(KeepDays).Concat(backups.Take(KeepDays).Where(b => b.Created < limit && b != backups[0])))

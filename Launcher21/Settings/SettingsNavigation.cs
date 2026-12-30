@@ -8,12 +8,11 @@ using Android.Views.InputMethods;
 using AndroidX.Activity.Result;
 using AndroidX.ConstraintLayout.Widget;
 using AndroidX.RecyclerView.Widget;
+using Android.Gms.Common;
 using Google.Android.Material.TextField;
-#if !WITHOUT_GOOGLE
 using Xamarin.GoogleAndroid.Libraries.Places.Api.Model;
 using Xamarin.GoogleAndroid.Libraries.Places.Widget;
 using Xamarin.GoogleAndroid.Libraries.Places.Widget.Model;
-#endif
 using static Launcher21.AppDimension;
 
 namespace Launcher21;
@@ -91,13 +90,20 @@ public sealed class NavigationSettingsDialog
         string S(int id) => _context.Resources?.GetString(id) ?? string.Empty;
         static string Join(IEnumerable<string> parts) => string.Join(" · ", parts.Where(p => !string.IsNullOrEmpty(p)));
 
-        var tier = AppLayout.storageUserSettings?.Get("NavigationServiceTier", "Free") ?? "Free";
-        SetSummary(Resource.Id.textViewSettingsNavigationServiceTierSummary, S(tier switch
+        var mapName = S(NavigationServiceFactory.PoiTier switch
         {
-            "Standard" => Resource.String.SettingsNavServiceTierStandard,
-            "Premium" => Resource.String.SettingsNavServiceTierPremium,
+            PoiServiceTier.Standard => Resource.String.SettingsNavServiceTierStandard,
+            PoiServiceTier.Premium => Resource.String.SettingsNavServiceTierPremium,
             _ => Resource.String.SettingsNavServiceTierFree
-        }));
+        });
+        var dataName = NavigationServiceFactory.DataTier switch
+        {
+            PoiServiceTier.Standard => S(Resource.String.SettingsNavServiceTierStandard),
+            PoiServiceTier.Premium => "Google",
+            _ => S(Resource.String.SettingsNavServiceTierFree)
+        };
+        SetSummary(Resource.Id.textViewSettingsNavigationServiceTierSummary,
+            _context.GetString(Resource.String.SettingsNavServiceSummary, mapName, dataName));
 
         var map = new List<string>();
         if (_settings.Get("NavigationMapSearchShow", true)) map.Add(S(Resource.String.SettingsNavMapSearchShow));
@@ -249,122 +255,77 @@ public sealed class NavigationSettingsDialog
         return GetBundledString(Resource.String.here_api_key);
     }
 
-    internal static string GetGoogleMapsApiKey() =>
-        _tierKeyStorage.Get("UserGoogleMapsApiKey", "") is { Length: > 0 } userKey ? userKey
-        : GetBundledString(Resource.String.google_maps_api_key);
+        /// <summary>
+        /// The user's own key for Google search, places and routes. The bundled key is restricted to the map display.
+        /// </summary>
+        internal static string GetGoogleMapsApiKey() => _tierKeyStorage.Get("UserGoogleMapsApiKey", "");
 
-    private static bool HasHereKey() => GetHereApiKey().Length > 0;
-#if WITHOUT_GOOGLE
-    private static bool HasGoogleKey() => false;
-#else
-    private static bool HasGoogleKey() => GetGoogleMapsApiKey().Length > 0;
-#endif
-
-    /// <summary>
-    /// Call this when an API returns an auth error (401/403).
-    /// Clears the user key for the current tier and resets to Free.
-    /// </summary>
-    internal static void FallbackToFreeOnError()
-    {
-        try
+        /// <summary>The Google map needs Google Play services and the key bundled in the manifest.</summary>
+        internal static bool IsGoogleMapAvailable(Context context)
         {
-            var tier = NavigationServiceFactory.PoiTier;
-            if (tier == PoiServiceTier.Standard)
-                _tierKeyStorage.Put("UserHereApiKey", "");
-            else if (tier == PoiServiceTier.Premium)
-                _tierKeyStorage.Put("UserGoogleMapsApiKey", "");
-
-            NavigationServiceFactory.PoiTier = PoiServiceTier.Free;
-            AppLayout.storageUserSettings?.Put("NavigationServiceTier", "Free");
+            try
+            {
+                return GetBundledString(Resource.String.google_maps_api_key).Length > 0
+                    && GoogleApiAvailability.Instance.IsGooglePlayServicesAvailable(context) == ConnectionResult.Success;
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); return false; }
         }
-        catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+
+        internal static void EnsurePlacesInitialized(Context context)
+        {
+            try
+            {
+                var apiKey = GetGoogleMapsApiKey();
+                if (!Xamarin.GoogleAndroid.Libraries.Places.Api.Places.IsInitialized && apiKey.Length > 0)
+                    Xamarin.GoogleAndroid.Libraries.Places.Api.Places.InitializeWithNewPlacesApiEnabled(context.ApplicationContext!, apiKey);
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        private static bool HasHereKey() => GetHereApiKey().Length > 0;
+
+    private static PoiServiceTier DefaultTier => HasHereKey() ? PoiServiceTier.Standard : PoiServiceTier.Free;
+
+    internal static PoiServiceTier GetDataServiceChoice() => ReadTier("NavigationDataService");
+
+    private static PoiServiceTier ReadTier(string key)
+    {
+        var fallback = DefaultTier.ToString();
+        var value = AppLayout.storageUserSettings?.Get(key, fallback) ?? fallback;
+        return Enum.TryParse(value, out PoiServiceTier tier) ? tier : PoiServiceTier.Free;
     }
 
     private void NavigationServiceTierInit()
     {
         if (_popupDialog is null) return;
-        // Enable/disable radio buttons AND their parent containers based on key availability
-        bool hereAvail   = HasHereKey();
-        bool googleAvail = HasGoogleKey();
 
-        // Show/hide row wrappers (each contains RadioButton + Edit button)
-        var rowStandard      = _popupDialog.FindViewById<Android.Views.View>(Resource.Id.NavigationServiceTierRowStandard);
-        var rowStandardNoKey = _popupDialog.FindViewById<Android.Views.View>(Resource.Id.NavigationServiceTierRowStandardNoKey);
-        var rowPremium       = _popupDialog.FindViewById<Android.Views.View>(Resource.Id.NavigationServiceTierRowPremium);
-        var rowPremiumNoKey  = _popupDialog.FindViewById<Android.Views.View>(Resource.Id.NavigationServiceTierRowPremiumNoKey);
-
-        if (rowStandard is not null)
-            rowStandard.Visibility = Android.Views.ViewStates.Visible;
-        if (rowStandardNoKey is not null)
-            rowStandardNoKey.Visibility = Android.Views.ViewStates.Gone;
-        var rbStandardAvail = _popupDialog.FindViewById<RadioButton>(Resource.Id.NavigationServiceTierOptionStandard);
-        if (rbStandardAvail is not null)
+        foreach (var id in new[]
         {
-            rbStandardAvail.Enabled = hereAvail;
-            rbStandardAvail.Alpha = hereAvail ? 1f : 0.4f;
+            Resource.Id.NavigationMapOptionFree, Resource.Id.NavigationMapOptionPremium, Resource.Id.NavigationMapOptionStandard
+        })
+        {
+            if (_popupDialog.FindViewById<RadioButton>(id) is { } option)
+                option.Click += OnMapOptionClick;
+        }
+        foreach (var id in new[]
+        {
+            Resource.Id.NavigationDataOptionFree, Resource.Id.NavigationDataOptionPremium, Resource.Id.NavigationDataOptionStandard
+        })
+        {
+            if (_popupDialog.FindViewById<RadioButton>(id) is { } option)
+                option.Click += OnDataOptionClick;
         }
 
-        if (rowPremiumNoKey is not null)
-            rowPremiumNoKey.Visibility = Android.Views.ViewStates.Gone;
-#if WITHOUT_GOOGLE
-        if (rowPremium is not null)
-            rowPremium.Visibility = Android.Views.ViewStates.Gone;
-#else
-        if (rowPremium is not null)
-            rowPremium.Visibility = Android.Views.ViewStates.Visible;
-        var rbPremiumAvail = _popupDialog.FindViewById<RadioButton>(Resource.Id.NavigationServiceTierOptionPremium);
-        if (rbPremiumAvail is not null)
-        {
-            rbPremiumAvail.Enabled = googleAvail;
-            rbPremiumAvail.Alpha = googleAvail ? 1f : 0.4f;
-        }
-#endif
+        if (_popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierInfoStandard) is { } infoStd)
+            infoStd.Click += OnInfoStandardClick;
+        if (_popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierInfoPremium) is { } infoPrm)
+            infoPrm.Click += OnInfoPremiumClick;
+        if (_popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierEditStandard) is { } editStd)
+            editStd.Click += OnEditStandardClick;
+        if (_popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierEditPremium) is { } editPrm)
+            editPrm.Click += OnEditPremiumClick;
 
-        // Wire add-key buttons on no-key rows
-        var addStd = _popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierAddStandard);
-        var addPrm = _popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierAddPremium);
-        if (addStd is not null) { addStd.Click -= OnEditStandardClick; addStd.Click += OnEditStandardClick; }
-#if !WITHOUT_GOOGLE
-        if (addPrm is not null) { addPrm.Click -= OnEditPremiumClick;  addPrm.Click += OnEditPremiumClick; }
-#endif
-
-        // Wire info buttons
-        var infoStd       = _popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierInfoStandard);
-        var infoStdNoKey  = _popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierInfoStandardNoKey);
-        if (infoStd      is not null) { infoStd.Click      -= OnInfoStandardClick; infoStd.Click      += OnInfoStandardClick; }
-        if (infoStdNoKey is not null) { infoStdNoKey.Click -= OnInfoStandardClick; infoStdNoKey.Click += OnInfoStandardClick; }
-#if !WITHOUT_GOOGLE
-        var infoPrm       = _popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierInfoPremium);
-        var infoPrmNoKey  = _popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierInfoPremiumNoKey);
-        if (infoPrm      is not null) { infoPrm.Click      -= OnInfoPremiumClick; infoPrm.Click      += OnInfoPremiumClick; }
-        if (infoPrmNoKey is not null) { infoPrmNoKey.Click -= OnInfoPremiumClick; infoPrmNoKey.Click += OnInfoPremiumClick; }
-#endif
-
-        // Wire edit buttons (detach first to avoid duplicates)
-        var editStd = _popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierEditStandard);
-        var editPrm = _popupDialog.FindViewById<ImageButton>(Resource.Id.NavigationServiceTierEditPremium);
-        if (editStd is not null) { editStd.Click -= OnEditStandardClick; editStd.Click += OnEditStandardClick; }
-#if !WITHOUT_GOOGLE
-        if (editPrm is not null) { editPrm.Click -= OnEditPremiumClick;  editPrm.Click += OnEditPremiumClick; }
-#endif
-
-        // Wire RadioButton clicks manually (RadioGroup cannot auto-uncheck nested RadioButtons)
-        var rbFree     = _popupDialog.FindViewById<RadioButton>(Resource.Id.NavigationServiceTierOptionFree);
-        var rbStandard = _popupDialog.FindViewById<RadioButton>(Resource.Id.NavigationServiceTierOptionStandard);
-        var rbPremium  = _popupDialog.FindViewById<RadioButton>(Resource.Id.NavigationServiceTierOptionPremium);
-        if (rbFree     is not null) { rbFree.Click     -= OnTierRadioButtonClick; rbFree.Click     += OnTierRadioButtonClick; }
-        if (rbStandard is not null) { rbStandard.Click -= OnTierRadioButtonClick; rbStandard.Click += OnTierRadioButtonClick; }
-        #if !WITHOUT_GOOGLE
-                if (rbPremium  is not null) { rbPremium.Click  -= OnTierRadioButtonClick; rbPremium.Click  += OnTierRadioButtonClick; }
-        #endif
-
-        var tier = AppLayout.storageUserSettings?.Get("NavigationServiceTier", "Free") ?? "Free";
-        // Fall back to Free if saved tier is no longer available
-        if (tier == "Standard" && !hereAvail)   tier = "Free";
-        if (tier == "Premium"  && !googleAvail) tier = "Free";
-
-        SetTierRadioButton(tier);
-        ApplyServiceTierGlobal(tier);
+        RefreshServiceOptions();
 
         if (_popupDialog.FindViewById<EditText>(Resource.Id.editTextSettingsNavigationNominatimUrl) is { } nominatimEdit)
         {
@@ -395,54 +356,90 @@ public sealed class NavigationSettingsDialog
         }
     }
 
-    private void SetTierRadioButton(string tier)
+    /// <summary>Applies the stored choices and shows which options are currently available.</summary>
+    private void RefreshServiceOptions()
     {
         if (_popupDialog is null) return;
-        var rbFree     = _popupDialog.FindViewById<RadioButton>(Resource.Id.NavigationServiceTierOptionFree);
-        var rbStandard = _popupDialog.FindViewById<RadioButton>(Resource.Id.NavigationServiceTierOptionStandard);
-        var rbPremium  = _popupDialog.FindViewById<RadioButton>(Resource.Id.NavigationServiceTierOptionPremium);
-        if (rbFree     is not null) rbFree.Checked     = tier == "Free";
-        if (rbStandard is not null) rbStandard.Checked = tier == "Standard";
-#if !WITHOUT_GOOGLE
-        if (rbPremium  is not null) rbPremium.Checked  = tier == "Premium";
-#else
-        if (rbPremium  is not null) rbPremium.Visibility = Android.Views.ViewStates.Gone;
-#endif
+        bool hereAvail = HasHereKey();
+        bool googleAvail = IsGoogleMapAvailable(_context);
+
+        var map = ReadTier("NavigationServiceTier");
+        if ((map == PoiServiceTier.Standard && !hereAvail) || (map == PoiServiceTier.Premium && !googleAvail))
+            map = PoiServiceTier.Free;
+        NavigationServiceFactory.PoiTier = map;
+        NavigationServiceFactory.DataChoice = GetDataServiceChoice();
+        var data = NavigationServiceFactory.DataTier;
+
+        SetOption(Resource.Id.NavigationMapOptionFree, map == PoiServiceTier.Free);
+        SetOption(Resource.Id.NavigationMapOptionPremium, map == PoiServiceTier.Premium);
+        SetOption(Resource.Id.NavigationMapOptionStandard, map == PoiServiceTier.Standard);
+        SetVisible(Resource.Id.NavigationMapOptionPremium, googleAvail);
+        SetVisible(Resource.Id.NavigationMapOptionStandard, hereAvail);
+
+        SetOption(Resource.Id.NavigationDataOptionFree, data == PoiServiceTier.Free);
+        SetOption(Resource.Id.NavigationDataOptionStandard, data == PoiServiceTier.Standard, hereAvail);
+        SetOption(Resource.Id.NavigationDataOptionPremium, data == PoiServiceTier.Premium,
+            map == PoiServiceTier.Premium && GetGoogleMapsApiKey().Length > 0);
+        SetVisible(Resource.Id.NavigationDataRowPremium, googleAvail);
     }
 
-    private void OnTierRadioButtonClick(object? sender, EventArgs e)
+    private void SetOption(int id, bool isChecked, bool enabled = true)
+    {
+        if (_popupDialog?.FindViewById<RadioButton>(id) is not { } option) return;
+        option.Checked = isChecked;
+        option.Enabled = enabled;
+        option.Alpha = enabled ? 1f : 0.4f;
+    }
+
+    private void SetVisible(int id, bool visible)
+    {
+        if (_popupDialog?.FindViewById<View>(id) is { } view)
+            view.Visibility = visible ? ViewStates.Visible : ViewStates.Gone;
+    }
+
+    private void OnMapOptionClick(object? sender, EventArgs e)
     {
         if (sender is not RadioButton rb) return;
-        var tier = rb.Id switch
+        StoreServiceChoice("NavigationServiceTier", rb.Id switch
         {
-            Resource.Id.NavigationServiceTierOptionStandard => "Standard",
-            Resource.Id.NavigationServiceTierOptionPremium  => "Premium",
-            _                                               => "Free"
-        };
-        SetTierRadioButton(tier);
-        AppLayout.storageUserSettings?.Put("NavigationServiceTier", tier);
+            Resource.Id.NavigationMapOptionStandard => PoiServiceTier.Standard,
+            Resource.Id.NavigationMapOptionPremium => PoiServiceTier.Premium,
+            _ => PoiServiceTier.Free
+        });
+    }
+
+    private void OnDataOptionClick(object? sender, EventArgs e)
+    {
+        if (sender is not RadioButton rb) return;
+        StoreServiceChoice("NavigationDataService", rb.Id switch
+        {
+            Resource.Id.NavigationDataOptionStandard => PoiServiceTier.Standard,
+            Resource.Id.NavigationDataOptionPremium => PoiServiceTier.Premium,
+            _ => PoiServiceTier.Free
+        });
+    }
+
+    private void StoreServiceChoice(string key, PoiServiceTier tier)
+    {
+        AppLayout.storageUserSettings?.Put(key, tier.ToString());
+        RefreshServiceOptions();
         UpdateSummaries();
-        ApplyServiceTierGlobal(tier);
-        UpdateSummaries(); _isDirty = true;
+        _isDirty = true;
     }
 
     private void OnEditStandardClick(object? sender, EventArgs e) =>
         ShowApiKeyDialog("HERE", Resource.String.SettingsNavTierKeyHereTitle, "UserHereApiKey",
-            Resource.Id.NavigationServiceTierOptionStandard);
+            PoiServiceTier.Standard);
 
-    #if !WITHOUT_GOOGLE
-        private void OnEditPremiumClick(object? sender, EventArgs e) =>
-            ShowApiKeyDialog("Google", Resource.String.SettingsNavTierKeyGoogleTitle, "UserGoogleMapsApiKey",
-                Resource.Id.NavigationServiceTierOptionPremium);
-    #endif
+    private void OnEditPremiumClick(object? sender, EventArgs e) =>
+        ShowApiKeyDialog("Google", Resource.String.SettingsNavTierKeyGoogleTitle, "UserGoogleMapsApiKey",
+            PoiServiceTier.Premium);
 
     private void OnInfoStandardClick(object? sender, EventArgs e) =>
         ShowApiKeyInfoDialog(Resource.String.SettingsNavHereInfoTitle, Resource.String.SettingsNavHereInfoText);
 
-    #if !WITHOUT_GOOGLE
     private void OnInfoPremiumClick(object? sender, EventArgs e) =>
         ShowApiKeyInfoDialog(Resource.String.SettingsNavGoogleInfoTitle, Resource.String.SettingsNavGoogleInfoText);
-    #endif
 
     private void ShowApiKeyInfoDialog(int titleResId, int messageResId)
     {
@@ -452,7 +449,7 @@ public sealed class NavigationSettingsDialog
             _context.GetString(Resource.String.OK));
     }
 
-    private async void ShowApiKeyDialog(string providerName, int titleResId, string storageKey, int radioButtonId)
+    private async void ShowApiKeyDialog(string providerName, int titleResId, string storageKey, PoiServiceTier dataService)
     {
         if (_popupDialog is null) return;
         string currentKey = _tierKeyStorage.Get(storageKey, "");
@@ -461,7 +458,7 @@ public sealed class NavigationSettingsDialog
         string keyStatus = currentKey.Length > 0
             ? _context.GetString(Resource.String.SettingsNavTierKeyStored, MaskApiKey(currentKey))
             : bundledKey.Length > 0
-                ? _context.GetString(Resource.String.SettingsNavTierKeyBundled)
+                ? _context.GetString(isGoogleKey ? Resource.String.SettingsNavTierKeyGoogleBundled : Resource.String.SettingsNavTierKeyBundled)
                 : _context.GetString(Resource.String.SettingsNavTierKeyNone);
         var dialogs = new Dialogs(_context);
         var result = await dialogs.InputBox(
@@ -489,27 +486,15 @@ public sealed class NavigationSettingsDialog
             return;
         }
         _tierKeyStorage.Put(storageKey, entered);
-        // Refresh enabled state and re-select tier if now available
-        NavigationServiceTierInit();
+        // A newly entered key selects its search and route service
         if (!string.IsNullOrEmpty(entered))
-        {
-            _popupDialog?.FindViewById<RadioGroup>(Resource.Id.NavigationServiceTierOptionGroup)?.Check(radioButtonId);
-        }
+            AppLayout.storageUserSettings?.Put("NavigationDataService", dataService.ToString());
+        RefreshServiceOptions();
         UpdateSummaries(); _isDirty = true;
     }
 
     private static string MaskApiKey(string key) =>
         key.Length <= 8 ? new string('•', key.Length) : $"{key[..4]}••••••{key[^4..]}";
-
-    private static void ApplyServiceTierGlobal(string tier)
-    {
-        NavigationServiceFactory.PoiTier = tier switch
-        {
-            "Standard" => PoiServiceTier.Standard,
-            "Premium"  => PoiServiceTier.Premium,
-            _          => PoiServiceTier.Free
-        };
-    }
 
     private void ToggleExpandableView(int expandableLayoutId, int collapseButtonId)
     {
@@ -968,23 +953,8 @@ public sealed class NavigationSettingsDialog
             }
         }
 
-        #if !WITHOUT_GOOGLE
-                if (!Xamarin.GoogleAndroid.Libraries.Places.Api.Places.IsInitialized)
-                {
-                    var apiKey = GetGoogleMapsApiKey();
-                    if (!string.IsNullOrEmpty(apiKey))
-                    {
-                        try
-                        {
-        #pragma warning disable CS0618
-                            Xamarin.GoogleAndroid.Libraries.Places.Api.Places.Initialize(_context, apiKey);
-        #pragma warning restore CS0618
-                        }
-                        catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-                    }
-                }
-        #endif
-            }
+        EnsurePlacesInitialized(_context);
+    }
 
     private void NavTargetsTextChanged(object? sender, Android.Text.AfterTextChangedEventArgs e)
     {
@@ -1049,17 +1019,13 @@ public sealed class NavigationSettingsDialog
         };
         if (_navTargetsRequestCode <= 0) return;
 
-        if (NavigationServiceFactory.PoiTier == PoiServiceTier.Premium)
+        if (NavigationServiceFactory.DataTier == PoiServiceTier.Premium)
         {
-#if !WITHOUT_GOOGLE
             List<Place.Field> fields = [Place.Field.Id, Place.Field.DisplayName, Place.Field.Location, Place.Field.FormattedAddress];
 #pragma warning disable CS0618
             var intent = new Autocomplete.IntentBuilder(AutocompleteActivityMode.Overlay, fields).Build(_context);
 #pragma warning restore CS0618
             _mainActivityResultLauncher?.Launch(intent);
-#else
-            NavTargetsOpenSourceSearch(_navTargetsRequestCode);
-#endif
         }
         else
         {
@@ -1085,13 +1051,11 @@ public sealed class NavigationSettingsDialog
     {
         ArgumentNullException.ThrowIfNull(result);
         if (result.ResultCode != -1 || _navTargetsView is null || result.Data is null) return;
-#if !WITHOUT_GOOGLE
 #pragma warning disable CS0618
         var place = Autocomplete.GetPlaceFromIntent(result.Data);
 #pragma warning restore CS0618
         if (place?.FormattedAddress is null) return;
         await NavTargetsApplyResult(_navTargetsRequestCode, place.FormattedAddress, place.DisplayName);
-#endif
     }
 
     private async Task NavTargetsApplyResult(int requestCode, string address, string? displayName)

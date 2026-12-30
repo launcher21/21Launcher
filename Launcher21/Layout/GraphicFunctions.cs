@@ -311,6 +311,20 @@ internal static class GraphicFunctions
         }
     }
 
+    public static void RemoveBitmapFromPool(string fileNameWithoutExtension)
+    {
+        if (string.IsNullOrWhiteSpace(fileNameWithoutExtension))
+            return;
+
+        try
+        {
+            string filePath = IOPath.Combine(GetBitmapPoolPath(), fileNameWithoutExtension + BitmapFileExtension);
+            if (File.Exists(filePath))
+                File.Delete(filePath);
+        }
+        catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+    }
+
     /// <summary>
     /// Clears all cached bitmaps from the bitmap pool directory.
     /// </summary>

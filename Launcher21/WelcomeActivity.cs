@@ -81,12 +81,11 @@ public class WelcomeActivity : AppCompatActivity
         [
             (Resource.String.PermissionLoation,                   Resource.String.PermissionLoationMessage),
             (Resource.String.PermissionCalendar,                  Resource.String.PermissionCalendarMessage),
-            (Resource.String.PermissionNearbyWifi,                Resource.String.PermissionNearbyWifiMessage),
             (Resource.String.PermissionMediaImages,               Resource.String.PermissionMediaImagesMessage),
-            (Resource.String.PermissionLauncher,                  Resource.String.PermissionLauncherMessage),
             (Resource.String.PermissionNotificationsCreateButton, Resource.String.PermissionNotificationsCreateMessage),
             (Resource.String.PermissionNotifications,             Resource.String.PermissionNotificationsMessage),
             (Resource.String.PermissionBatteryOptimization,       Resource.String.PermissionBatteryOptimizationMessage),
+            (Resource.String.PermissionLauncher,                  Resource.String.PermissionLauncherMessage),
         ];
 
         foreach (var (titleRes, detailRes) in items)

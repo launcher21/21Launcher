@@ -10,13 +10,13 @@
 		<AndroidCodegenTarget>XAJavaInterop1</AndroidCodegenTarget>
 		<NoWarn>$(NoWarn);CS0114;CS8766;BG8401;CA1416;CA1422</NoWarn>
 		<ApplicationId>de.launcher21.launcher21</ApplicationId>
-		<ApplicationVersion>7</ApplicationVersion>
-		<ApplicationDisplayVersion>0.9.6-beta</ApplicationDisplayVersion>
+		<ApplicationVersion>8</ApplicationVersion>
+		<ApplicationDisplayVersion>0.9.7-beta</ApplicationDisplayVersion>
 		<UseMauiEssentials>true</UseMauiEssentials>
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<AssemblyVersion></AssemblyVersion>
 		<Platforms>AnyCPU;x64;ARM32;ARM64</Platforms>
-		<Configurations>Debug;ReleaseWithoutGoogle;ReleaseWithGoogle</Configurations>
+		<Configurations>Debug;Release</Configurations>
 		<RuntimeIdentifiers>android-arm;android-arm64;android-x86;android-x64</RuntimeIdentifiers>
 		<!-- Strip .NET locale satellite assemblies from the APK.
 				 The app uses Android resources for all UI strings, not .NET resource files.
@@ -31,30 +31,18 @@
 		- MarshalMethods ersetzt die teure reflection-basierte JNI-Registrierung in mono.android.Runtime.register
 			(war Ursache des "Main looper stall ~2875 ms" bei PlaybackService.<clinit>).
 		- AOT + StripIL + ProfiledAot reduziert First-Use-JIT-Stalls.
-		Greift fuer alle ReleaseWithGoogle|*-Konfigurationen.
-		ReleaseWithGoogle: vollstaendiger Build mit Google Play Services (secrets.xml), fuer die kommerzielle Nutzung.
+		Greift fuer alle Release|*-Konfigurationen.
+		Release: ein Build fuer Play Store (AAB) und GitHub (APK: dotnet publish -c Release -p:AndroidPackageFormat=apk).
 	-->
-	<PropertyGroup Condition="'$(Configuration)'=='ReleaseWithGoogle'">
+	<PropertyGroup Condition="'$(Configuration)'=='Release'">
 		<AndroidEnableMarshalMethods>true</AndroidEnableMarshalMethods>
 		<RunAOTCompilation>true</RunAOTCompilation>
 		<AndroidStripILAfterAOT>true</AndroidStripILAfterAOT>
 		<AndroidEnableProfiledAot>true</AndroidEnableProfiledAot>
-	</PropertyGroup>
-
-	<!--
-		ReleaseWithoutGoogle Build-Flavor:
-		- Kein Google Play Services, keine proprietären Google SDKs im APK.
-		- Pexels und Spotify Keys sind aktiv (secrets_withoutgoogle.xml).
-		- Build-Befehl: dotnet publish -c ReleaseWithoutGoogle
-		- Alle Google-spezifischen Code-Blöcke sind mit #if !WITHOUT_GOOGLE guards versehen.
-	-->
-	<PropertyGroup Condition="'$(Configuration)'=='ReleaseWithoutGoogle'">
-		<DefineConstants>$(DefineConstants);WITHOUT_GOOGLE</DefineConstants>
-		<Optimize>true</Optimize>
-		<AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
-		<RunAOTCompilation>false</RunAOTCompilation>
-		<AndroidLinkMode>SdkOnly</AndroidLinkMode>
-		<AndroidManifest>AndroidManifestWithoutGoogle.xml</AndroidManifest>
+		<AndroidLinkTool>r8</AndroidLinkTool>
+		<AndroidPackageFormat>aab</AndroidPackageFormat>
+		<AndroidUseAapt2>True</AndroidUseAapt2>
+		<AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
 	</PropertyGroup>
 	<!--
 		Profile-Konfiguration fuer den Visual Studio "Performance Profiler".
@@ -80,55 +68,7 @@
 		<AndroidSigningStorePass>android</AndroidSigningStorePass>
 		<AndroidSigningKeyPass>android</AndroidSigningKeyPass>
 	</PropertyGroup>
-	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithGoogle|AnyCPU'">
-    <AndroidLinkTool>r8</AndroidLinkTool>
-    <Debugger>Xamarin</Debugger>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <AndroidUseAapt2>True</AndroidUseAapt2>
-    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
-    <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
-    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
-    <AndroidSigningStorePass>android</AndroidSigningStorePass>
-    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithGoogle|ARM64'">
-    <AndroidLinkTool>r8</AndroidLinkTool>
-    <Debugger>Xamarin</Debugger>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <AndroidUseAapt2>True</AndroidUseAapt2>
-    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
-    <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
-    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
-    <AndroidSigningStorePass>android</AndroidSigningStorePass>
-    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithGoogle|ARM32'">
-    <AndroidLinkTool>r8</AndroidLinkTool>
-    <Debugger>Xamarin</Debugger>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <AndroidUseAapt2>True</AndroidUseAapt2>
-    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
-    <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
-    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
-    <AndroidSigningStorePass>android</AndroidSigningStorePass>
-    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithGoogle|x64'">
-    <AndroidLinkTool>r8</AndroidLinkTool>
-    <Debugger>Xamarin</Debugger>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <AndroidUseAapt2>True</AndroidUseAapt2>
-    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
-    <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
-    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
-    <AndroidSigningStorePass>android</AndroidSigningStorePass>
-    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
     <Debugger>Xamarin</Debugger>
     <Optimize>False</Optimize>
     <EmbedAssembliesIntoApk>False</EmbedAssembliesIntoApk>
@@ -188,58 +128,6 @@
     <AndroidSigningStorePass>android</AndroidSigningStorePass>
     <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithoutGoogle|AnyCPU'">
-    <Debugger>Xamarin</Debugger>
-    <DebugType>portable</DebugType>
-    <DebugSymbols>true</DebugSymbols>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <AndroidUseAapt2>True</AndroidUseAapt2>
-    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
-    <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
-    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
-    <AndroidSigningStorePass>android</AndroidSigningStorePass>
-    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithoutGoogle|ARM64'">
-    <Debugger>Xamarin</Debugger>
-    <DebugType>portable</DebugType>
-    <DebugSymbols>true</DebugSymbols>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <AndroidUseAapt2>True</AndroidUseAapt2>
-    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
-    <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
-    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
-    <AndroidSigningStorePass>android</AndroidSigningStorePass>
-    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithoutGoogle|ARM32'">
-    <Debugger>Xamarin</Debugger>
-    <DebugType>portable</DebugType>
-    <DebugSymbols>true</DebugSymbols>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <AndroidUseAapt2>True</AndroidUseAapt2>
-    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
-    <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
-    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
-    <AndroidSigningStorePass>android</AndroidSigningStorePass>
-    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseWithoutGoogle|x64'">
-    <Debugger>Xamarin</Debugger>
-    <DebugType>portable</DebugType>
-    <DebugSymbols>true</DebugSymbols>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <AndroidUseAapt2>True</AndroidUseAapt2>
-    <AndroidCreatePackagePerAbi>False</AndroidCreatePackagePerAbi>
-    <AndroidKeyStore>True</AndroidKeyStore>
-    <AndroidSigningKeyStore>debug.keystore</AndroidSigningKeyStore>
-    <AndroidSigningKeyAlias>androiddebugkey</AndroidSigningKeyAlias>
-    <AndroidSigningStorePass>android</AndroidSigningStorePass>
-    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
-  </PropertyGroup>
   <PropertyGroup Condition="!Exists('$(MSBuildProjectDirectory)\debug.keystore')">
     <AndroidKeyStore>False</AndroidKeyStore>
   </PropertyGroup>
@@ -249,7 +137,7 @@
     - Pfad: Umgebungsvariable LAUNCHER21_KEYSTORE, sonst Standardpfad unten.
     - Passwort: Umgebungsvariable LAUNCHER21_KEYSTORE_PASS (wird nie im Repo gespeichert).
   -->
-  <PropertyGroup Condition="'$(Configuration)'=='Debug' Or '$(Configuration)'=='ReleaseWithoutGoogle' Or '$(Configuration)'=='ReleaseWithGoogle'">
+  <PropertyGroup Condition="'$(Configuration)'=='Debug' Or '$(Configuration)'=='Release'">
     <Launcher21KeyStore Condition="'$(LAUNCHER21_KEYSTORE)'!=''">$(LAUNCHER21_KEYSTORE)</Launcher21KeyStore>
     <Launcher21KeyStore Condition="'$(Launcher21KeyStore)'==''">$(MSBuildProjectDirectory)\..\..\..\Launcher21_Keys\launcher21.keystore</Launcher21KeyStore>
     <AndroidKeyStore>True</AndroidKeyStore>
@@ -258,12 +146,12 @@
     <AndroidSigningStorePass>env:LAUNCHER21_KEYSTORE_PASS</AndroidSigningStorePass>
     <AndroidSigningKeyPass>env:LAUNCHER21_KEYSTORE_PASS</AndroidSigningKeyPass>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)'=='ReleaseWithoutGoogle' Or '$(Configuration)'=='ReleaseWithGoogle'">
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
     <RuntimeIdentifiers>android-arm;android-arm64</RuntimeIdentifiers>
     <DebugSymbols>false</DebugSymbols>
     <DebugType>none</DebugType>
   </PropertyGroup>
-  <Target Name="Launcher21CheckSigning" BeforeTargets="_ResolveAndroidSigningKey;SignAndroidPackage" Condition="'$(Configuration)'=='Debug' Or '$(Configuration)'=='ReleaseWithoutGoogle' Or '$(Configuration)'=='ReleaseWithGoogle'">
+  <Target Name="Launcher21CheckSigning" BeforeTargets="_ResolveAndroidSigningKey;SignAndroidPackage" Condition="'$(Configuration)'=='Debug' Or '$(Configuration)'=='Release'">
     <Error Condition="!Exists('$(Launcher21KeyStore)')" Text="Signier-Keystore nicht gefunden: $(Launcher21KeyStore). Pfad per Umgebungsvariable LAUNCHER21_KEYSTORE setzen." />
     <Error Condition="'$(LAUNCHER21_KEYSTORE_PASS)'==''" Text="Umgebungsvariable LAUNCHER21_KEYSTORE_PASS (Keystore-Passwort) ist nicht gesetzt." />
   </Target>
@@ -742,96 +630,8 @@
     <None Remove="Resources\drawable\timetravel.xml" />
     <None Remove="Resources\drawable\timevacation.xml" />
     <None Remove="Resources\drawable\timevalentine.xml" />
-    <None Remove="Resources\drawable\tv_dark_3sat.xml" />
-    <None Remove="Resources\drawable\tv_dark_anixetv.xml" />
-    <None Remove="Resources\drawable\tv_dark_ardalpha.xml" />
-    <None Remove="Resources\drawable\tv_dark_arte.xml" />
-    <None Remove="Resources\drawable\tv_dark_bildtv.xml" />
-    <None Remove="Resources\drawable\tv_dark_bloombergtv.xml" />
-    <None Remove="Resources\drawable\tv_dark_br.xml" />
-    <None Remove="Resources\drawable\tv_dark_cbnnews.xml" />
-    <None Remove="Resources\drawable\tv_dark_daserste.xml" />
     <None Remove="Resources\drawable\tv_dark_default.xml" />
-    <None Remove="Resources\drawable\tv_dark_deluxemusic.xml" />
-    <None Remove="Resources\drawable\tv_dark_deutschewelle.xml" />
-    <None Remove="Resources\drawable\tv_dark_deutschewelletv.xml" />
-    <None Remove="Resources\drawable\tv_dark_dmfernsehen.xml" />
-    <None Remove="Resources\drawable\tv_dark_eotv.xml" />
-    <None Remove="Resources\drawable\tv_dark_healthtv.xml" />
-    <None Remove="Resources\drawable\tv_dark_hr.xml" />
-    <None Remove="Resources\drawable\tv_dark_kika.xml" />
-    <None Remove="Resources\drawable\tv_dark_kronehittv.xml" />
-    <None Remove="Resources\drawable\tv_dark_mdr.xml" />
-    <None Remove="Resources\drawable\tv_dark_mtv.xml" />
-    <None Remove="Resources\drawable\tv_dark_muxxtv.xml" />
-    <None Remove="Resources\drawable\tv_dark_mytvplus.xml" />
-    <None Remove="Resources\drawable\tv_dark_ndr.xml" />
-    <None Remove="Resources\drawable\tv_dark_nickelodeon.xml" />
-    <None Remove="Resources\drawable\tv_dark_oe24tv.xml" />
-    <None Remove="Resources\drawable\tv_dark_one.xml" />
-    <None Remove="Resources\drawable\tv_dark_orf.xml" />
-    <None Remove="Resources\drawable\tv_dark_orf1.xml" />
-    <None Remove="Resources\drawable\tv_dark_orf2.xml" />
-    <None Remove="Resources\drawable\tv_dark_orf3.xml" />
-    <None Remove="Resources\drawable\tv_dark_phonix.xml" />
-    <None Remove="Resources\drawable\tv_dark_radiobrementv.xml" />
-    <None Remove="Resources\drawable\tv_dark_rbb.xml" />
-    <None Remove="Resources\drawable\tv_dark_schlagerdeluxe.xml" />
-    <None Remove="Resources\drawable\tv_dark_servustv.xml" />
-    <None Remove="Resources\drawable\tv_dark_sportschau.xml" />
-    <None Remove="Resources\drawable\tv_dark_sr.xml" />
-    <None Remove="Resources\drawable\tv_dark_swr.xml" />
-    <None Remove="Resources\drawable\tv_dark_tagesschau24.xml" />
-    <None Remove="Resources\drawable\tv_dark_wdr.xml" />
-    <None Remove="Resources\drawable\tv_dark_welttv.xml" />
-    <None Remove="Resources\drawable\tv_dark_zdf.xml" />
-    <None Remove="Resources\drawable\tv_dark_zdfinfo.xml" />
-    <None Remove="Resources\drawable\tv_dark_zdfneo.xml" />
-    <None Remove="Resources\drawable\tv_light_3sat.xml" />
-    <None Remove="Resources\drawable\tv_light_anixetv.xml" />
-    <None Remove="Resources\drawable\tv_light_ardalpha.xml" />
-    <None Remove="Resources\drawable\tv_light_arte.xml" />
-    <None Remove="Resources\drawable\tv_light_bildtv.xml" />
-    <None Remove="Resources\drawable\tv_light_bloombergtv.xml" />
-    <None Remove="Resources\drawable\tv_light_br.xml" />
-    <None Remove="Resources\drawable\tv_light_cbnnews.xml" />
-    <None Remove="Resources\drawable\tv_light_daserste.xml" />
     <None Remove="Resources\drawable\tv_light_default.xml" />
-    <None Remove="Resources\drawable\tv_light_deluxemusic.xml" />
-    <None Remove="Resources\drawable\tv_light_deutschewelle.xml" />
-    <None Remove="Resources\drawable\tv_light_deutschewelletv.xml" />
-    <None Remove="Resources\drawable\tv_light_dmfernsehen.xml" />
-    <None Remove="Resources\drawable\tv_light_eotv.xml" />
-    <None Remove="Resources\drawable\tv_light_healthtv.xml" />
-    <None Remove="Resources\drawable\tv_light_hr.xml" />
-    <None Remove="Resources\drawable\tv_light_kika.xml" />
-    <None Remove="Resources\drawable\tv_light_kronehittv.xml" />
-    <None Remove="Resources\drawable\tv_light_mdr.xml" />
-    <None Remove="Resources\drawable\tv_light_mtv.xml" />
-    <None Remove="Resources\drawable\tv_light_muxxtv.xml" />
-    <None Remove="Resources\drawable\tv_light_mytvplus.xml" />
-    <None Remove="Resources\drawable\tv_light_ndr.xml" />
-    <None Remove="Resources\drawable\tv_light_nickelodeon.xml" />
-    <None Remove="Resources\drawable\tv_light_oe24tv.xml" />
-    <None Remove="Resources\drawable\tv_light_one.xml" />
-    <None Remove="Resources\drawable\tv_light_orf.xml" />
-    <None Remove="Resources\drawable\tv_light_orf1.xml" />
-    <None Remove="Resources\drawable\tv_light_orf2.xml" />
-    <None Remove="Resources\drawable\tv_light_orf3.xml" />
-    <None Remove="Resources\drawable\tv_light_phonix.xml" />
-    <None Remove="Resources\drawable\tv_light_radiobrementv.xml" />
-    <None Remove="Resources\drawable\tv_light_rbb.xml" />
-    <None Remove="Resources\drawable\tv_light_schlagerdeluxe.xml" />
-    <None Remove="Resources\drawable\tv_light_servustv.xml" />
-    <None Remove="Resources\drawable\tv_light_sportschau.xml" />
-    <None Remove="Resources\drawable\tv_light_sr.xml" />
-    <None Remove="Resources\drawable\tv_light_swr.xml" />
-    <None Remove="Resources\drawable\tv_light_tagesschau24.xml" />
-    <None Remove="Resources\drawable\tv_light_wdr.xml" />
-    <None Remove="Resources\drawable\tv_light_welttv.xml" />
-    <None Remove="Resources\drawable\tv_light_zdf.xml" />
-    <None Remove="Resources\drawable\tv_light_zdfinfo.xml" />
-    <None Remove="Resources\drawable\tv_light_zdfneo.xml" />
     <None Remove="Resources\drawable\weather200.xml" />
     <None Remove="Resources\drawable\weather201.xml" />
     <None Remove="Resources\drawable\weather202.xml" />
@@ -1273,8 +1073,6 @@
     <None Remove="Resources\values\colors.xml" />
     <None Remove="Resources\values\dimens.xml" />
     <None Remove="Resources\values\drawables.xml" />
-    <None Remove="Resources\values\secrets.xml" Condition="'$(Configuration)'=='ReleaseWithoutGoogle'" />
-    <None Remove="Resources\values\secrets_withoutgoogle.xml" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
     <None Remove="Resources\values\secrets_debug.xml" Condition="'$(Configuration)'!='Debug'" />
     <None Remove="Resources\values\styles.xml" />
   </ItemGroup>
@@ -1289,7 +1087,7 @@
 
   <ItemGroup>
     <PackageReference Include="CodeHollow.FeedReader" Version="2.1.1" />
-    <PackageReference Include="GoogleMapsUtils.Android.Maui" Version="1.0.2" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
+    <PackageReference Include="GoogleMapsUtils.Android.Maui" Version="1.0.2" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="SpotifyAPI.Web" Version="7.4.2" />
     <PackageReference Include="SpotifyAPI.Web.Auth" Version="7.4.2" />
@@ -1298,7 +1096,6 @@
     <PackageReference Include="XAB.FlexboxLayout" Version="3.0.0.2" />
     <PackageReference Include="Xamarin.Android.Glide" Version="5.0.9" />
     <PackageReference Include="Xamarin.Android.Glide.GifDecoder" Version="5.0.9" />
-    <PackageReference Include="Xamarin.Android.Google.BillingClient" Version="9.1.0.3" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.Common" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Media" Version="1.8.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Media3.Common" Version="1.11.1" />
@@ -1311,8 +1108,8 @@
     <PackageReference Include="Xamarin.AndroidX.Compose.Runtime.Annotation.Jvm" Version="1.12.1" ExcludeAssets="build;buildTransitive" />
     <PackageReference Include="Xamarin.AndroidX.SwipeRefreshLayout" Version="1.2.0.3" />
     <PackageReference Include="Xamarin.Google.Android.Material" Version="1.14.0.6" />
-    <PackageReference Include="Xamarin.GoogleAndroid.Libraries.Places" Version="5.2.0" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
-    <PackageReference Include="Xamarin.GooglePlayServices.Maps" Version="120.1.0" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
+    <PackageReference Include="Xamarin.GoogleAndroid.Libraries.Places" Version="5.2.0" />
+    <PackageReference Include="Xamarin.GooglePlayServices.Maps" Version="120.1.0" />
     <PackageReference Include="ZXing.Net" Version="0.16.11" />
 
 	<PackageReference Include="Microsoft.Maui.Essentials" Version="10.0.120" />
@@ -1320,12 +1117,7 @@
 	<ItemGroup>
 		<!-- Template only – excluded from build to avoid overwriting secrets.xml values -->
 		<AndroidResource Remove="Resources\values\secrets_template.xml" />
-		<!-- ReleaseWithoutGoogle: secrets_withoutgoogle.xml verwenden, secrets.xml ausschließen -->
-		<AndroidResource Remove="Resources\values\secrets_withoutgoogle.xml" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
-		<AndroidResource Include="Resources\values\secrets_withoutgoogle.xml" Condition="'$(Configuration)'=='ReleaseWithoutGoogle'" />
-		<!-- Vollständige secrets.xml für alle anderen Konfigurationen -->
-		<AndroidResource Include="Resources\values\secrets.xml" Condition="'$(Configuration)'!='ReleaseWithoutGoogle'" />
-		<AndroidResource Remove="Resources\values\secrets.xml" Condition="'$(Configuration)'=='ReleaseWithoutGoogle'" />
+		<AndroidResource Include="Resources\values\secrets.xml" />
 		<!-- Debug-only Secrets (z. B. HERE Key) -->
 		<AndroidResource Remove="Resources\values\secrets_debug.xml" Condition="'$(Configuration)'!='Debug'" />
 		<AndroidResource Include="Resources\values\secrets_debug.xml" Condition="'$(Configuration)'=='Debug'" />

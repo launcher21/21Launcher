@@ -368,51 +368,6 @@
             android:layout_height="0dp"
             android:layout_weight="2" />
         <LinearLayout
-            android:id="@+id/linearLayoutMainMenuDonate"
-            android:orientation="horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="3">
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1" />
-            <ImageView
-                android:id="@+id/imageViewMainMenuDonate"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="2"
-                android:tint="@android:color/white"
-                android:src="@drawable/fabdonate"
-                android:background="@android:color/transparent"
-                android:tag="ColorForeground"/>
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1" />
-            <TextView
-                android:id="@+id/textViewMainMenuDonate"
-                android:text="@string/Donate"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="20"
-                android:gravity="left|center_vertical"
-                android:layout_gravity="left|center_vertical"
-                android:textColor="@android:color/white"
-                android:maxLines="1"
-                android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="1sp"
-                android:autoSizeMaxTextSize="@dimen/fontSizeSmall"/>
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1" />
-        </LinearLayout>
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-        <LinearLayout
             android:id="@+id/linearLayoutMainMenuAbout"
             android:orientation="horizontal"
             android:layout_width="match_parent"

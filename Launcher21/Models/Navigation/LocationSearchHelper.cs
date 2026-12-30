@@ -113,7 +113,7 @@ namespace Launcher21
                             return;
                         }
                         ShowStatus(true, activity.GetString(Resource.String.MapPoiSearchRunning));
-                        bool isHere = NavigationServiceFactory.PoiTier == PoiServiceTier.Standard;
+                        bool isHere = NavigationServiceFactory.DataTier == PoiServiceTier.Standard;
                         var found = isHere
                             ? await HereGeocodingService.SearchAsync(query, lang, userLocation)
                             : await NominatimGeocodingService.SearchAsync(query, lang, userLocation, token);

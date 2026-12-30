@@ -1,11 +1,9 @@
 ﻿using Android.Content;
 using Android.Content.PM;
 using Android.Content.Res;
-#if !WITHOUT_GOOGLE
 using Android.Gms.Maps;
 using Android.Gms.Maps.Model;
 using GmsLatLng = Android.Gms.Maps.Model.LatLng;
-#endif
 using Android.Webkit;
 using System.Globalization;
 using Android.Graphics;
@@ -16,29 +14,21 @@ using AndroidX.CardView.Widget;
 using AndroidX.ConstraintLayout.Widget;
 using AndroidX.CoordinatorLayout.Widget;
 using AndroidX.RecyclerView.Widget;
-#if !WITHOUT_GOOGLE
 using Com.Google.Maps.Android;
-#endif
 using Google.Android.Material.BottomSheet;
 using Google.Android.Material.FloatingActionButton;
 using Java.Util;
 using Microsoft.Maui.Devices.Sensors;
 using Newtonsoft.Json;
-#if !WITHOUT_GOOGLE
 using Xamarin.GoogleAndroid.Libraries.Places.Api.Model;
 using Xamarin.GoogleAndroid.Libraries.Places.Widget;
 using Xamarin.GoogleAndroid.Libraries.Places.Widget.Model;
-#endif
 using AndroidX.Activity.Result;
 using AndroidX.Activity.Result.Contract;
 
 namespace Launcher21
 {
-    #if !WITHOUT_GOOGLE
     public class NavigationMap : AndroidX.Fragment.App.Fragment, IOnMapReadyCallback
-#else
-    public class NavigationMap : AndroidX.Fragment.App.Fragment
-#endif
     {
         public event EventHandler<double>? DisableViewPager;
 
@@ -50,11 +40,9 @@ namespace Launcher21
         private bool myViewIsDrawn = false;
         private AppLayout.AppModuleFrameStyle myViewFrameStyle = AppLayout.AppModuleFrameStyle.single;
 
-#if !WITHOUT_GOOGLE
         private GoogleMap myMap = null!;
         private SupportMapFragment? mapFrag = null;
         private bool mapIs3D = false;
-#endif
         private bool followMe = true;
         private FloatingActionButton? fabMenu;
         private FloatingActionButton? fabFollowMe;
@@ -71,6 +59,7 @@ namespace Launcher21
         private WebView? myOsmMap = null;
         private bool osmMapReady = false;
         private PoiServiceTier? _mapTier;
+        private TextView? _mapAttribution;
         private LatLng osmCameraCenter = new LatLng(48.0, 11.0);
         private float osmCameraZoom = 11f;
         private DateTime UserLastMapUse = DateTime.MinValue;
@@ -94,10 +83,8 @@ namespace Launcher21
         private bool isSquare = false;
         private Handler? _mainHandler;  // cached - avoids a new allocation per PostDelayed call
 
-#if !WITHOUT_GOOGLE
         private ActivityResultLauncher? routeLocationLauncher;
         private ActivityResultLauncher? positionSearchLauncher;
-#endif
 
         /// <summary>True for Free (OSM/Leaflet) and Standard (HERE Maps) tiers - both use a WebView.</summary>
         private static bool UseWebViewMap =>
@@ -127,10 +114,8 @@ namespace Launcher21
 
                 followMe = true;
                 curTravelMode = "";
-#if !WITHOUT_GOOGLE
                 mapFrag = null;
                 mapIs3D = false;
-#endif
                 mapIsInitilized = false;
                 UserLastMapUse = DateTime.MinValue;
                 OrientationNorth = true;
@@ -383,9 +368,7 @@ namespace Launcher21
             try
             {
                 base.OnSaveInstanceState(outState);
-#if !WITHOUT_GOOGLE
                 if (!UseWebViewMap && mapIsInitilized && mapFrag is not null) { mapFrag?.OnSaveInstanceState(outState); }
-#endif
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
@@ -395,9 +378,7 @@ namespace Launcher21
             try
             {
                 base.OnLowMemory();
-#if !WITHOUT_GOOGLE
                 if (!UseWebViewMap && mapIsInitilized && mapFrag is not null) { mapFrag?.OnLowMemory(); }
-#endif
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
@@ -433,9 +414,7 @@ namespace Launcher21
                 try { if (zoomSeekBar is not null) zoomSeekBar.ProgressChanged -= NavigationMapSeekBarZoomChangedEvent; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
                 try { if (zoomSeekBar is not null) zoomSeekBar.ProgressChanged += NavigationMapSeekBarZoomChangedEvent; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
 
-#if !WITHOUT_GOOGLE
                 mapIs3D = mySettings.Get("NavigationMap3D", false);
-#endif
 
                 try { Compass.ReadingChanged -= Compass_ReadingChanged; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); };
                 try { Compass.ReadingChanged += Compass_ReadingChanged; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); };
@@ -649,6 +628,7 @@ namespace Launcher21
                         AddMap();
                     }
                     SetLayout();
+                    UpdateMapAttribution();
                     if (UseWebViewMap && osmMapReady) SetMapStyle();
                     FollowMeSetButtonValue(followMe);
                 }
@@ -715,7 +695,6 @@ namespace Launcher21
                 }
                 else
                 {
-#if !WITHOUT_GOOGLE
                     var cardView = myView.FindViewById<CardView>(Resource.Id.cardViewNavigationMap);
                     cardView?.SetOnTouchListener(new MapTouchListener());
 
@@ -724,10 +703,10 @@ namespace Launcher21
                         .Add(Resource.Id.cardViewNavigationMap, mapFrag, "mymapfragment")
                         .Commit();
                     mapFrag.GetMapAsync(this);
-#endif
                 }
                 _mapTier = NavigationServiceFactory.PoiTier;
                 mapIsInitilized = true;
+                UpdateMapAttribution();
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
@@ -807,7 +786,6 @@ namespace Launcher21
                         osmMapReady = false;
                     }
                 }
-                #if !WITHOUT_GOOGLE
                 else if (mapFrag is not null && View is not null)
                 {
                     ChildFragmentManager.BeginTransaction()
@@ -815,7 +793,6 @@ namespace Launcher21
                     .Commit();
                     mapFrag = null;
                 }
-#endif
                 _mapTier = null;
                 mapIsInitilized = false;
             }
@@ -1010,7 +987,6 @@ namespace Launcher21
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
 
-#if !WITHOUT_GOOGLE
         public void OnMapReady(GoogleMap map)
         {
             try
@@ -1046,10 +1022,51 @@ namespace Launcher21
                 try { myMap.MarkerClick += MarkerClickEventHandler; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
 
                 SetMapStyle();
+                UpdateMapAttribution();
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
-#endif
+
+        // Search/route data from another provider than the map needs a visible credit.
+        // The OSM and Google maps credit themselves, the HERE web map does not.
+        private void UpdateMapAttribution()
+        {
+            try
+            {
+                var cardView = myView?.FindViewById<CardView>(Resource.Id.cardViewNavigationMap);
+                if (cardView is null || Activity is null) return;
+
+                var map = NavigationServiceFactory.PoiTier;
+                var data = NavigationServiceFactory.DataTier;
+                var credits = new List<string>(2);
+                if (map == PoiServiceTier.Standard || (data == PoiServiceTier.Standard && map != data)) credits.Add("© HERE");
+                if (data == PoiServiceTier.Free && map != data) credits.Add("© OpenStreetMap");
+                string text = string.Join(" · ", credits);
+
+                if (_mapAttribution is not null && _mapAttribution.Parent != cardView)
+                    _mapAttribution = null;
+
+                if (_mapAttribution is null)
+                {
+                    if (text.Length == 0) return;
+
+                    float density = Activity.Resources?.DisplayMetrics?.Density ?? 1f;
+                    int padding = (int)(4 * density);
+                    _mapAttribution = new TextView(Activity) { Tag = "nostyle", Elevation = 8 * density };
+                    _mapAttribution.SetTextSize(Android.Util.ComplexUnitType.Sp, 10);
+                    _mapAttribution.SetTextColor(Android.Graphics.Color.Black);
+                    _mapAttribution.SetBackgroundColor(Android.Graphics.Color.Argb(180, 255, 255, 255));
+                    _mapAttribution.SetPadding(padding, 0, padding, 0);
+                    cardView.AddView(_mapAttribution, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent,
+                        ViewGroup.LayoutParams.WrapContent, GravityFlags.Bottom | GravityFlags.CenterHorizontal));
+                }
+
+                _mapAttribution.Text = text;
+                _mapAttribution.Visibility = text.Length > 0 ? ViewStates.Visible : ViewStates.Gone;
+                _mapAttribution.BringToFront();
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
 
         private void MapMyLocationButtonClickedEvent(object? sender, EventArgs? args)
         {
@@ -1074,7 +1091,6 @@ namespace Launcher21
                     return;
                 }
 
-#if !WITHOUT_GOOGLE
                 int myMapStyle = 1;
                 if (AppLayout.AppModeCurrent == AppLayout.AppModeValue.dark)
                 {
@@ -1142,7 +1158,6 @@ namespace Launcher21
                     CameraUpdate cameraUpdate = CameraUpdateFactory.NewCameraPosition(cameraPosition);
                     myMap.AnimateCamera(cameraUpdate);
                 }
-#endif
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
@@ -1162,7 +1177,6 @@ namespace Launcher21
                     return;
                 }
 
-#if !WITHOUT_GOOGLE
                 if (newZoomLevel != myMap.CameraPosition.Zoom)
                 {
                     CameraPosition.Builder builder = CameraPosition.InvokeBuilder();
@@ -1174,7 +1188,6 @@ namespace Launcher21
                     CameraUpdate cameraUpdate = CameraUpdateFactory.NewCameraPosition(cameraPosition);
                     myMap.AnimateCamera(cameraUpdate);
                 }
-#endif
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
@@ -1274,7 +1287,6 @@ namespace Launcher21
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
 
-#if !WITHOUT_GOOGLE
         private void MapClickEventHandler(object? sender, GoogleMap.MapClickEventArgs args)
         {
             try
@@ -1319,7 +1331,6 @@ namespace Launcher21
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
 
-#endif
         private void SetMapInUse()
         {
             try
@@ -1360,7 +1371,6 @@ namespace Launcher21
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
 
-#if !WITHOUT_GOOGLE
         private void CameraChangeEventHandler(object? sender, GoogleMap.CameraChangeEventArgs args)
         {
             try
@@ -1420,7 +1430,6 @@ namespace Launcher21
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
-#endif
 
         private async void MoveCameraToPosition(LatLng? toPosition, float bearing, bool changeFollowMe, bool setFollowMeTo, bool MoveToMyPosition = false, bool isInitilize = false)
         {
@@ -1452,7 +1461,6 @@ namespace Launcher21
                     return;
                 }
 
-#if !WITHOUT_GOOGLE
                 CameraPosition.Builder builder = CameraPosition.InvokeBuilder();
                 builder.Target(new GmsLatLng(targetPosition.Latitude, targetPosition.Longitude));
 
@@ -1483,7 +1491,6 @@ namespace Launcher21
                 moveCallBack.Finishing += (ss, ee) => { cameraAnimating = false; };
                 cameraAnimating = true;
                 myMap.AnimateCamera(cameraUpdate, moveCallBack);
-#endif
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
@@ -1526,21 +1533,15 @@ namespace Launcher21
                         EvalJs($"setZoom({minPoiZoom.ToString(CultureInfo.InvariantCulture)})");
                     }
                 }
-                #if !WITHOUT_GOOGLE
                 else if (myMap.CameraPosition.Zoom < minPoiZoom)
                 {
                     myMap.MoveCamera(CameraUpdateFactory.ZoomTo(minPoiZoom));
                 }
-#endif
 
                 //current center position on map
                 LatLng myCenterLocation = UseWebViewMap
                     ? osmCameraCenter
-#if !WITHOUT_GOOGLE
                     : new LatLng(myMap.CameraPosition.Target.Latitude, myMap.CameraPosition.Target.Longitude);
-#else
-                    : osmCameraCenter;
-#endif
 
                 INavigationFunctions myNavFunctions = NavigationServiceFactory.Create();
 
@@ -1548,7 +1549,7 @@ namespace Launcher21
 
                 if (loadingOverlay is not null) loadingOverlay.Visibility = ViewStates.Gone;
 
-                if (string.IsNullOrEmpty(myPlaces) && NavigationServiceFactory.PoiTier == PoiServiceTier.Free && OverpassNearbyService.LastRequestServerUnavailable)
+                if (string.IsNullOrEmpty(myPlaces) && NavigationServiceFactory.DataTier == PoiServiceTier.Free && OverpassNearbyService.LastRequestServerUnavailable)
                 {
                     Toast.MakeText(Activity, Resources.GetString(Resource.String.MapPoiServerOverloaded), ToastLength.Long)?.Show();
                     return;
@@ -1609,7 +1610,6 @@ namespace Launcher21
                     }
                     else
                     {
-#if !WITHOUT_GOOGLE
                         foreach (var curLoc in placesData.results)
                         {
                             MarkerOptions locMarkerOptions = new MarkerOptions();
@@ -1630,7 +1630,6 @@ namespace Launcher21
                             locMarkerOptions.SetIcon(BitmapDescriptorFactory.FromBitmap(markerIcon));
                             myMap.AddMarker(locMarkerOptions);
                         }
-#endif
                     }
                 }
                 else
@@ -1653,12 +1652,10 @@ namespace Launcher21
                 {
                     EvalJs("clearMap()");
                 }
-#if !WITHOUT_GOOGLE
                 else
                 {
                     myMap.Clear();
                 }
-#endif
                 curTravelMode = "";
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
@@ -1706,13 +1703,9 @@ namespace Launcher21
                     double osmKm = (40000 / Math.Pow(2, zoom)) / 2;
                     return Math.Max((int)(osmKm * 1000), minRadiusMeters);
                 }
-#if !WITHOUT_GOOGLE
                 double curZoom = Math.Clamp((double)myMap.CameraPosition.Zoom, minZoom, maxZoom);
                 double km = (40000 / Math.Pow(2, curZoom)) / 2;
                 return Math.Max((int)(km * 1000), minRadiusMeters);
-#else
-                return 5000;
-#endif
             }
             catch (Exception) { return 5000; }
         }
@@ -1723,9 +1716,9 @@ namespace Launcher21
             {
                 if (Activity is null) return;
 
-                if (NavigationServiceFactory.PoiTier == PoiServiceTier.Premium)
+                if (NavigationServiceFactory.DataTier == PoiServiceTier.Premium)
                 {
-#if !WITHOUT_GOOGLE
+                    NavigationSettingsDialog.EnsurePlacesInitialized(Activity);
                     List<Place.Field> fields = new List<Place.Field>
                     {
                         Place.Field.Id,
@@ -1739,7 +1732,6 @@ namespace Launcher21
 #pragma warning restore CS0618
                     routeLocationLauncher?.Launch(intent);
                     return;
-#endif
                 }
 
                 string hint = Activity.Resources?.GetString(Resource.String.MapSearch) ?? "Ort suchen";
@@ -1763,11 +1755,7 @@ namespace Launcher21
                 //current center position on map
                 LatLng myCenterLocation = UseWebViewMap
                     ? osmCameraCenter
-#if !WITHOUT_GOOGLE
                     : new LatLng(myMap.CameraPosition.Target.Latitude, myMap.CameraPosition.Target.Longitude);
-#else
-                    : osmCameraCenter;
-#endif
 
                 INavigationFunctions myNavFunctions = NavigationServiceFactory.Create();
 
@@ -1861,7 +1849,6 @@ namespace Launcher21
                 }
 
                 // -- Standard / Premium tier: Google Maps -----------------------------
-#if !WITHOUT_GOOGLE
                 var line = PolyUtil.Decode(points);
 
                 LatLngBounds.Builder builderCenter = new LatLngBounds.Builder();
@@ -1938,34 +1925,19 @@ namespace Launcher21
                 destinationMarkerOptions.SetSnippet(JsonConvert.SerializeObject(myInfosDestination));
                 Marker? destinationMarker = myMap.AddMarker(destinationMarkerOptions);
 
-                //Get Trip Bounds
-                double southlng = directionData.routes[0].bounds.southwest.lng;
-                double southlat = directionData.routes[0].bounds.southwest.lat;
-                double northlng = directionData.routes[0].bounds.northeast.lng;
-                double northlat = directionData.routes[0].bounds.northeast.lat;
-
-                GmsLatLng southwest = new GmsLatLng(southlat, southlng);
-                GmsLatLng northeast = new GmsLatLng(northlat, northlng);
-                LatLngBounds tripBound = new LatLngBounds(southwest, northeast);
-
                 FollowMeSet(false);
-                myMap.AnimateCamera(CameraUpdateFactory.NewLatLngBounds(tripBound, 100));
+                myMap.AnimateCamera(CameraUpdateFactory.NewLatLngBounds(bounds, 100));
 
                 string routeText = UnitsService.FormatNavigationDistance(directionData.routes[0].legs[0].distance.value) + " - " + directionData.routes[0].legs[0].duration.text;
                 CustomMarkerPopupInfos myInfos = new CustomMarkerPopupInfos("|routedescription|", "routedescription", destinationName, destinationAddress, lastpoint.Latitude, lastpoint.Longitude, routeText, true, 0, 0, 0);
 
                 AddTextMarker(new LatLng(routeCenter.Latitude, routeCenter.Longitude), routeText, myInfos, 13);
-#endif
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
 
 
-        #if !WITHOUT_GOOGLE
                 public Marker? AddTextMarker(LatLng location, string text, CustomMarkerPopupInfos popupInfos, int fontSize)
-        #else
-                public object? AddTextMarker(LatLng location, string text, CustomMarkerPopupInfos popupInfos, int fontSize)
-        #endif
         {
             try
             {
@@ -2007,16 +1979,12 @@ namespace Launcher21
                 }
                 canvasText.DrawText(text, canvasText.Width / 2, (canvasText.Height + border) / 2, paintText);
 
-#if !WITHOUT_GOOGLE
                 MarkerOptions texttMarkerOptions = new MarkerOptions();
                 texttMarkerOptions.SetPosition(new GmsLatLng(location.Latitude, location.Longitude));
                 texttMarkerOptions.SetTitle(Resources?.GetString(Resource.String.MapDestination) ?? "");
                 texttMarkerOptions.SetIcon(BitmapDescriptorFactory.FromBitmap(bmpText)).Anchor(0.5f, 1);
                 texttMarkerOptions.SetSnippet(JsonConvert.SerializeObject(popupInfos));
                 return myMap.AddMarker(texttMarkerOptions);
-#else
-                return null;
-#endif
             }
             catch (Exception) { return null; }
         }
@@ -2027,9 +1995,9 @@ namespace Launcher21
             {
                 if (Activity is null) return;
 
-                if (NavigationServiceFactory.PoiTier == PoiServiceTier.Premium)
+                if (NavigationServiceFactory.DataTier == PoiServiceTier.Premium)
                 {
-#if !WITHOUT_GOOGLE
+                    NavigationSettingsDialog.EnsurePlacesInitialized(Activity);
                     List<Place.Field> fields = new List<Place.Field>
                     {
                         Place.Field.Id,
@@ -2043,7 +2011,6 @@ namespace Launcher21
 #pragma warning restore CS0618
                     positionSearchLauncher?.Launch(intent);
                     return;
-#endif
                 }
 
                 string hint = Activity.Resources?.GetString(Resource.String.MapSearch) ?? "Ort suchen";
@@ -2084,7 +2051,6 @@ namespace Launcher21
                     myMarker.SetTint(AppLayout.AppStyle.ColorAccent);
                 }
 
-                #if !WITHOUT_GOOGLE
                 MarkerOptions destinationMarkerOptions = new MarkerOptions();
                 destinationMarkerOptions.SetTitle(positionName);
                 destinationMarkerOptions.SetPosition(new GmsLatLng(position.Latitude, position.Longitude));
@@ -2115,7 +2081,6 @@ namespace Launcher21
                     FollowMeSet(false);
                     myMap.AnimateCamera(cameraUpdate);
                 }
-#endif
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
@@ -2400,7 +2365,6 @@ namespace Launcher21
 
         private void InitializeActivityResultLaunchers()
         {
-#if !WITHOUT_GOOGLE
             try
             {
                 routeLocationLauncher = RegisterForActivityResult(
@@ -2412,10 +2376,8 @@ namespace Launcher21
                     new MapPlaceSelectionCallback(this, 1));
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-#endif
         }
 
-#if !WITHOUT_GOOGLE
         private class MapPlaceSelectionCallback : Java.Lang.Object, IActivityResultCallback
         {
             private readonly NavigationMap parent;
@@ -2457,7 +2419,6 @@ namespace Launcher21
                 catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
             }
         }
-#endif
 
         private static List<LatLng> DecodePolyline(string encoded)
         {
@@ -2505,7 +2466,6 @@ namespace Launcher21
         [Android.Webkit.JavascriptInterface] [Java.Interop.Export] public void onMarkerClick(string snippet) => parent.OsmOnMarkerClick(snippet);
     }
 
-            #if !WITHOUT_GOOGLE
             internal class CameraMoveCallback : Java.Lang.Object, global::Android.Gms.Maps.GoogleMap.ICancelableCallback
             {
                 public void OnCancel() { OnFinishing(EventArgs.Empty); }
@@ -2513,5 +2473,4 @@ namespace Launcher21
                 public event EventHandler? Finishing;
                 protected virtual void OnFinishing(EventArgs e) { Finishing?.Invoke(this, e); }
             }
-        #endif
         }

@@ -13,12 +13,9 @@ namespace Launcher21
     /// </summary>
     public class InfoWeather : AndroidX.Fragment.App.Fragment
     {
-        private const int MaxWeatherDaysOwm = 5;
-        private const int MaxWeatherDaysOpenMeteo = 7; // Open-Meteo liefert bis zu 8 Tage (Tag 1 = heute)
+        private const int MaxWeatherDays = 7; // Open-Meteo liefert bis zu 8 Tage (Tag 1 = heute)
         private const int DataRefreshIntervalSeconds = 30;
 
-        private static int MaxWeatherDays =>
-            WeatherProviderService.IsOpenMeteo ? MaxWeatherDaysOpenMeteo : MaxWeatherDaysOwm;
         private const int SwipeRefreshDebounceMilliseconds = 1000;
         
         public event EventHandler? SwitchEndReached;
@@ -553,7 +550,6 @@ namespace Launcher21
                 if (viewPager is null) return;
 
                 // Use actual data day count when available to avoid empty trailing pages
-                // (e.g. Open-Meteo selected but OWM fallback active delivering fewer days).
                 int actualDataDays = _weatherAlbum?.ItemCount > 1 ? _weatherAlbum.ItemCount - 1 : 0;
                 int expectedDays = actualDataDays > 0
                     ? Math.Min(MaxWeatherDays, actualDataDays)

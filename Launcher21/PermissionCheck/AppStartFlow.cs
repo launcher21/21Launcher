@@ -9,9 +9,10 @@ namespace Launcher21.PermissionCheck
     /// <summary>
     /// Orchestriert den kompletten Start-Flow:
     /// 1. Runtime Permissions
-    /// 2. Notification-Access
-    /// 3. Launcher-Check (optional)
-    /// 4. Start der Launcher-UI
+    /// 2. Notification-Access (mit Hinweis und Zustimmung)
+    /// 3. Exakte Alarme, Land, SmartHome-Frage
+    /// 4. Launcher-Check (zuletzt, weil Android die App danach als Startbildschirm neu starten kann)
+    /// 5. Start der Launcher-UI
     /// </summary>
     public class AppStartFlow
     {
@@ -31,7 +32,7 @@ namespace Launcher21.PermissionCheck
         private const int ReturnFallbackDelayMs = 1000;
         private const int PageOpenTimeoutMs = 2500;
 
-        private enum SystemPage { None, Launcher, NotificationAccess, Battery }
+        private enum SystemPage { None, Launcher, NotificationAccess, ExactAlarm }
 
         private readonly Handler _handler = new(Looper.MainLooper!);
         private SystemPage _openPage;
@@ -142,50 +143,51 @@ namespace Launcher21.PermissionCheck
 
         private void ContinueAfterPermissions(SimpleStorage storage)
         {
-            if (!LauncherHelper.IsDefaultLauncher(_activity))
+            // Prompt once - user can decline or simply come back without granting it
+            if (!NotificationAccessHelper.HasNotificationAccess(_activity) && !storage.Get("NotificationPromptShown", false))
             {
-                bool launcherPromptShown = storage.Get("LauncherPromptShown", false);
-                if (!launcherPromptShown)
-                {
-                    // Prompt once - user can skip by simply coming back without setting it
-                    storage.Put("LauncherPromptShown", true);
-                    MarkPageOpened(SystemPage.Launcher);
-                    if (LauncherHelper.RequestSetAsLauncher(_activity, LauncherRequestCode))
-                        return;
-                    _openPage = SystemPage.None;
-                }
-                // User already saw the prompt and chose not to set this as default - continue
+                _dialogOpen = true;
+                NotificationAccessHelper.ShowDisclosure(_activity,
+                    () =>
+                    {
+                        _dialogOpen = false;
+                        storage.Put("NotificationPromptShown", true);
+                        MarkPageOpened(SystemPage.NotificationAccess);
+                        NLService.ListenerConnected -= OnNotificationAccessGranted;
+                        NLService.ListenerConnected += OnNotificationAccessGranted;
+                        if (NotificationAccessHelper.RequestNotificationAccess(_activity, NotificationAccessRequestCode))
+                            return;
+                        NLService.ListenerConnected -= OnNotificationAccessGranted;
+                        _openPage = SystemPage.None;
+                        ContinueAfterPermissions(storage);
+                    },
+                    () =>
+                    {
+                        _dialogOpen = false;
+                        storage.Put("NotificationPromptShown", true);
+                        ContinueAfterPermissions(storage);
+                    });
+                return;
             }
 
-            if (!NotificationAccessHelper.HasNotificationAccess(_activity))
+            // Only relevant for configured alarms or screen times (e.g. after an update removed the automatic permission)
+            if (!PermissionManager.HasExactAlarmPermission() && UsesScheduledAlarms() && !storage.Get("ExactAlarmPromptShown", false))
             {
-                bool notificationPromptShown = storage.Get("NotificationPromptShown", false);
-                if (!notificationPromptShown)
+                storage.Put("ExactAlarmPromptShown", true);
+                _dialogOpen = true;
+                ShowExactAlarmQuestion(allow =>
                 {
-                    // Prompt once - user can skip by simply coming back without granting it
-                    storage.Put("NotificationPromptShown", true);
-                    MarkPageOpened(SystemPage.NotificationAccess);
-                    NLService.ListenerConnected -= OnNotificationAccessGranted;
-                    NLService.ListenerConnected += OnNotificationAccessGranted;
-                    if (NotificationAccessHelper.RequestNotificationAccess(_activity, NotificationAccessRequestCode))
-                        return;
-                    NLService.ListenerConnected -= OnNotificationAccessGranted;
-                    _openPage = SystemPage.None;
-                }
-                // User already saw the prompt and chose not to grant it - continue
-            }
-
-            if (!PermissionManager.IsIgnoringBatteryOptimizations())
-            {
-                bool batteryPromptShown = storage.Get("BatteryPromptShown", false);
-                if (!batteryPromptShown)
-                {
-                    storage.Put("BatteryPromptShown", true);
-                    MarkPageOpened(SystemPage.Battery);
-                    if (PermissionManager.RequestBatteryOptimization(_activity))
-                        return;
-                    _openPage = SystemPage.None;
-                }
+                    _dialogOpen = false;
+                    if (allow)
+                    {
+                        MarkPageOpened(SystemPage.ExactAlarm);
+                        if (PermissionManager.OpenExactAlarmSettings(_activity))
+                            return;
+                        _openPage = SystemPage.None;
+                    }
+                    ContinueAfterPermissions(storage);
+                });
+                return;
             }
 
             // Country selection - only show when locale is unreliable and not yet selected
@@ -202,6 +204,39 @@ namespace Launcher21.PermissionCheck
             }
 
             ContinueAfterCountry(storage);
+        }
+
+        private static bool UsesScheduledAlarms()
+        {
+            var settings = new SimpleStorage("UserSettings");
+            for (int alarmNum = 1; alarmNum <= 3; alarmNum++)
+            {
+                if (settings.Get($"TimeAlarmOn{alarmNum}", false))
+                    return true;
+            }
+
+            return settings.Get("KeepScreenOn", false)
+                && (settings.Get("KeepScreenOnFrom", 0) != 0 || settings.Get("KeepScreenOnTo", 0) != 0);
+        }
+
+        private void ShowExactAlarmQuestion(Action<bool> onComplete)
+        {
+            _activity.RunOnUiThread(() =>
+            {
+                try
+                {
+                    PermissionStyleDialog.Show(_activity, Resource.Drawable.FABAlarm,
+                        _activity.GetString(Resource.String.Alarmclock),
+                        _activity.GetString(Resource.String.ExactAlarmPromptMessage),
+                        _activity.GetString(Resource.String.Yes), () => onComplete(true),
+                        _activity.GetString(Resource.String.No), () => onComplete(false));
+                }
+                catch (Exception exSwallowed)
+                {
+                    global::Launcher21.AppLog.Swallowed(exSwallowed);
+                    onComplete(false);
+                }
+            });
         }
 
         private void MarkPageOpened(SystemPage page)
@@ -259,6 +294,18 @@ namespace Launcher21.PermissionCheck
         /// </summary>
         private void ContinueAfterCountry(SimpleStorage storage)
         {
+            if (!storage.Get("MapProviderPromptShown", false) && ShouldAskMapProvider())
+            {
+                _dialogOpen = true;
+                ShowMapProviderQuestion(() =>
+                {
+                    _dialogOpen = false;
+                    storage.Put("MapProviderPromptShown", true);
+                    ContinueAfterCountry(storage);
+                });
+                return;
+            }
+
             if (!storage.Get("SmartHomePromptShown", false))
             {
                 _dialogOpen = true;
@@ -266,9 +313,61 @@ namespace Launcher21.PermissionCheck
                 {
                     _dialogOpen = false;
                     storage.Put("SmartHomePromptShown", true);
-                    StartApplication();
+                    ContinueToLauncherPrompt(storage);
                 });
                 return;
+            }
+
+            ContinueToLauncherPrompt(storage);
+        }
+
+        private bool ShouldAskMapProvider() =>
+            new SimpleStorage("UserSettings").Get("NavigationServiceTier", "").Length == 0
+            && NavigationSettingsDialog.IsGoogleMapAvailable(_activity);
+
+        private void ShowMapProviderQuestion(Action onComplete)
+        {
+            void Choose(string tier)
+            {
+                new SimpleStorage("UserSettings").Put("NavigationServiceTier", tier);
+                onComplete();
+            }
+
+            _activity.RunOnUiThread(() =>
+            {
+                try
+                {
+                    PermissionStyleDialog.Show(_activity, Resource.Drawable.FABMap,
+                        _activity.GetString(Resource.String.MapProviderPromptTitle),
+                        _activity.GetString(Resource.String.MapProviderPromptMessage),
+                        "OpenStreetMap", () => Choose("Free"),
+                        "Google Maps", () => Choose("Premium"),
+                        details: _activity.GetString(Resource.String.MapProviderPromptDetails),
+                        notice: _activity.GetString(Resource.String.MapProviderPromptNotice),
+                        infoText: _activity.GetString(Resource.String.MapProviderPromptInfoButton),
+                        onInfo: () => PermissionStyleDialog.ShowInfo(_activity, Resource.Drawable.FABMap,
+                            "Google Maps API Key",
+                            _activity.GetString(Resource.String.SettingsNavGoogleInfoText),
+                            _activity.GetString(Android.Resource.String.Ok)));
+                }
+                catch (Exception exSwallowed)
+                {
+                    global::Launcher21.AppLog.Swallowed(exSwallowed);
+                    onComplete();
+                }
+            });
+        }
+
+        private void ContinueToLauncherPrompt(SimpleStorage storage)
+        {
+            // Prompt once - user can skip by simply coming back without setting it
+            if (!LauncherHelper.IsDefaultLauncher(_activity) && !storage.Get("LauncherPromptShown", false))
+            {
+                storage.Put("LauncherPromptShown", true);
+                MarkPageOpened(SystemPage.Launcher);
+                if (LauncherHelper.RequestSetAsLauncher(_activity, LauncherRequestCode))
+                    return;
+                _openPage = SystemPage.None;
             }
 
             StartApplication();
@@ -303,20 +402,16 @@ namespace Launcher21.PermissionCheck
             {
                 try
                 {
-                    var builder = new AlertDialog.Builder(_activity);
-                    builder.SetTitle(_activity.Resources?.GetString(Resource.String.CountrySelectionTitle) ?? "\U0001F30D  Land / Country");
-                    builder.SetItems(displayNames, (_, args) =>
-                    {
-                        var selected = countries[args.Which];
-                        CountryService.SetUserCountry(selected.Code);
-                        onComplete();
-                    });
-
-                    // Allow cancel - fall back to Germany (default of DetectFromLocale)
-                    builder.SetCancelable(true);
-                    builder.SetOnCancelListener(new DialogCancelListener(onComplete));
-
-                    builder.Show();
+                    // Cancel falls back to Germany (default of DetectFromLocale)
+                    PermissionStyleDialog.ShowList(_activity, Resource.Drawable.FABMap,
+                        _activity.Resources?.GetString(Resource.String.CountrySelectionTitle) ?? "Land / Country",
+                        displayNames,
+                        index =>
+                        {
+                            CountryService.SetUserCountry(countries[index].Code);
+                            onComplete();
+                        },
+                        onComplete);
                 }
                 catch
                 {
@@ -342,45 +437,40 @@ namespace Launcher21.PermissionCheck
                     string yes = resources?.GetString(Resource.String.Yes) ?? "Ja";
                     string no = resources?.GetString(Resource.String.No) ?? "Nein";
 
-                    var builder = new AlertDialog.Builder(_activity);
-                    builder.SetTitle(title);
-                    builder.SetMessage($"{message}\n\n{_activity.GetString(Resource.String.SafetyNoticeText)}");
-                    builder.SetPositiveButton(yes, (_, _) =>
-                    {
-                        // SmartHome enabled - Devices page stays visible (default), house status and device tiles are shown on the home page
-                        try
+                    // First paragraph is the question itself, the rest is explanation
+                    var parts = message.Split("\n\n", 2);
+                    PermissionStyleDialog.Show(_activity, Resource.Drawable.AppHome, title, parts[0],
+                        yes, () =>
                         {
-                            var homeSettings = new SimpleStorage("SettingsHome110");
-                            homeSettings.Put("HomeDisplayHouse", true);
-                            homeSettings.Put("HomeDisplayDevices", true);
-                        }
-                        catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-                        onComplete();
-                    });
-                    builder.SetNegativeButton(no, (_, _) =>
-                    {
-                        // SmartHome disabled - hide Devices page
-                        try
+                            // SmartHome enabled - Devices page stays visible (default), house status and device tiles are shown on the home page
+                            try
+                            {
+                                var homeSettings = new SimpleStorage("SettingsHome110");
+                                homeSettings.Put("HomeDisplayHouse", true);
+                                homeSettings.Put("HomeDisplayDevices", true);
+                            }
+                            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+                            onComplete();
+                        },
+                        no, () =>
                         {
-                            var pageSettings = new SimpleStorage("SettingsPage600");
-                            pageSettings.Put("Visibility", false);
-                        }
-                        catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-                        onComplete();
-                    });
-                    builder.SetCancelable(false);
-                    builder.Show();
+                            // SmartHome disabled - hide Devices page
+                            try
+                            {
+                                var pageSettings = new SimpleStorage("SettingsPage600");
+                                pageSettings.Put("Visibility", false);
+                            }
+                            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+                            onComplete();
+                        },
+                        details: parts.Length > 1 ? parts[1] : null,
+                        notice: _activity.GetString(Resource.String.SafetyNoticeText));
                 }
                 catch
                 {
                     onComplete();
                 }
             });
-        }
-
-        private sealed class DialogCancelListener(Action onComplete) : Java.Lang.Object, IDialogInterfaceOnCancelListener
-        {
-            public void OnCancel(IDialogInterface? dialog) => onComplete();
         }
     }
 }

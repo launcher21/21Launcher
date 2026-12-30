@@ -115,7 +115,7 @@ public sealed class Weather
 }
 
 /// <summary>
-/// Manages weather forecast data from OpenWeatherMap API.
+/// Manages weather forecast data from the Open-Meteo API.
 /// </summary>
 public static class DataPoolWeather
 {
@@ -125,10 +125,7 @@ public static class DataPoolWeather
     private const int UpdateIntervalMaxMinutes = 30;
     private const int RetryAfterFailureMinutes = 5;
     private const int LocationChangeThresholdMeters = 3000;
-    private const int ForecastDaysCount = 5;        // OWM: max. 5 days (cnt=40, 3h steps)
-    private const int ForecastDaysCountOpenMeteo = 8; // Open-Meteo: up to 16 days free
-    private const int ForecastRainfallHours = 3;
-    private const double MpsToKmhFactor = 3.6;
+    private const int ForecastDaysCount = 8; // Open-Meteo: up to 16 days free
     
     // Thread-safe fields
     private static readonly SemaphoreSlim _initSemaphore = new(1, 1);
@@ -142,7 +139,6 @@ public static class DataPoolWeather
     private static DateTime _updateLastTime = DateTime.MinValue;
     private static bool _isDataChanged;
     private static bool _isInitialized;
-    private static string? _apiKey;
     private static readonly HttpClient _httpClient = new(new Xamarin.Android.Net.AndroidMessageHandler()) { Timeout = TimeSpan.FromSeconds(30) };
     private static Microsoft.Maui.Devices.Sensors.Location? _lastUsedLocation;
 
@@ -244,18 +240,6 @@ public static class DataPoolWeather
         try
         {
             var now = DateTime.Now;
-
-            if (_apiKey is null)
-            {
-                try { _apiKey = Android.App.Application.Context.Resources?.GetString(Resource.String.openweathermap_api_key); }
-                catch { _apiKey = ""; }
-                Android.Util.Log.Debug("WX", $"Init: apiKey loaded, empty={string.IsNullOrEmpty(_apiKey)}, IsOpenMeteo={WeatherProviderService.IsOpenMeteo}");
-                if (string.IsNullOrEmpty(_apiKey) && !WeatherProviderService.IsOpenMeteo)
-                {
-                    Android.Util.Log.Warn("WX", "Init: no OWM key and not OpenMeteo – aborting");
-                    return;
-                }
-            }
 
             INavigationFunctions navigationFunctions = NavigationServiceFactory.Create();
             var currentLocation = await navigationFunctions.GetLastKnownLocation();
@@ -385,7 +369,6 @@ public static class DataPoolWeather
                 _isDataChanged = false;
             }
 
-            _apiKey = null;
             _lastUsedLocation = null;
             _cachedCityName = null;
             _cachedCityLat = double.NaN;
@@ -409,179 +392,21 @@ public static class DataPoolWeather
             _updateLastTry = DateTime.MinValue;
             _updateLastTime = DateTime.MinValue;
         }
-        _apiKey = null;
         _cachedCityName = null;
         _cachedCityLat = double.NaN;
         _cachedCityLon = double.NaN;
     }
-
-    private static string GetOwmLanguage()
-    {
-        try
-        {
-            string lang = Java.Util.Locale.Default?.Language ?? "en";
-            return lang switch
-            {
-                "cs" => "cz",
-                "ko" => "kr",
-                "uk" => "ua",
-                "sv" => "se",
-                "lv" => "la",
-                "zh" => "zh_cn",
-                _    => lang
-            };
-        }
-        catch { return "en"; }
-    }
-
-    private static string GetOwmUnitsParam() =>
-        UnitsService.GetUnitSystem() == UnitsService.UnitSystemImperial
-            ? "imperial"
-            : "metric";
-
-    private static int ToWindDisplayValue(double apiWindSpeed) =>
-        UnitsService.GetUnitSystem() == UnitsService.UnitSystemImperial
-            ? (int)Math.Round(apiWindSpeed)
-            : (int)(apiWindSpeed * MpsToKmhFactor);
 
     private static double ToPressureDisplayValue(double hpa) =>
         UnitsService.GetUnitSystem() == UnitsService.UnitSystemImperial
             ? Math.Round(hpa * 0.02953, 2)
             : hpa;
 
-    private static double ToRainDisplayValue(double mmPerHour) =>
-        UnitsService.GetUnitSystem() == UnitsService.UnitSystemImperial
-            ? Math.Round(mmPerHour * 0.0393701, 2)
-            : mmPerHour;
-
     private static async Task<bool> WeatherLoadData(Microsoft.Maui.Devices.Sensors.Location? forLocation)
     {
         if (forLocation is null)
             return false;
 
-        if (WeatherProviderService.IsOpenMeteo)
-        {
-            bool ok = await WeatherLoadDataOpenMeteo(forLocation);
-            if (!ok && !string.IsNullOrEmpty(_apiKey))
-            {
-                Android.Util.Log.Warn("WX", "OM failed – falling back to OWM");
-                return await WeatherLoadDataOwm(forLocation);
-            }
-            return ok;
-        }
-
-        return await WeatherLoadDataOwm(forLocation);
-    }
-
-    // ─── OpenWeatherMap ───────────────────────────────────────────────────────
-
-    private static async Task<bool> WeatherLoadDataOwm(Microsoft.Maui.Devices.Sensors.Location forLocation)
-    {
-        if (string.IsNullOrEmpty(_apiKey))
-        {
-            return false;
-        }
-
-        try
-        {
-            lock (_stateLock) { _lastUsedLocation = forLocation; }
-
-            string lat = forLocation.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            string lon = forLocation.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            string lang = GetOwmLanguage();
-            string forecastUrl = $"https://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&units={GetOwmUnitsParam()}&lang={lang}&cnt=40&appid={_apiKey}";
-
-            Android.Util.Log.Debug("WX", $"OWM: fetching forecast lat={lat} lon={lon}");
-            var forecastWeather = await _httpClient.GetFromJsonAsync<OwmForecastResponse>(forecastUrl);
-
-            if (forecastWeather is null)
-            {
-                Android.Util.Log.Warn("WX", "OWM: forecast response is null");
-                return false;
-            }
-            Android.Util.Log.Debug("WX", $"OWM: forecast items={forecastWeather.List.Count}");
-
-            var now = DateTime.Now;
-            var newWeatherData = new List<Weather>();
-
-            for (int day = 1; day <= ForecastDaysCount; day++)
-            {
-                int newID = day * 10;
-                var detailList = new List<Weather>();
-
-                // Add current weather for day 1
-                if (day == 1)
-                {
-                    var currentWeather = await GetWeatherCurrent(forLocation.Latitude, forLocation.Longitude);
-                    if (currentWeather is not null)
-                    {
-                        detailList.Add(currentWeather);
-                        currentWeather.WeatherID = 0;
-                        newWeatherData.Add(currentWeather);
-                        newID++;
-                    }
-                }
-
-                // Process forecast data
-                foreach (var forecast in forecastWeather.List)
-                {
-                    if (forecast.DateTime > now && 
-                        (forecast.DateTime.Date - now.Date).TotalDays == day - 1)
-                    {
-                        newID++;
-                        var weatherItem = CreateWeatherItemFromForecast(
-                            forecast, forecastWeather, newID, day);
-                        detailList.Add(weatherItem);
-                    }
-                }
-
-                if (detailList.Count > 0)
-                {
-                    detailList.Sort((x, y) => DateTime.Compare(x.WeatherDateTime, y.WeatherDateTime));
-                    var dayForecast = GetDayForecast(day, detailList);
-                    if (dayForecast is not null)
-                    {
-                        dayForecast.Details = detailList;
-                        newWeatherData.Add(dayForecast);
-                    }
-                }
-            }
-
-            if (newWeatherData.Count > 0)
-            {
-                // ? Thread-Safe: Update _forecast UND State-Variablen
-                bool dataChanged;
-                lock (_forecastLock)
-                {
-                    dataChanged = IsDataChanged(_forecast, newWeatherData);
-                    _forecast.Clear();
-                    _forecast.AddRange(newWeatherData);
-                }
-                
-                lock (_stateLock)
-                {
-                    _isDataChanged = dataChanged;
-                    if (dataChanged)
-                    {
-                        _updateLastTime = DateTime.Now;
-                    }
-                }
-                
-            }
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Android.Util.Log.Error("WX", $"OWM exception: {ex.GetType().Name}: {ex.Message}");
-            return false;
-        }
-    }
-
-    // ─── Open-Meteo ───────────────────────────────────────────────────────────
-
-    private static async Task<bool> WeatherLoadDataOpenMeteo(Microsoft.Maui.Devices.Sensors.Location forLocation)
-    {
         try
         {
             lock (_stateLock) { _lastUsedLocation = forLocation; }
@@ -600,7 +425,7 @@ public static class DataPoolWeather
                 $"weathercode,windspeed_10m,surface_pressure,relativehumidity_2m,cloudcover,is_day" +
                 $"&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset" +
                 $"&temperature_unit={tempUnit}&wind_speed_unit={windUnit}&precipitation_unit={precipUnit}" +
-                $"&timezone=auto&forecast_days={ForecastDaysCountOpenMeteo}";
+                $"&timezone=auto&forecast_days={ForecastDaysCount}";
 
             Android.Util.Log.Debug("WX", $"OM: fetching url={url[..80]}…");
             var response = await _httpClient.GetFromJsonAsync<OmForecastResponse>(url);
@@ -622,7 +447,7 @@ public static class DataPoolWeather
             var hourly  = response.Hourly;
             int hourlyCount = hourly.Time?.Count ?? 0;
 
-            for (int dayIndex = 0; dayIndex < daily.Time?.Count && dayIndex < ForecastDaysCountOpenMeteo; dayIndex++)
+            for (int dayIndex = 0; dayIndex < daily.Time?.Count && dayIndex < ForecastDaysCount; dayIndex++)
             {
                 int weatherDay = dayIndex + 1;
                 DateTime dayDate = DateTime.Parse(daily.Time![dayIndex], System.Globalization.CultureInfo.InvariantCulture).Date;
@@ -823,7 +648,7 @@ public static class DataPoolWeather
         var (weatherNum, description, _, _, rainMax, rainMin, windMax, windMin, humidity, pressure)
             = CalculateDayDetails(detailList);
 
-        int wmoCode = weatherNum >= WmoCodeOffset ? weatherNum - WmoCodeOffset : daily.Weathercode?[dayIndex] ?? 0;
+        int wmoCode = weatherNum - WmoCodeOffset;
 
         var dayForecast = new Weather(weatherDay)
         {
@@ -905,109 +730,11 @@ public static class DataPoolWeather
         catch { return _cachedCityName ?? string.Empty; }
     }
 
-    /// <summary>
-    /// Maps WMO weather interpretation codes to OWM-compatible condition IDs
-    /// so the existing icon/description logic works unchanged.
-    /// </summary>
-    private static int WmoToOwmConditionId(int wmo, bool isDay)
-    {
-        return wmo switch
-        {
-            0                         => 800,  // Clear sky
-            1                         => isDay ? 801 : 800,
-            2                         => 802,
-            3                         => 804,
-            45 or 48                  => 741,  // Fog
-            51 or 53                  => 300,  // Light drizzle
-            55                        => 302,  // Heavy drizzle
-            56 or 57                  => 511,  // Freezing drizzle
-            61                        => 500,  // Slight rain
-            63                        => 501,  // Moderate rain
-            65                        => 502,  // Heavy rain
-            66 or 67                  => 511,  // Freezing rain
-            71                        => 600,  // Slight snow
-            73                        => 601,  // Moderate snow
-            75                        => 602,  // Heavy snow
-            77                        => 611,  // Snow grains
-            80                        => 520,  // Slight showers
-            81                        => 521,  // Moderate showers
-            82                        => 522,  // Violent showers
-            85 or 86                  => 621,  // Snow showers
-            95                        => 211,  // Thunderstorm
-            96 or 99                  => 212,  // Thunderstorm with hail
-            _                         => 800
-        };
-    }
-
     private static string WmoCodeDescription(int wmo)
     {
         int index = WeatherWmoDescriptions.GetIndex(wmo);
         if (index < 0) return string.Empty;
         return Android.App.Application.Context.Resources!.GetStringArray(Resource.Array.WeatherWmoDescriptions)![index];
-    }
-
-    private static Weather CreateWeatherItemFromForecast(
-        OwmForecastItem forecast, 
-        OwmForecastResponse forecastWeather, 
-        int id, 
-        int day)
-    {
-        var sunrise = forecastWeather.City.SunriseLocal;
-        var sunset = forecastWeather.City.SunsetLocal;
-        var forecastTime = forecast.DateTime;
-        var condition = forecast.Weather.FirstOrDefault();
-
-        var weatherItem = new Weather(id)
-        {
-            City = forecastWeather.City.Name,
-            Clouds = forecast.Clouds.All,
-            Description = condition?.Description ?? string.Empty,
-            Humidity = forecast.Main.Humidity,
-            HumidityUnit = "%",
-            Image = condition?.Icon ?? string.Empty,
-            Rain = ToRainDisplayValue(CalculateForecastRainfall(forecast.Rain)),
-            RainUnit = UnitsService.GetRainUnit(),
-            RainType = string.Empty,
-            RainProbability = (int)Math.Round(forecast.Pop * 100),
-            Pressure = ToPressureDisplayValue(forecast.Main.Pressure),
-            PressureUnit = UnitsService.GetPressureUnit(),
-            Sunrise = sunrise,
-            Sunset = sunset,
-            Temp = (int)Math.Round(forecast.Main.Temp),
-            TempMin = (int)Math.Round(forecast.Main.TempMin),
-            TempMax = (int)Math.Round(forecast.Main.TempMax),
-            TempFeelsLike = (int)Math.Round(forecast.Main.FeelsLike),
-            TempUnit = UnitsService.GetTempUnit(),
-            WeatherDay = day,
-            WeatherDate = forecastTime.Date,
-            WeatherDateTime = forecastTime,
-            WeatherDateText = GetDateWeekDay(forecastTime, onlyWeekdays: true, useTodayTomorrow: true),
-            WeatherDateTextShort = forecastTime.ToString("t"),
-            WeatherNumber = condition?.Id ?? 800,
-            Wind = ToWindDisplayValue(forecast.Wind.Speed),
-            WindUnit = UnitsService.GetWindUnit()
-        };
-
-        weatherItem.RainMax = weatherItem.Rain;
-        weatherItem.RainMin = weatherItem.Rain;
-        weatherItem.WindMin = weatherItem.Wind;
-        weatherItem.WindMax = weatherItem.Wind;
-        weatherItem.IsDaylightTime = forecastTime.TimeOfDay >= sunrise.TimeOfDay && 
-                                     forecastTime.TimeOfDay <= sunset.TimeOfDay;
-
-        return weatherItem;
-    }
-
-    private static double CalculateForecastRainfall(OwmPrecip? precip)
-    {
-        double value = precip?.ThreeHour ?? 0;
-        return value > 0 ? Math.Round(value / ForecastRainfallHours, 1) : 0;
-    }
-
-    private static double CalculateRainfall(OwmPrecip? precip)
-    {
-        double value = precip?.OneHour ?? precip?.ThreeHour ?? 0;
-        return value > 0 ? Math.Round(value, 1) : 0;
     }
 
     private static bool IsDataChanged(List<Weather> oldList, List<Weather> newList)
@@ -1057,134 +784,6 @@ public static class DataPoolWeather
         }
     }
 
-    private static async Task<Weather?> GetWeatherCurrent(double latitude, double longitude)
-    {
-        if (string.IsNullOrEmpty(_apiKey))
-        {
-            return null;
-        }
-
-        try
-        {
-            string lat = latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            string lon = longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            string url = $"https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&units={GetOwmUnitsParam()}&lang={GetOwmLanguage()}&appid={_apiKey}";
-
-            var currentWeather = await _httpClient.GetFromJsonAsync<OwmCurrentResponse>(url);
-
-            if (currentWeather is null)
-            {
-                return null;
-            }
-
-            var updateTime = currentWeather.DateTime;
-            var sunrise = currentWeather.Sys.SunriseLocal;
-            var sunset = currentWeather.Sys.SunsetLocal;
-            var condition = currentWeather.Weather.FirstOrDefault();
-
-            var weatherItem = new Weather(11)
-            {
-                IsCurrentWeather = true,
-                City = currentWeather.Name,
-                Clouds = currentWeather.Clouds.All,
-                Description = condition?.Description ?? string.Empty,
-                Humidity = currentWeather.Main.Humidity,
-                HumidityUnit = "%",
-                Image = condition?.Icon ?? string.Empty,
-                Rain = ToRainDisplayValue(CalculateRainfall(currentWeather.Rain)),
-                RainUnit = UnitsService.GetRainUnit(),
-                RainType = string.Empty,
-                Pressure = ToPressureDisplayValue(currentWeather.Main.Pressure),
-                PressureUnit = UnitsService.GetPressureUnit(),
-                Sunrise = sunrise,
-                Sunset = sunset,
-                Temp = (int)Math.Round(currentWeather.Main.Temp),
-                TempMin = (int)Math.Round(currentWeather.Main.TempMin),
-                TempMax = (int)Math.Round(currentWeather.Main.TempMax),
-                TempFeelsLike = (int)Math.Round(currentWeather.Main.FeelsLike),
-                TempUnit = UnitsService.GetTempUnit(),
-                WeatherDay = 1,
-                WeatherDate = updateTime.Date,
-                WeatherDateTime = updateTime,
-                WeatherDateText = GetDateWeekDay(updateTime, onlyWeekdays: true, useTodayTomorrow: true),
-                WeatherDateTextShort = updateTime.ToString("t"),
-                WeatherNumber = condition?.Id ?? 800,
-                Wind = ToWindDisplayValue(currentWeather.Wind.Speed),
-                WindUnit = UnitsService.GetWindUnit()
-            };
-
-            weatherItem.RainMax = weatherItem.Rain;
-            weatherItem.RainMin = weatherItem.Rain;
-            weatherItem.WindMin = weatherItem.Wind;
-            weatherItem.WindMax = weatherItem.Wind;
-            weatherItem.IsDaylightTime = updateTime.TimeOfDay <= sunset.TimeOfDay;
-
-            return weatherItem;
-        }
-        catch (Exception)
-        {
-            return null;
-        }
-    }
-
-    private static Weather? GetDayForecast(int id, List<Weather> weatherList)
-    {
-        if (weatherList.Count == 0)
-        {
-            return null;
-        }
-
-        try
-        {
-            var firstItem = weatherList[0];
-            var (weatherNumber, weatherDescription, tempMax, tempMin, rainMax, rainMin, windMax, windMin, humidity, pressure) 
-                = CalculateDayDetails(weatherList);
-
-            var dayForecast = new Weather(id)
-            {
-                City = firstItem.City,
-                Clouds = 0,
-                Description = weatherDescription,
-                Humidity = humidity,
-                HumidityUnit = firstItem.HumidityUnit,
-                Image = string.Empty,
-                Pressure = pressure,
-                PressureUnit = firstItem.PressureUnit,
-                Rain = (rainMax + rainMin) / 2,
-                RainMax = rainMax,
-                RainMin = rainMin,
-                RainUnit = firstItem.RainUnit,
-                RainType = string.Empty,
-                Sunrise = firstItem.Sunrise,
-                Sunset = firstItem.Sunset,
-                Temp = (tempMax + tempMin) / 2,
-                TempMax = tempMax,
-                TempMin = tempMin,
-                TempUnit = firstItem.TempUnit,
-                WeatherDay = firstItem.WeatherDay,
-                WeatherDate = firstItem.WeatherDate,
-                WeatherDateText = firstItem.WeatherDateText,
-                WeatherDateTime = new DateTime(firstItem.WeatherDate.Year, firstItem.WeatherDate.Month, 
-                    firstItem.WeatherDate.Day, 12, 0, 0),
-                WeatherNumber = weatherNumber,
-                Wind = (windMax + windMin) / 2,
-                WindMax = windMax,
-                WindMin = windMin,
-                WindUnit = firstItem.WindUnit
-            };
-
-            dayForecast.WeatherDateTextShort = GetDateWeekDay(dayForecast.WeatherDateTime, onlyWeekdays: true);
-            dayForecast.IsDaylightTime = !(dayForecast.WeatherDay == 1 && 
-                firstItem.WeatherDateTime.TimeOfDay > dayForecast.Sunset.TimeOfDay);
-
-            return dayForecast;
-        }
-        catch (Exception)
-        {
-            return null;
-        }
-    }
-
     private static (int weatherNumber, string description, int tempMax, int tempMin, 
         double rainMax, double rainMin, int windMax, int windMin, int humidity, int pressure) 
         CalculateDayDetails(List<Weather> weatherList)
@@ -1194,7 +793,7 @@ public static class DataPoolWeather
         const int noonHourStart = 11;
         const int noonHourEnd = 13;
 
-        int weatherNumberMax = 800;
+        int weatherNumberMax = WmoCodeOffset;
         string weatherDescription = string.Empty;
         int maxCount = 0;
         int tempMax = int.MinValue;
@@ -1316,39 +915,22 @@ public static class DataPoolWeather
     }
 
     /// <summary>
-    /// WMO weather code offset – WeatherNumber values >= this indicate a WMO code (Open-Meteo).
-    /// Actual WMO code = WeatherNumber - WmoCodeOffset.
+    /// Offset of WeatherNumber: WMO weather code = WeatherNumber - WmoCodeOffset.
     /// </summary>
     public const int WmoCodeOffset = 20000;
 
     /// <summary>
     /// Gets the appropriate weather icon resource ID.
     /// </summary>
-    /// <param name="conditionId">OpenWeatherMap condition ID.</param>
+    /// <param name="weatherNumber">WMO weather code plus <see cref="WmoCodeOffset"/>.</param>
     /// <param name="isDay">Whether it's daytime.</param>
     /// <param name="monochrome">Use monochrome icons.</param>
-    /// <param name="thin">Use thin/line icons.</param>
-    /// <returns>Resource ID or -1 on error.</returns>
-    public static int GetWeatherIconResource(int conditionId, bool isDay = true, bool monochrome = false, bool thin = false)
+    public static int GetWeatherIconResource(int weatherNumber, bool isDay = true, bool monochrome = false)
     {
-        try
-        {
-            if (conditionId >= WmoCodeOffset)
-            {
-                int wmo = conditionId - WmoCodeOffset;
-                return monochrome
-                    ? GetWmoMonochromeIconResource(wmo, isDay)
-                    : GetWmoColorIconResource(wmo, isDay);
-            }
-
-            return thin ? GetThinIconResource(conditionId, isDay)
-                : monochrome ? GetMonochromeIconResource(conditionId, isDay)
-                : GetColorIconResource(conditionId, isDay);
-        }
-        catch (Exception)
-        {
-            return -1;
-        }
+        int wmo = weatherNumber - WmoCodeOffset;
+        return monochrome
+            ? GetWmoMonochromeIconResource(wmo, isDay)
+            : GetWmoColorIconResource(wmo, isDay);
     }
 
     // ─── WMO direct icon lookup (color) ──────────────────────────────────────
@@ -1431,328 +1013,6 @@ public static class DataPoolWeather
         96 or 99             => isDay ? Resource.Drawable.wsymbol_0059m : Resource.Drawable.wsymbol_0077m,
         _                    => isDay ? Resource.Drawable.wsymbol_0004m : Resource.Drawable.wsymbol_0042m
     };
-
-    private static int GetThinIconResource(int conditionId, bool isDay)
-    {
-        return conditionId switch
-        {
-            200 => Resource.Drawable.weather200,
-            201 => Resource.Drawable.weather201,
-            202 => Resource.Drawable.weather202,
-            210 => Resource.Drawable.weather210,
-            211 => Resource.Drawable.weather211,
-            212 => Resource.Drawable.weather212,
-            221 => Resource.Drawable.weather221,
-            230 => Resource.Drawable.weather230,
-            231 => Resource.Drawable.weather231,
-            232 => Resource.Drawable.weather232,
-            300 => Resource.Drawable.weather300,
-            301 => Resource.Drawable.weather301,
-            302 => Resource.Drawable.weather302,
-            310 => Resource.Drawable.weather310,
-            311 => Resource.Drawable.weather311,
-            312 => Resource.Drawable.weather312,
-            313 => Resource.Drawable.weather313,
-            314 => Resource.Drawable.weather314,
-            321 => Resource.Drawable.weather321,
-            500 => isDay ? Resource.Drawable.weather500 : Resource.Drawable.weather500n,
-            501 => isDay ? Resource.Drawable.weather501 : Resource.Drawable.weather501n,
-            502 => isDay ? Resource.Drawable.weather502 : Resource.Drawable.weather502n,
-            503 => isDay ? Resource.Drawable.weather503 : Resource.Drawable.weather503n,
-            504 => isDay ? Resource.Drawable.weather504 : Resource.Drawable.weather504n,
-            511 => Resource.Drawable.weather511,
-            520 => Resource.Drawable.weather520,
-            521 => Resource.Drawable.weather521,
-            522 => Resource.Drawable.weather522,
-            531 => Resource.Drawable.weather531,
-            600 => Resource.Drawable.weather600,
-            601 => Resource.Drawable.weather601,
-            602 => Resource.Drawable.weather602,
-            611 => Resource.Drawable.weather611,
-            612 => Resource.Drawable.weather612,
-            613 => Resource.Drawable.weather613,
-            615 => Resource.Drawable.weather615,
-            616 => Resource.Drawable.weather616,
-            620 => Resource.Drawable.weather620,
-            621 => Resource.Drawable.weather621,
-            622 => Resource.Drawable.weather622,
-            701 => Resource.Drawable.weather701,
-            711 => Resource.Drawable.weather711,
-            721 => Resource.Drawable.weather721,
-            731 => Resource.Drawable.weather731,
-            741 => Resource.Drawable.weather741,
-            751 => Resource.Drawable.weather751,
-            761 => Resource.Drawable.weather761,
-            762 => Resource.Drawable.weather762,
-            771 => Resource.Drawable.weather771,
-            781 => Resource.Drawable.weather781,
-            800 => isDay ? Resource.Drawable.weather800 : Resource.Drawable.weather800n,
-            801 => isDay ? Resource.Drawable.weather801 : Resource.Drawable.weather801n,
-            802 => isDay ? Resource.Drawable.weather802 : Resource.Drawable.weather802n,
-            803 => isDay ? Resource.Drawable.weather803 : Resource.Drawable.weather803n,
-            804 => Resource.Drawable.weather804,
-            _ => isDay ? Resource.Drawable.weather800 : Resource.Drawable.weather800n
-        };
-    }
-
-    private static int GetMonochromeIconResource(int conditionId, bool isDay)
-    {
-        return conditionId switch
-        {
-            200 => isDay ? Resource.Drawable.wsymbol_0016m : Resource.Drawable.wsymbol_0032m,
-            >= 201 and <= 202 => isDay ? Resource.Drawable.wsymbol_0024m : Resource.Drawable.wsymbol_0040m,
-            >= 210 and <= 212 => isDay ? Resource.Drawable.wsymbol_0024m : Resource.Drawable.wsymbol_0040m,
-            221 => isDay ? Resource.Drawable.wsymbol_0024m : Resource.Drawable.wsymbol_0040m,
-            230 => isDay ? Resource.Drawable.wsymbol_0016m : Resource.Drawable.wsymbol_0032m,
-            >= 231 and <= 232 => isDay ? Resource.Drawable.wsymbol_0024m : Resource.Drawable.wsymbol_0040m,
-            >= 300 and <= 301 => isDay ? Resource.Drawable.wsymbol_0048m : Resource.Drawable.wsymbol_0066m,
-            302 => isDay ? Resource.Drawable.wsymbol_0081m : Resource.Drawable.wsymbol_0082m,
-            >= 310 and <= 311 => isDay ? Resource.Drawable.wsymbol_0048m : Resource.Drawable.wsymbol_0066m,
-            312 => isDay ? Resource.Drawable.wsymbol_0081m : Resource.Drawable.wsymbol_0082m,
-            313 => isDay ? Resource.Drawable.wsymbol_0018m : Resource.Drawable.wsymbol_0034m,
-            314 => isDay ? Resource.Drawable.wsymbol_0051m : Resource.Drawable.wsymbol_0069m,
-            321 or 500 => isDay ? Resource.Drawable.wsymbol_0009m : Resource.Drawable.wsymbol_0025m,
-            501 => isDay ? Resource.Drawable.wsymbol_0017m : Resource.Drawable.wsymbol_0033m,
-            >= 502 and <= 503 => isDay ? Resource.Drawable.wsymbol_0018m : Resource.Drawable.wsymbol_0034m,
-            504 => isDay ? Resource.Drawable.wsymbol_0051m : Resource.Drawable.wsymbol_0069m,
-            511 => isDay ? Resource.Drawable.wsymbol_0050m : Resource.Drawable.wsymbol_0068m,
-            >= 520 and <= 521 => isDay ? Resource.Drawable.wsymbol_0009m : Resource.Drawable.wsymbol_0025m,
-            522 => isDay ? Resource.Drawable.wsymbol_0010m : Resource.Drawable.wsymbol_0026m,
-            531 => isDay ? Resource.Drawable.wsymbol_0051m : Resource.Drawable.wsymbol_0069m,
-            >= 600 and <= 601 => isDay ? Resource.Drawable.wsymbol_0019m : Resource.Drawable.wsymbol_0035m,
-            602 => isDay ? Resource.Drawable.wsymbol_0020m : Resource.Drawable.wsymbol_0036m,
-            611 => isDay ? Resource.Drawable.wsymbol_0013m : Resource.Drawable.wsymbol_0029m,
-            612 or 615 => isDay ? Resource.Drawable.wsymbol_0021m : Resource.Drawable.wsymbol_0037m,
-            613 or 616 => isDay ? Resource.Drawable.wsymbol_0089m : Resource.Drawable.wsymbol_0090m,
-            620 => isDay ? Resource.Drawable.wsymbol_0011m : Resource.Drawable.wsymbol_0027m,
-            621 => isDay ? Resource.Drawable.wsymbol_0012m : Resource.Drawable.wsymbol_0028m,
-            622 => isDay ? Resource.Drawable.wsymbol_0052m : Resource.Drawable.wsymbol_0070m,
-            701 => isDay ? Resource.Drawable.wsymbol_0006m : Resource.Drawable.wsymbol_0063m,
-            711 => isDay ? Resource.Drawable.wsymbol_0055m : Resource.Drawable.wsymbol_0073m,
-            721 => isDay ? Resource.Drawable.wsymbol_0005m : Resource.Drawable.wsymbol_0041m,
-            731 => isDay ? Resource.Drawable.wsymbol_0056m : Resource.Drawable.wsymbol_0074m,
-            741 => isDay ? Resource.Drawable.wsymbol_0007m : Resource.Drawable.wsymbol_0064m,
-            751 or 761 => isDay ? Resource.Drawable.wsymbol_0056m : Resource.Drawable.wsymbol_0074m,
-            762 => Resource.Drawable.wsymbol_0091m,
-            771 => isDay ? Resource.Drawable.wsymbol_0060m : Resource.Drawable.wsymbol_0078m,
-            781 => Resource.Drawable.wsymbol_0079m,
-            // ? FIX: Use monochrome versions (with 'm' suffix) for all weather codes
-            800 => isDay ? Resource.Drawable.wsymbol_0001m : Resource.Drawable.wsymbol_0008m,
-            >= 801 and <= 802 => isDay ? Resource.Drawable.wsymbol_0002m : Resource.Drawable.wsymbol_0041m,
-            803 => isDay ? Resource.Drawable.wsymbol_0043m : Resource.Drawable.wsymbol_0044m,
-            804 => isDay ? Resource.Drawable.wsymbol_0004m : Resource.Drawable.wsymbol_0042m,
-            >= 900 and <= 902 => Resource.Drawable.wsymbol_0080m,
-            903 => isDay ? Resource.Drawable.wsymbol_0046m : Resource.Drawable.wsymbol_0062m,
-            904 => isDay ? Resource.Drawable.wsymbol_0045m : Resource.Drawable.wsymbol_0061m,
-            905 => isDay ? Resource.Drawable.wsymbol_0060m : Resource.Drawable.wsymbol_0078m,
-            906 => isDay ? Resource.Drawable.wsymbol_0023m : Resource.Drawable.wsymbol_0039m,
-            _ => Resource.Drawable.wsymbol_0999m
-        };
-    }
-
-    private static int GetColorIconResource(int conditionId, bool isDay)
-    {
-        return conditionId switch
-        {
-            200 => isDay ? Resource.Drawable.wsymbol_0016 : Resource.Drawable.wsymbol_0032,
-            >= 201 and <= 202 => isDay ? Resource.Drawable.wsymbol_0024 : Resource.Drawable.wsymbol_0040,
-            >= 210 and <= 212 => isDay ? Resource.Drawable.wsymbol_0024 : Resource.Drawable.wsymbol_0040,
-            221 => isDay ? Resource.Drawable.wsymbol_0024 : Resource.Drawable.wsymbol_0040,
-            230 => isDay ? Resource.Drawable.wsymbol_0016 : Resource.Drawable.wsymbol_0032,
-            >= 231 and <= 232 => isDay ? Resource.Drawable.wsymbol_0024 : Resource.Drawable.wsymbol_0040,
-            >= 300 and <= 301 => isDay ? Resource.Drawable.wsymbol_0048 : Resource.Drawable.wsymbol_0066,
-            302 => isDay ? Resource.Drawable.wsymbol_0081 : Resource.Drawable.wsymbol_0082,
-            >= 310 and <= 311 => isDay ? Resource.Drawable.wsymbol_0048 : Resource.Drawable.wsymbol_0066,
-            312 => isDay ? Resource.Drawable.wsymbol_0081 : Resource.Drawable.wsymbol_0082,
-            313 => isDay ? Resource.Drawable.wsymbol_0018 : Resource.Drawable.wsymbol_0034,
-            314 => isDay ? Resource.Drawable.wsymbol_0051 : Resource.Drawable.wsymbol_0069,
-            321 or 500 => isDay ? Resource.Drawable.wsymbol_0009 : Resource.Drawable.wsymbol_0025,
-            501 => isDay ? Resource.Drawable.wsymbol_0017 : Resource.Drawable.wsymbol_0033,
-            >= 502 and <= 503 => isDay ? Resource.Drawable.wsymbol_0018 : Resource.Drawable.wsymbol_0034,
-            504 => isDay ? Resource.Drawable.wsymbol_0051 : Resource.Drawable.wsymbol_0069,
-            511 => isDay ? Resource.Drawable.wsymbol_0050 : Resource.Drawable.wsymbol_0068,
-            >= 520 and <= 521 => isDay ? Resource.Drawable.wsymbol_0009 : Resource.Drawable.wsymbol_0025,
-            522 => isDay ? Resource.Drawable.wsymbol_0010 : Resource.Drawable.wsymbol_0026,
-            531 => isDay ? Resource.Drawable.wsymbol_0051 : Resource.Drawable.wsymbol_0069,
-            >= 600 and <= 601 => isDay ? Resource.Drawable.wsymbol_0019 : Resource.Drawable.wsymbol_0035,
-            602 => isDay ? Resource.Drawable.wsymbol_0020 : Resource.Drawable.wsymbol_0036,
-            611 => isDay ? Resource.Drawable.wsymbol_0013 : Resource.Drawable.wsymbol_0029,
-            612 => isDay ? Resource.Drawable.wsymbol_0021 : Resource.Drawable.wsymbol_0037,
-            613 => isDay ? Resource.Drawable.wsymbol_0089 : Resource.Drawable.wsymbol_0090,
-            615 => isDay ? Resource.Drawable.wsymbol_0021 : Resource.Drawable.wsymbol_0037,
-            616 => isDay ? Resource.Drawable.wsymbol_0089 : Resource.Drawable.wsymbol_0090,
-            620 => isDay ? Resource.Drawable.wsymbol_0011 : Resource.Drawable.wsymbol_0027,
-            621 => isDay ? Resource.Drawable.wsymbol_0012 : Resource.Drawable.wsymbol_0028,
-            622 => isDay ? Resource.Drawable.wsymbol_0052 : Resource.Drawable.wsymbol_0070,
-            701 => isDay ? Resource.Drawable.wsymbol_0006 : Resource.Drawable.wsymbol_0063,
-            711 => isDay ? Resource.Drawable.wsymbol_0055 : Resource.Drawable.wsymbol_0073,
-            721 => isDay ? Resource.Drawable.wsymbol_0005 : Resource.Drawable.wsymbol_0041,
-            731 => isDay ? Resource.Drawable.wsymbol_0056 : Resource.Drawable.wsymbol_0074,
-            741 => isDay ? Resource.Drawable.wsymbol_0007 : Resource.Drawable.wsymbol_0064,
-            751 or 761 => isDay ? Resource.Drawable.wsymbol_0056 : Resource.Drawable.wsymbol_0074,
-            762 => Resource.Drawable.wsymbol_0091,
-            771 => isDay ? Resource.Drawable.wsymbol_0060 : Resource.Drawable.wsymbol_0078,
-            781 => Resource.Drawable.wsymbol_0079,
-            // ? FIX: Use COLOR versions (WITHOUT 'm' suffix) for InfoWeather
-            800 => isDay ? Resource.Drawable.wsymbol_0001 : Resource.Drawable.wsymbol_0008,
-            >= 801 and <= 802 => isDay ? Resource.Drawable.wsymbol_0002 : Resource.Drawable.wsymbol_0041,
-            803 => isDay ? Resource.Drawable.wsymbol_0043 : Resource.Drawable.wsymbol_0044,
-            804 => isDay ? Resource.Drawable.wsymbol_0004 : Resource.Drawable.wsymbol_0042,
-            >= 900 and <= 902 => Resource.Drawable.wsymbol_0080,
-            903 => isDay ? Resource.Drawable.wsymbol_0046 : Resource.Drawable.wsymbol_0062,
-            904 => isDay ? Resource.Drawable.wsymbol_0045 : Resource.Drawable.wsymbol_0061,
-            905 => isDay ? Resource.Drawable.wsymbol_0060 : Resource.Drawable.wsymbol_0078,
-            906 => isDay ? Resource.Drawable.wsymbol_0023 : Resource.Drawable.wsymbol_0039,
-            _ => Resource.Drawable.wsymbol_0999
-        };
-    }
-}
-
-// ─── OWM API v2.5 JSON response models ───────────────────────────────────────
-
-internal sealed class OwmForecastResponse
-{
-    [JsonPropertyName("list")]
-    public List<OwmForecastItem> List { get; set; } = [];
-
-    [JsonPropertyName("city")]
-    public OwmCity City { get; set; } = new();
-}
-
-internal sealed class OwmCurrentResponse
-{
-    [JsonPropertyName("dt")]
-    public long Dt { get; set; }
-
-    [JsonPropertyName("main")]
-    public OwmMain Main { get; set; } = new();
-
-    [JsonPropertyName("weather")]
-    public List<OwmCondition> Weather { get; set; } = [];
-
-    [JsonPropertyName("clouds")]
-    public OwmClouds Clouds { get; set; } = new();
-
-    [JsonPropertyName("wind")]
-    public OwmWind Wind { get; set; } = new();
-
-    [JsonPropertyName("rain")]
-    public OwmPrecip? Rain { get; set; }
-
-    [JsonPropertyName("name")]
-    public string Name { get; set; } = string.Empty;
-
-    [JsonPropertyName("sys")]
-    public OwmSys Sys { get; set; } = new();
-
-    public DateTime DateTime => DateTimeOffset.FromUnixTimeSeconds(Dt).LocalDateTime;
-}
-
-internal sealed class OwmForecastItem
-{
-    [JsonPropertyName("dt")]
-    public long Dt { get; set; }
-
-    [JsonPropertyName("main")]
-    public OwmMain Main { get; set; } = new();
-
-    [JsonPropertyName("weather")]
-    public List<OwmCondition> Weather { get; set; } = [];
-
-    [JsonPropertyName("clouds")]
-    public OwmClouds Clouds { get; set; } = new();
-
-    [JsonPropertyName("wind")]
-    public OwmWind Wind { get; set; } = new();
-
-    [JsonPropertyName("rain")]
-    public OwmPrecip? Rain { get; set; }
-
-    [JsonPropertyName("pop")]
-    public double Pop { get; set; }
-
-    public DateTime DateTime => DateTimeOffset.FromUnixTimeSeconds(Dt).LocalDateTime;
-}
-
-internal sealed class OwmMain
-{
-    [JsonPropertyName("temp")]
-    public double Temp { get; set; }
-
-    [JsonPropertyName("temp_min")]
-    public double TempMin { get; set; }
-
-    [JsonPropertyName("temp_max")]
-    public double TempMax { get; set; }
-
-    [JsonPropertyName("feels_like")]
-    public double FeelsLike { get; set; }
-
-    [JsonPropertyName("humidity")]
-    public double Humidity { get; set; }
-
-    [JsonPropertyName("pressure")]
-    public double Pressure { get; set; }
-}
-
-internal sealed class OwmCondition
-{
-    [JsonPropertyName("id")]
-    public int Id { get; set; }
-
-    [JsonPropertyName("description")]
-    public string Description { get; set; } = string.Empty;
-
-    [JsonPropertyName("icon")]
-    public string Icon { get; set; } = string.Empty;
-}
-
-internal sealed class OwmClouds
-{
-    [JsonPropertyName("all")]
-    public int All { get; set; }
-}
-
-internal sealed class OwmWind
-{
-    [JsonPropertyName("speed")]
-    public double Speed { get; set; }
-}
-
-internal sealed class OwmPrecip
-{
-    [JsonPropertyName("1h")]
-    public double? OneHour { get; set; }
-
-    [JsonPropertyName("3h")]
-    public double? ThreeHour { get; set; }
-}
-
-internal sealed class OwmCity
-{
-    [JsonPropertyName("name")]
-    public string Name { get; set; } = string.Empty;
-
-    [JsonPropertyName("sunrise")]
-    public long Sunrise { get; set; }
-
-    [JsonPropertyName("sunset")]
-    public long Sunset { get; set; }
-
-    public DateTime SunriseLocal => DateTimeOffset.FromUnixTimeSeconds(Sunrise).LocalDateTime;
-    public DateTime SunsetLocal => DateTimeOffset.FromUnixTimeSeconds(Sunset).LocalDateTime;
-}
-
-internal sealed class OwmSys
-{
-    [JsonPropertyName("sunrise")]
-    public long Sunrise { get; set; }
-
-    [JsonPropertyName("sunset")]
-    public long Sunset { get; set; }
-
-    public DateTime SunriseLocal => DateTimeOffset.FromUnixTimeSeconds(Sunrise).LocalDateTime;
-    public DateTime SunsetLocal => DateTimeOffset.FromUnixTimeSeconds(Sunset).LocalDateTime;
 }
 
 // ─── Open-Meteo API JSON response models ─────────────────────────────────────

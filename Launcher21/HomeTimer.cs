@@ -659,6 +659,10 @@ namespace Launcher21
                     mySettings.Put("TimeTimerStart", DateTime.MinValue);
                     isDirty = true;
                 }
+                else if (!PermissionCheck.PermissionManager.HasExactAlarmPermission())
+                {
+                    RequestTimerPermission();
+                }
                 else
                 {
                     TimerStart = DateTime.Now;
@@ -672,6 +676,17 @@ namespace Launcher21
                     isDirty = true;
                 }
 
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        private async void RequestTimerPermission()
+        {
+            try
+            {
+                await PermissionCheck.PermissionManager.RequestAlarmAsync();
+                await new Dialogs(myContext).MessageBox(myContext.Resources!.GetString(Resource.String.Timer),
+                    myContext.Resources!.GetString(Resource.String.AlarmPermissionAlarmMissingMessage), myContext.Resources!.GetString(Resource.String.OK));
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }

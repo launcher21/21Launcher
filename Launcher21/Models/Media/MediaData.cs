@@ -620,21 +620,10 @@ public static class DataPoolMedia
 
             Bitmap? bitmapLogo = null;
 
-            if (!string.IsNullOrEmpty(drawable) && (sourceType == MediaCategory.TV || sourceType == MediaCategory.Video))
+            if (!string.IsNullOrEmpty(drawable) && sourceType == MediaCategory.Video)
             {
-                string resourceName;
-                if (sourceType == MediaCategory.Video)
-                {
-                    resourceName = drawable.ToLower();
-                }
-                else
-                {
-                    string theme = AppLayout.AppModeCurrent == AppLayout.AppModeValue.dark ? "dark_" : "light_";
-                    resourceName = $"tv_{theme}{drawable.ToLower()}";
-                }
-
                 int resID = Android.App.Application.Context.Resources!
-                    .GetIdentifier(resourceName, "drawable", Android.App.Application.Context.PackageName);
+                    .GetIdentifier(drawable.ToLower(), "drawable", Android.App.Application.Context.PackageName);
 
                 // New videos from the website have no app drawable
                 Drawable? myDrawable = resID == 0 ? null : Android.App.Application.Context.GetDrawable(resID);

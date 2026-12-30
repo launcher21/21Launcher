@@ -88,6 +88,8 @@
     <Compile Include="..\Launcher21\Models\Apps\CustomAppCategories.cs" Link="Apps\CustomAppCategories.cs" />
     <Compile Include="..\Launcher21\Models\Apps\AppFolders.cs" Link="Apps\AppFolders.cs" />
     <Compile Include="..\Launcher21\Helpers\AlarmSchedule.cs" Link="Helpers\AlarmSchedule.cs" />
+    <Compile Include="..\Launcher21\Models\Navigation\NavigationDataClasses.cs" Link="Navigation\NavigationDataClasses.cs" />
+    <Compile Include="..\Launcher21\Models\Navigation\GooglePlatformConverter.cs" Link="Navigation\GooglePlatformConverter.cs" />
   </ItemGroup>
 
 </Project>

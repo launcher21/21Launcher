@@ -95,13 +95,15 @@ namespace Launcher21.PermissionCheck
                 AddIfMissing(Manifest.Permission.AccessMediaLocation, 29);
             }
 
-            // Android 13+ (API 33)
+            // Fotos (bis Android 12 über die Speicher-Berechtigung)
             if ((int)Build.VERSION.SdkInt >= 33)
             {
-                AddIfMissing(Manifest.Permission.NearbyWifiDevices, 33);
                 AddIfMissing(Manifest.Permission.ReadMediaImages, 33);
-                AddIfMissing(Manifest.Permission.ReadMediaVideo, 33);
                 AddIfMissing(Manifest.Permission.PostNotifications, 33);
+            }
+            else
+            {
+                AddIfMissing(Manifest.Permission.ReadExternalStorage);
             }
 
             // Android 14+ (API 34)
@@ -133,17 +135,10 @@ namespace Launcher21.PermissionCheck
         /// </summary>
         public static bool HasPhotoPermission()
         {
-            if ((int)Build.VERSION.SdkInt >= 33)
-                return ContextCompat.CheckSelfPermission(
-                    Android.App.Application.Context,
-                    Manifest.Permission.ReadMediaImages) == Permission.Granted;
-
-            if (Build.VERSION.SdkInt >= BuildVersionCodes.R)
-                return Permissions.CheckStatusAsync<Permissions.Photos>().GetAwaiter().GetResult() == PermissionStatus.Granted;
-
-            return ContextCompat.CheckSelfPermission(
-                Android.App.Application.Context,
-                Manifest.Permission.ReadExternalStorage) == Permission.Granted;
+            string permission = (int)Build.VERSION.SdkInt >= 33
+                ? Manifest.Permission.ReadMediaImages
+                : Manifest.Permission.ReadExternalStorage;
+            return ContextCompat.CheckSelfPermission(Android.App.Application.Context, permission) == Permission.Granted;
         }
 
         /// <summary>
@@ -180,52 +175,6 @@ namespace Launcher21.PermissionCheck
             return await Permissions.RequestAsync<Permissions.PostNotifications>();
         }
 
-        public static async Task<PermissionStatus> RequestPhotoAsync()
-        {
-            if (Build.VERSION.SdkInt < BuildVersionCodes.R)
-                return PermissionStatus.Unknown;
-            var status = await Permissions.CheckStatusAsync<Permissions.Photos>();
-            if (status == PermissionStatus.Granted) return status;
-            return await Permissions.RequestAsync<Permissions.Photos>();
-        }
-
-        public async Task RequestMediaPermissionsAsync()
-        {
-            if (Build.VERSION.SdkInt >= BuildVersionCodes.R)
-            {
-                var photoStatus = await Permissions.CheckStatusAsync<Permissions.Photos>();
-                if (photoStatus != PermissionStatus.Granted)
-                    await Permissions.RequestAsync<Permissions.Photos>();
-            }
-
-            if ((int)Build.VERSION.SdkInt >= 33)
-            {
-                bool imagesGranted = ContextCompat.CheckSelfPermission(_activity,
-                    Manifest.Permission.ReadMediaImages) == Permission.Granted;
-                bool videoGranted = ContextCompat.CheckSelfPermission(_activity,
-                    Manifest.Permission.ReadMediaVideo) == Permission.Granted;
-
-                var missing = new System.Collections.Generic.List<string>();
-                if (!imagesGranted && ActivityCompat.ShouldShowRequestPermissionRationale(_activity, Manifest.Permission.ReadMediaImages)
-                    || ContextCompat.CheckSelfPermission(_activity, Manifest.Permission.ReadMediaImages) == Permission.Denied)
-                    missing.Add(Manifest.Permission.ReadMediaImages);
-                if (!videoGranted && ActivityCompat.ShouldShowRequestPermissionRationale(_activity, Manifest.Permission.ReadMediaVideo)
-                    || ContextCompat.CheckSelfPermission(_activity, Manifest.Permission.ReadMediaVideo) == Permission.Denied)
-                    missing.Add(Manifest.Permission.ReadMediaVideo);
-
-                if (missing.Count > 0)
-                    ActivityCompat.RequestPermissions(_activity, missing.ToArray(), 1002);
-            }
-            else if (Build.VERSION.SdkInt < BuildVersionCodes.R)
-            {
-                bool storageGranted = ContextCompat.CheckSelfPermission(_activity,
-                    Manifest.Permission.ReadExternalStorage) == Permission.Granted;
-                if (!storageGranted)
-                    ActivityCompat.RequestPermissions(_activity,
-                        new[] { Manifest.Permission.ReadExternalStorage }, 1002);
-            }
-        }
-
         public static bool IsIgnoringBatteryOptimizations()
         {
             try
@@ -244,66 +193,77 @@ namespace Launcher21.PermissionCheck
             }
         }
 
-        /// <summary>Returns false if no page could be opened.</summary>
-        public static bool RequestBatteryOptimization(Activity activity)
+        /// <summary>
+        /// Opens the app's settings page, where the battery usage can be set to unrestricted.
+        /// (The direct exemption dialog is restricted by Google Play to few app categories.)
+        /// </summary>
+        public static void RequestBatteryOptimization(Activity activity)
         {
             try
             {
                 var uri = Android.Net.Uri.Parse($"package:{activity.PackageName}");
-                if (IsIgnoringBatteryOptimizations())
+                try
                 {
-                    // Already exempt: the generic optimization list hides exempt apps on many devices (e.g. Samsung),
-                    // so open the app's own settings page where the battery setting can be checked/changed.
-                    try
-                    {
-                        var detailsIntent = new Intent(Android.Provider.Settings.ActionApplicationDetailsSettings, uri);
-                        detailsIntent.AddFlags(ActivityFlags.NewTask | ActivityFlags.ResetTaskIfNeeded);
-                        activity.StartActivity(detailsIntent);
-                    }
-                    catch (ActivityNotFoundException)
-                    {
-                        activity.StartActivity(new Intent(Android.Provider.Settings.ActionIgnoreBatteryOptimizationSettings));
-                    }
-                    return true;
+                    var detailsIntent = new Intent(Android.Provider.Settings.ActionApplicationDetailsSettings, uri);
+                    detailsIntent.AddFlags(ActivityFlags.NewTask | ActivityFlags.ResetTaskIfNeeded);
+                    activity.StartActivity(detailsIntent);
                 }
-
-                var intent = new Intent(Android.Provider.Settings.ActionRequestIgnoreBatteryOptimizations, uri);
-                try { activity.StartActivity(intent); }
                 catch (ActivityNotFoundException)
                 {
                     activity.StartActivity(new Intent(Android.Provider.Settings.ActionIgnoreBatteryOptimizationSettings));
                 }
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        /// <summary>"Alarms &amp; reminders" special access (Android 12+), needed for exact alarms.</summary>
+        public static bool HasExactAlarmPermission()
+        {
+            try
+            {
+                if (!OperatingSystem.IsAndroidVersionAtLeast(31))
+                    return true;
+
+                var alarmManager = (AlarmManager?)Android.App.Application.Context.GetSystemService(Context.AlarmService);
+                return alarmManager?.CanScheduleExactAlarms() ?? true;
+            }
+            catch (Exception exSwallowed)
+            {
+                global::Launcher21.AppLog.Swallowed(exSwallowed);
                 return true;
             }
-            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); return false; }
+        }
+
+        /// <summary>Returns false if the settings page could not be opened.</summary>
+        public static bool OpenExactAlarmSettings(Activity activity)
+        {
+            try
+            {
+                if (!OperatingSystem.IsAndroidVersionAtLeast(31))
+                    return false;
+
+                var uri = Android.Net.Uri.Parse($"package:{activity.PackageName}");
+                activity.StartActivity(new Intent(Android.Provider.Settings.ActionRequestScheduleExactAlarm, uri));
+                return true;
+            }
+            catch (Exception exSwallowed)
+            {
+                global::Launcher21.AppLog.Swallowed(exSwallowed);
+                return false;
+            }
         }
 
         public static Task<PermissionStatus> RequestAlarmAsync()
         {
-            try
-            {
-                if (Build.VERSION.SdkInt < BuildVersionCodes.S)
-                    return Task.FromResult(PermissionStatus.Granted);
-
-                var activity = Platform.CurrentActivity;
-                if (activity is null)
-                    return Task.FromResult(PermissionStatus.Unknown);
-
-                var alarmManager = (AlarmManager?)activity.GetSystemService(Context.AlarmService);
-                if (alarmManager?.CanScheduleExactAlarms() == false)
-                {
-                    var uri = Android.Net.Uri.Parse($"package:{Android.App.Application.Context?.ApplicationInfo?.PackageName}");
-                    var intent = new Intent(Android.Provider.Settings.ActionRequestScheduleExactAlarm, uri);
-                    activity.StartActivity(intent);
-                    return Task.FromResult(PermissionStatus.Denied);
-                }
-
+            if (HasExactAlarmPermission())
                 return Task.FromResult(PermissionStatus.Granted);
-            }
-            catch (Exception)
-            {
+
+            var activity = Platform.CurrentActivity;
+            if (activity is null)
                 return Task.FromResult(PermissionStatus.Unknown);
-            }
+
+            OpenExactAlarmSettings(activity);
+            return Task.FromResult(PermissionStatus.Denied);
         }
 
         /// <summary>

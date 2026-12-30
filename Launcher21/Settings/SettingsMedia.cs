@@ -296,25 +296,15 @@ public sealed class MediaSettingsDialog
         var editButton = _popupDialog.FindViewById<ImageButton>(Resource.Id.imageButtonSpotifyClientIdEdit);
         var infoButton = _popupDialog.FindViewById<ImageButton>(Resource.Id.imageButtonSpotifyClientIdInfo);
 
-        // Hide key input buttons when a bundled Client-ID is already provided via secrets
-        bool hasBundledKey = SpotifyPlayer.HasBundledSpotifyClientId();
         if (editButton is not null)
         {
-            editButton.Visibility = hasBundledKey ? Android.Views.ViewStates.Gone : Android.Views.ViewStates.Visible;
-            if (!hasBundledKey)
-            {
-                editButton.Click -= SpotifyClientIdEditClick;
-                editButton.Click += SpotifyClientIdEditClick;
-            }
+            editButton.Click -= SpotifyClientIdEditClick;
+            editButton.Click += SpotifyClientIdEditClick;
         }
         if (infoButton is not null)
         {
-            infoButton.Visibility = hasBundledKey ? Android.Views.ViewStates.Gone : Android.Views.ViewStates.Visible;
-            if (!hasBundledKey)
-            {
-                infoButton.Click -= SpotifyClientIdInfoClick;
-                infoButton.Click += SpotifyClientIdInfoClick;
-            }
+            infoButton.Click -= SpotifyClientIdInfoClick;
+            infoButton.Click += SpotifyClientIdInfoClick;
         }
 
         if (connectionButton is null) return;
@@ -358,6 +348,14 @@ public sealed class MediaSettingsDialog
         SetEnabledRecursive(_popupDialog.FindViewById<View>(Resource.Id.linearLayoutSpotifyDisplayOptions), installed);
         if (installed)
             UpdateSpotifySortOptionsEnabled(_popupDialog.FindViewById<RadioGroup>(Resource.Id.SpotifyDisplayOptionGroup)?.CheckedRadioButtonId ?? 0);
+        MediaSpotifyUpdateConnectState();
+    }
+
+    private void MediaSpotifyUpdateConnectState()
+    {
+        bool enabled = SpotifyPlayer.IsSpotifyInstalled()
+            && (SpotifyPlayer.SpotifyConnected || SpotifyPlayer.HasSpotifyClientId());
+        SetEnabledRecursive(_popupDialog?.FindViewById<Button>(Resource.Id.buttonRadioSpotifyConnection), enabled);
     }
 
     private static void SetEnabledRecursive(View? view, bool enabled)
@@ -490,6 +488,7 @@ public sealed class MediaSettingsDialog
         {
             _ = SpotifyPlayer.Disconnect();
             connectionButton.Text = _context.Resources?.GetString(Resource.String.SettingsSpotifyConnect);
+            MediaSpotifyUpdateConnectState();
         }
         else
         {
@@ -538,6 +537,7 @@ public sealed class MediaSettingsDialog
             return;
         }
         SpotifyPlayer.SetSpotifyClientId(entered);
+        MediaSpotifyUpdateConnectState();
         UpdateSummaries(); _isDirty = true;
     }
 

@@ -3,7 +3,6 @@
 21Launcher is licensed under the GNU General Public License v3.0 with an
 additional permission for Google libraries. It includes the third-party
 components listed below, which remain under their own licenses.
-Entries marked [Google Play] are not part of the version without Google services.
 
 ========================================================================
 Apache License 2.0
@@ -22,8 +21,8 @@ Apache License 2.0
   Copyright Google LLC and contributors
 - JSpecify, javax.inject, JSR-305 and JetBrains annotations:
   Copyright their respective authors
-- [Google Play] Google Maps Android Utility Library: Copyright Google LLC
-- [Google Play] Firebase encoders and DataTransport: Copyright Google LLC
+- Google Maps Android Utility Library: Copyright Google LLC
+- Firebase encoders and DataTransport: Copyright Google LLC
 Fonts:
 - Roboto: Copyright 2011 Google Inc. All Rights Reserved.
 - Special Elite: Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). All rights reserved.
@@ -518,12 +517,12 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ========================================================================
-Proprietary libraries [Google Play]
+Proprietary libraries
 ========================================================================
 
 - Google Maps SDK for Android and Google Places SDK for Android:
   Google Maps Platform Terms of Service, https://cloud.google.com/maps-platform/terms
-- Google Play services and Google Play Billing Library:
+- Google Play services:
   Android Software Development Kit License, https://developer.android.com/studio/terms
 
 ========================================================================

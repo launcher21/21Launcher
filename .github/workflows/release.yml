@@ -1,10 +1,10 @@
-name: Release (without Google services)
+name: Release
 
 # Trigger: push a tag "v<version>", e.g. v0.9.3-beta.
 # The tag must match ApplicationDisplayVersion in Launcher21.csproj.
 # A manual run (workflow_dispatch) only builds and stores the APK as an artifact.
 # Required secrets: KEYSTORE_BASE64, KEYSTORE_PASSWORD, PEXELS_API_KEY, HUE_CLIENT_ID, HUE_CLIENT_SECRET.
-# Optional: OPENWEATHERMAP_API_KEY, HERE_API_KEY.
+# Optional: HERE_API_KEY, GOOGLE_MAPS_API_KEY (without it Google Maps is not offered).
 on:
   push:
     tags: ['v*']
@@ -15,7 +15,7 @@ permissions:
 
 env:
   PROJECT: Launcher21/Launcher21.csproj
-  CONFIGURATION: ReleaseWithoutGoogle
+  CONFIGURATION: Release
   TFM: net10.0-android36.0
 
 jobs:
@@ -65,22 +65,18 @@ jobs:
       - name: Provide API keys
         shell: bash
         env:
-          OPENWEATHERMAP_API_KEY: ${{ secrets.OPENWEATHERMAP_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           HERE_API_KEY: ${{ secrets.HERE_API_KEY }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
           HUE_CLIENT_ID: ${{ secrets.HUE_CLIENT_ID }}
           HUE_CLIENT_SECRET: ${{ secrets.HUE_CLIENT_SECRET }}
-        # The Spotify client ID stays empty on purpose: Spotify limits a personal app to a few
-        # allowlisted users, so every user enters their own ID in the app.
         run: |
-          cat > Launcher21/Resources/values/secrets_withoutgoogle.xml <<EOF
+          cat > Launcher21/Resources/values/secrets.xml <<EOF
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <string name="openweathermap_api_key">${OPENWEATHERMAP_API_KEY}</string>
-              <string name="spotify_client_id"></string>
               <string name="pexels_api_key">${PEXELS_API_KEY}</string>
               <string name="here_api_key">${HERE_API_KEY}</string>
-              <string name="google_maps_api_key"></string>
+              <string name="google_maps_api_key">${GOOGLE_MAPS_API_KEY}</string>
               <string name="hue_client_id">${HUE_CLIENT_ID}</string>
               <string name="hue_client_secret">${HUE_CLIENT_SECRET}</string>
           </resources>
@@ -103,6 +99,7 @@ jobs:
           LAUNCHER21_KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: >
           dotnet publish "$PROJECT" -c "$CONFIGURATION" -f "$TFM"
+          -p:AndroidPackageFormat=apk
           -p:AndroidSdkDirectory="$ANDROID_HOME"
           -nologo -v:m
 
@@ -112,7 +109,7 @@ jobs:
         run: |
           src=$(find Launcher21/bin/$CONFIGURATION -name '*-Signed.apk' | head -n 1)
           if [[ -z "$src" ]]; then echo "::error::No signed APK found."; exit 1; fi
-          name="21Launcher-${{ steps.version.outputs.display }}-googlefree.apk"
+          name="21Launcher-${{ steps.version.outputs.display }}.apk"
           mkdir -p dist && cp "$src" "dist/$name"
           (cd dist && sha256sum "$name" > "$name.sha256")
           echo "path=dist/$name" >> "$GITHUB_OUTPUT"
@@ -120,7 +117,7 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: 21Launcher-${{ steps.version.outputs.display }}-googlefree
+          name: 21Launcher-${{ steps.version.outputs.display }}
           path: dist/*
           if-no-files-found: error
 
@@ -133,7 +130,7 @@ jobs:
           generate_release_notes: true
           prerelease: ${{ contains(steps.version.outputs.display, '-') }}
           body: |
-            **Variant without Google services** (OpenStreetMap, donations via PayPal). Android 9 or newer.
+            OpenStreetMap or Google Maps, selectable at the first start. Android 9 or newer.
 
             Installation: download the APK, open it on your device and allow installation from unknown sources. The checksum is in the `.sha256` file.
 

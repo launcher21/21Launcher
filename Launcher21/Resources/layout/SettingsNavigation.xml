@@ -106,41 +106,64 @@
                 android:layout_marginLeft="10dp"
                 android:visibility="gone">
                 <TextView
-                    android:text="@string/SettingsNavServiceTier"
+                    android:text="@string/Map"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingTop="8dp"
                     android:textAppearance="?android:attr/textAppearanceMedium"
                     android:tag="ColorText"/>
+                <RadioGroup
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="10dp">
+                    <RadioButton
+                        android:id="@+id/NavigationMapOptionFree"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/SettingsNavServiceTierFree"/>
+                    <RadioButton
+                        android:id="@+id/NavigationMapOptionPremium"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/SettingsNavServiceTierPremium"
+                        android:visibility="gone"/>
+                    <RadioButton
+                        android:id="@+id/NavigationMapOptionStandard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/SettingsNavServiceTierStandard"
+                        android:visibility="gone"/>
+                </RadioGroup>
+                <TextView
+                    android:text="@string/SettingsNavDataHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="16dp"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:tag="ColorText"/>
+                <!-- Manual radio handling: a RadioGroup cannot uncheck nested RadioButtons -->
                 <LinearLayout
                     android:orientation="vertical"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="10dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:id="@+id/NavigationServiceTierOptionGroup"
-                    android:orientation="vertical">
-                    <!-- Free tier: always available -->
                     <RadioButton
-                        android:id="@+id/NavigationServiceTierOptionFree"
+                        android:id="@+id/NavigationDataOptionFree"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/SettingsNavServiceTierFree"/>
-                    <!-- HERE: RadioButton with inline edit button -->
                     <RelativeLayout
-                        android:id="@+id/NavigationServiceTierRowStandard"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:visibility="gone">
+                        android:layout_height="wrap_content">
                         <RadioButton
-                            android:id="@+id/NavigationServiceTierOptionStandard"
+                            android:id="@+id/NavigationDataOptionStandard"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_centerVertical="true"
+                            android:layout_toStartOf="@+id/linearLayoutNavigationDataStandardButtons"
                             android:text="@string/SettingsNavServiceTierStandard"/>
                         <LinearLayout
+                            android:id="@+id/linearLayoutNavigationDataStandardButtons"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
@@ -166,19 +189,20 @@
                                 android:contentDescription="@string/AccessibilityHereKeyEdit"/>
                         </LinearLayout>
                     </RelativeLayout>
-                    <!-- Google Maps: RadioButton with inline edit button -->
                     <RelativeLayout
-                        android:id="@+id/NavigationServiceTierRowPremium"
+                        android:id="@+id/NavigationDataRowPremium"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:visibility="gone">
                         <RadioButton
-                            android:id="@+id/NavigationServiceTierOptionPremium"
+                            android:id="@+id/NavigationDataOptionPremium"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_centerVertical="true"
-                            android:text="@string/SettingsNavServiceTierPremium"/>
+                            android:layout_toStartOf="@+id/linearLayoutNavigationDataPremiumButtons"
+                            android:text="@string/SettingsNavDataGoogle"/>
                         <LinearLayout
+                            android:id="@+id/linearLayoutNavigationDataPremiumButtons"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
@@ -204,75 +228,6 @@
                                 android:contentDescription="@string/AccessibilityGoogleKeyEdit"/>
                         </LinearLayout>
                     </RelativeLayout>
-                </LinearLayout>
-                <!-- HERE no-key row (visible when no key) -->
-                <LinearLayout
-                    android:id="@+id/NavigationServiceTierRowStandardNoKey"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:visibility="gone">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/SettingsNavTierNoKeyStandard"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:alpha="0.5"/>
-                    <ImageButton
-                        android:id="@+id/NavigationServiceTierInfoStandardNoKey"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/FABInfo"
-                        android:background="@android:color/transparent"
-                        android:tint="?android:attr/textColorSecondary"
-                        android:padding="8dp"
-                        android:contentDescription="@string/AccessibilityHereKeyInfo"/>
-                    <ImageButton
-                        android:id="@+id/NavigationServiceTierAddStandard"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/FABKey"
-                        android:background="@android:color/transparent"
-                        android:tint="?android:attr/textColorSecondary"
-                        android:padding="8dp"
-                        android:contentDescription="@string/AccessibilityHereKeyAdd"/>
-                </LinearLayout>
-                <!-- Google Maps no-key row (visible when no key) -->
-                <LinearLayout
-                    android:id="@+id/NavigationServiceTierRowPremiumNoKey"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:visibility="gone">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/SettingsNavTierNoKeyPremium"
-                        android:textAppearance="?android:attr/textAppearanceSmall"
-                        android:alpha="0.5"/>
-                    <ImageButton
-                        android:id="@+id/NavigationServiceTierInfoPremiumNoKey"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/FABInfo"
-                        android:background="@android:color/transparent"
-                        android:tint="?android:attr/textColorSecondary"
-                        android:padding="8dp"
-                        android:contentDescription="@string/AccessibilityGoogleKeyInfo"/>
-                    <ImageButton
-                        android:id="@+id/NavigationServiceTierAddPremium"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/FABKey"
-                        android:background="@android:color/transparent"
-                        android:tint="?android:attr/textColorSecondary"
-                        android:padding="8dp"
-                        android:contentDescription="@string/AccessibilityGoogleKeyAdd"/>
-                </LinearLayout>
                 </LinearLayout>
                 <TextView
                     android:text="@string/SettingsNavNominatimServer"

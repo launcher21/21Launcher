@@ -10,7 +10,6 @@ using Google.Android.Material.BottomSheet;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Devices.Sensors;
 using Newtonsoft.Json;
-#if !WITHOUT_GOOGLE
 using Android.Content;
 using Android.Gms.Maps.Model;
 using AndroidX.Activity.Result;
@@ -18,7 +17,6 @@ using AndroidX.Activity.Result.Contract;
 using Xamarin.GoogleAndroid.Libraries.Places.Api.Model;
 using Xamarin.GoogleAndroid.Libraries.Places.Widget;
 using Xamarin.GoogleAndroid.Libraries.Places.Widget.Model;
-#endif
 
 namespace Launcher21
 {
@@ -47,10 +45,8 @@ namespace Launcher21
         private bool myButtomSheetHidden = false;
         private bool isSquare = false;
 
-        #if !WITHOUT_GOOGLE
         private ActivityResultLauncher? startLocationLauncher;
         private ActivityResultLauncher? destinationLocationLauncher;
-#endif
         private SimpleStorage? _navTargetSettings;
         private bool _navTargetSearchActive = false;
         private string? _pendingDestinationAddress = null;
@@ -1086,35 +1082,15 @@ namespace Launcher21
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
 
-        #if !WITHOUT_GOOGLE
-        private void EnsurePlacesInitialized()
-        {
-            try
-            {
-                var apiKey = NavigationSettingsDialog.GetGoogleMapsApiKey();
-                if (!Xamarin.GoogleAndroid.Libraries.Places.Api.Places.IsInitialized
-                    && Activity is not null
-                    && !string.IsNullOrEmpty(apiKey))
-                {
-#pragma warning disable CS0618
-                    Xamarin.GoogleAndroid.Libraries.Places.Api.Places.Initialize(Activity, apiKey);
-#pragma warning restore CS0618
-                }
-            }
-            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-        }
-#endif
-
         private void SearchButtonClick(int searchType)
         {
             try
             {
                 if (Activity is null) return;
 
-#if !WITHOUT_GOOGLE
-                if (NavigationServiceFactory.PoiTier == PoiServiceTier.Premium)
+                if (NavigationServiceFactory.DataTier == PoiServiceTier.Premium)
                 {
-                    EnsurePlacesInitialized();
+                    NavigationSettingsDialog.EnsurePlacesInitialized(Activity);
 
                     List<Place.Field> fields = new List<Place.Field>
                     {
@@ -1136,7 +1112,6 @@ namespace Launcher21
 
                     return;
                 }
-#endif
 
                 ShowOpenSourceSearchDialog(searchType);
             }
@@ -1164,7 +1139,6 @@ namespace Launcher21
 
         private void InitializeActivityResultLaunchers()
         {
-#if !WITHOUT_GOOGLE
             try
             {
                 startLocationLauncher = RegisterForActivityResult(
@@ -1176,10 +1150,8 @@ namespace Launcher21
                     new PlaceSelectionCallback(this, 1));
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-#endif
         }
 
-#if !WITHOUT_GOOGLE
         private class PlaceSelectionCallback : Java.Lang.Object, IActivityResultCallback
         {
             private readonly NavigationRoute parent;
@@ -1227,7 +1199,6 @@ namespace Launcher21
                 catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
             }
         }
-#endif
 
         private async void TimeSelectButtonClick()
         {
@@ -1560,7 +1531,7 @@ namespace Launcher21
         /// <summary>
         /// Geocodes an address text to coordinates.
         /// Tries MAUI Essentials first; falls back to Nominatim when the result is null
-        /// (e.g. on devices without Google Play Services in the WITHOUT_GOOGLE build).
+        /// (e.g. on devices without Google Play Services).
         /// </summary>
         private static async Task<Location?> GeocodeWithFallbackAsync(string address)
         {

@@ -315,7 +315,7 @@ namespace Launcher21
                 var tierValue = AppLayout.storageUserSettings?.Get("NavigationServiceTier", defaultTier) ?? defaultTier;
                 // Fall back to Free if the required key is no longer available
                 if (tierValue == "Standard" && NavigationSettingsDialog.GetHereApiKey().Length == 0)   tierValue = "Free";
-                if (tierValue == "Premium"  && NavigationSettingsDialog.GetGoogleMapsApiKey().Length == 0) tierValue = "Free";
+                if (tierValue == "Premium"  && !NavigationSettingsDialog.IsGoogleMapAvailable(Activity)) tierValue = "Free";
                 OverpassNearbyService.SetNominatimBaseUrl(AppLayout.storageUserSettings?.Get("NavigationNominatimUrl", "") ?? "");
                 OverpassNearbyService.PreferNominatim = AppLayout.storageUserSettings?.Get("NavigationPoiPreferNominatim", false) ?? false;
                 NavigationServiceFactory.PoiTier = tierValue switch
@@ -324,6 +324,7 @@ namespace Launcher21
                     "Premium" => PoiServiceTier.Premium,
                     _ => PoiServiceTier.Free
                 };
+                NavigationServiceFactory.DataChoice = NavigationSettingsDialog.GetDataServiceChoice();
 
                 // When the provider tier changes, reset the saved map style to 1 (Standard)
                 // so the new provider's map starts with a valid style instead of a value

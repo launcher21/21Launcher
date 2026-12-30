@@ -31,7 +31,6 @@ namespace Launcher21
         private bool _mediaPhotosVisible;
         private bool _isFullScreen;
         private bool _visibleToUser;
-        private bool _permissionChecked;
         private bool _tabRecalled;
         private bool _isDisposed;
 
@@ -161,7 +160,6 @@ namespace Launcher21
             _visibleToUser = false;
             _viewShowTabs = true;
             _tabRecalled = false;
-            _permissionChecked = false;
             _mediaPhotosVisible = false;
             _isFullScreen = false;
             _isDisposed = false;
@@ -205,7 +203,6 @@ namespace Launcher21
                 _view = null;
                 _viewIsDrawn = false;
                 _tabRecalled = false;
-                _permissionChecked = false;
             }
             catch (Exception ex)
             {
@@ -558,7 +555,6 @@ namespace Launcher21
 
                     if (_visibleToUser)
                     {
-                        CheckPermissions();
                         SetVisibleToUserForChilds(GetVisibleFragment());
                         InitTabPosition();
                     }
@@ -572,25 +568,6 @@ namespace Launcher21
             catch (Exception ex)
             {
                 LogError("SetVisibleToUser", ex);
-            }
-        }
-
-        private async void CheckPermissions()
-        {
-            if (_permissionChecked || _isDisposed || Activity is null) return;
-
-            // Never re-prompt if the user already denied the permission.
-            if (!PermissionCheck.PermissionManager.HasPhotoPermission()) return;
-
-            try
-            {
-                _permissionChecked = true;
-                var permissionManager = new PermissionCheck.PermissionManager(Activity!);
-                await permissionManager.RequestMediaPermissionsAsync();
-            }
-            catch (Exception ex)
-            {
-                LogError("CheckPermissions", ex);
             }
         }
 

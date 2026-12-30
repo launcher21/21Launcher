@@ -308,7 +308,6 @@ public partial class MainActivity
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuScreenOff, Resource.Id.textViewMainMenuScreenOff);
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuGeneral, Resource.Id.textViewMainMenuGeneral);
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuWidget, Resource.Id.textViewMainMenuWidget);
-            RegisterMenuItemPair(Resource.Id.imageViewMainMenuDonate, Resource.Id.textViewMainMenuDonate);
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuAbout, Resource.Id.textViewMainMenuAbout);
             RegisterMenuItemPair(Resource.Id.imageViewMainMenuQuickSettings, Resource.Id.textViewMainMenuQuickSettings);
 
@@ -469,12 +468,6 @@ public partial class MainActivity
                     ShowModuleSettings(currentViewPagerPage);
                     break;
 
-                case Resource.Id.textViewMainMenuDonate:
-                case Resource.Id.imageViewMainMenuDonate:
-                    ShowHideMenu(closeAnyway: true, immediately: false);
-                    ShowAboutDialog(openSupportTab: true);
-                    break;
-
                 case Resource.Id.textViewMainMenuAbout:
                 case Resource.Id.imageViewMainMenuAbout:
                     ShowHideMenu(closeAnyway: true, immediately: false);
@@ -630,12 +623,12 @@ public partial class MainActivity
     /// <summary>
     /// Shows the About dialog.
     /// </summary>
-    private void ShowAboutDialog(bool openSupportTab = false)
+    private void ShowAboutDialog()
     {
         try
         {
             var aboutDialog = new AboutDialog(this);
-            aboutDialog.ShowDialog(openSupportTab);
+            aboutDialog.ShowDialog();
         }
         catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
     }

@@ -6,7 +6,7 @@ namespace Launcher21
 {
     /// <summary>
     /// Central navigation facade — routes each call to the correct backend
-    /// based on the configured <see cref="PoiServiceTier"/>.
+    /// based on <see cref="NavigationServiceFactory.DataTier"/>.
     /// 
     /// Routing (driving/walking/bicycling):
        ///   Free     → Valhalla (openstreetmap.de) for all profiles, OSRM as fallback
@@ -44,7 +44,7 @@ namespace Launcher21
             {
                 if (travelMode == "transit")
                 {
-                    return NavigationServiceFactory.PoiTier switch
+                    return NavigationServiceFactory.DataTier switch
                     {
                         // Free: Transitous (public OTP2, worldwide GTFS, no key required)
                         PoiServiceTier.Free => await TransitousRoutingService.GetRouteAsync(location, destination, departureTime, arrivalTime),
@@ -56,14 +56,14 @@ namespace Launcher21
                 }
 
                 // driving/walking/bicycling: Free → Valhalla (openstreetmap.de) with OSRM as fallback, Standard → HERE Routing v8, Premium → Google
-                if (NavigationServiceFactory.PoiTier == PoiServiceTier.Free)
+                if (NavigationServiceFactory.DataTier == PoiServiceTier.Free)
                 {
                     string valhallaResult = await ValhallaRoutingService.GetRouteAsync(location, destination, travelMode);
                     if (!string.IsNullOrEmpty(valhallaResult))
                         return valhallaResult;
                     return await OsrmRoutingService.GetRouteAsync(location, destination, travelMode);
                 }
-                return NavigationServiceFactory.PoiTier switch
+                return NavigationServiceFactory.DataTier switch
                 {
                     PoiServiceTier.Standard => await HereRoutingService.GetRouteAsync(location, destination, travelMode),
                     _                       => await _googleFallback.GetRoute(location, destination, travelMode, departureTime, arrivalTime),
@@ -80,7 +80,7 @@ namespace Launcher21
         {
             try
             {
-                return NavigationServiceFactory.PoiTier switch
+                return NavigationServiceFactory.DataTier switch
                 {
                     PoiServiceTier.Standard => await HereNearbyService.GetNearbyAsync(location, radius, types),
                     PoiServiceTier.Premium  => await _googleFallback.GetLocationNearBy(location, radius, types),

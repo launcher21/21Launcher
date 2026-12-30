@@ -242,36 +242,9 @@ namespace Launcher21
             if (!secrets)
                 await dialogs.MessageBox(title, TransferText(Resource.String.BackupRestoredWithoutSecrets), TransferText(Resource.String.OK));
 
-            await OfferRevokeAllFilesAccess(dialogs, title);
-
             isRestartRequired = true;
             isDirty = true;
             RestartRequest?.Invoke(this, EventArgs.Empty);
-        }
-
-        /// <summary>
-        /// Apps cannot revoke special permissions themselves, so after a restore the user is
-        /// offered to remove the no longer needed all-files access in the system settings.
-        /// </summary>
-        private async Task OfferRevokeAllFilesAccess(Dialogs dialogs, string title)
-        {
-            try
-            {
-                if (Android.OS.Build.VERSION.SdkInt < Android.OS.BuildVersionCodes.R
-                    || !Android.OS.Environment.IsExternalStorageManager)
-                    return;
-
-                string revoke = TransferText(Resource.String.BackupAllFilesRevoke);
-                string? answer = await dialogs.QuestionBox(title, TransferText(Resource.String.BackupAllFilesRevokeQuestion),
-                    revoke, TransferText(Resource.String.BackupAllFilesKeep));
-                if (answer != revoke) return;
-
-                var intent = new Android.Content.Intent(Android.Provider.Settings.ActionManageAppAllFilesAccessPermission,
-                    Android.Net.Uri.Parse("package:" + myContext.PackageName));
-                intent.AddFlags(Android.Content.ActivityFlags.NewTask);
-                myContext.StartActivity(intent);
-            }
-            catch (Exception ex) { global::Launcher21.AppLog.Swallowed(ex); }
         }
 
         private async Task<DataTransfer.TransferScope> AskTransferScope()
@@ -376,32 +349,26 @@ namespace Launcher21
                 var dialogs = new Dialogs(myContext);
                 string title = TransferText(Resource.String.BackupRestore);
 
-                // Backups of earlier installations are only visible with all-files access
-                if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.R
-                    && !Android.OS.Environment.IsExternalStorageManager)
-                {
-                    string allow = TransferText(Resource.String.BackupAllFilesAllow);
-                    string? permAnswer = await dialogs.QuestionBox(title, TransferText(Resource.String.BackupAllFilesQuestion),
-                        allow, TransferText(Resource.String.BackupAllFilesSkip));
-                    if (permAnswer == allow)
-                    {
-                        var intent = new Android.Content.Intent(Android.Provider.Settings.ActionManageAppAllFilesAccessPermission,
-                            Android.Net.Uri.Parse("package:" + myContext.PackageName));
-                        intent.AddFlags(Android.Content.ActivityFlags.NewTask);
-                        myContext.StartActivity(intent);
-                        return;
-                    }
-                }
-
                 var backups = await Task.Run(DataBackup.GetBackups);
-                string otherFile = TransferText(Resource.String.BackupOtherFile);
-                var names = new List<string>();
-                foreach (var b in backups)
-                    names.Add(b.Created.ToString("dddd") + ", " + b.Created.ToString("g"));
-                names.Add(otherFile);
-                string? selected = await dialogs.SelectionBox(title, TransferText(Resource.String.Cancel), names.ToArray());
-                int index = names.IndexOf(selected ?? string.Empty);
-                if (index < 0) return;
+                int index;
+                if (backups.Count == 0)
+                {
+                    // Backups of earlier installations are not listed, the user has to pick the file
+                    string ok = TransferText(Resource.String.OK);
+                    string? answer = await dialogs.QuestionBox(title, TransferText(Resource.String.BackupEarlierHint), ok, TransferText(Resource.String.Cancel));
+                    if (answer != ok) return;
+                    index = 0;
+                }
+                else
+                {
+                    var names = new List<string>();
+                    foreach (var b in backups)
+                        names.Add(b.Created.ToString("dddd") + ", " + b.Created.ToString("g"));
+                    names.Add(TransferText(Resource.String.BackupOtherFile));
+                    string? selected = await dialogs.SelectionBox(title, TransferText(Resource.String.Cancel), names.ToArray());
+                    index = names.IndexOf(selected ?? string.Empty);
+                    if (index < 0) return;
+                }
 
                 byte[] package;
                 if (index < backups.Count)

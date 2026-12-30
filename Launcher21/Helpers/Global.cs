@@ -998,6 +998,13 @@ namespace Launcher21
 
                 long triggerAtMillis = CreateCalendarForAlarm(alarmPoint).TimeInMillis;
 
+                if (!PermissionCheck.PermissionManager.HasExactAlarmPermission())
+                {
+                    // Exact alarms would throw; an inexact one may ring some minutes late but still rings.
+                    alarmManager.SetAndAllowWhileIdle(AlarmType.RtcWakeup, triggerAtMillis, pendingIntent);
+                    return false;
+                }
+
                 if (showAsAlarmClock)
                 {
                     // Alarm clock alarms are never deferred by Doze/OEM battery savers and show up as the system's next alarm.
@@ -1015,6 +1022,15 @@ namespace Launcher21
                 global::Launcher21.AppLog.Swallowed(exSwallowed);
                 return false;
             }
+        }
+
+        /// <summary>Exact wake-up alarm, or an inexact one if "Alarms &amp; reminders" is not allowed.</summary>
+        internal static void SetWakeup(AlarmManager alarmManager, long triggerAtMillis, PendingIntent pendingIntent)
+        {
+            if (PermissionCheck.PermissionManager.HasExactAlarmPermission())
+                alarmManager.SetExactAndAllowWhileIdle(AlarmType.RtcWakeup, triggerAtMillis, pendingIntent);
+            else
+                alarmManager.SetAndAllowWhileIdle(AlarmType.RtcWakeup, triggerAtMillis, pendingIntent);
         }
 
         private static PendingIntent? CreateShowAppIntent(Context context)

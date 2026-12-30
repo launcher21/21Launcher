@@ -13,7 +13,7 @@ using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.ApplicationModel.Communication;
 using Microsoft.Maui.Devices.Sensors;
 using Newtonsoft.Json;
-using System.Globalization;
+using System.Text;
 using static Launcher21.AppDimension;
 using Bitmap = Android.Graphics.Bitmap;
 using Color = Android.Graphics.Color;
@@ -71,12 +71,8 @@ private static string GetCurrentLanguage()
 
         private static string GetGoogleApiKey()
         {
-#if WITHOUT_GOOGLE
-            return "";
-#else
             try { return NavigationSettingsDialog.GetGoogleMapsApiKey(); }
             catch { return ""; }
-#endif
         }
 
         public async Task<Location> GetLastKnownLocation()
@@ -161,24 +157,16 @@ private static string GetCurrentLanguage()
         {
             try
             {
-                string str_origin      = "origin="      + location.Latitude.ToString(CultureInfo.InvariantCulture)    + "," + location.Longitude.ToString(CultureInfo.InvariantCulture);
-                string str_destination = "destination=" + destination.Latitude.ToString(CultureInfo.InvariantCulture) + "," + destination.Longitude.ToString(CultureInfo.InvariantCulture);
-                string mode     = "mode=" + travelMode;
-                string language = "language=" + GetCurrentLanguage();
-
-                string timing = "departure_time=now";
-                if (departureTime != default)
-                    timing = "departure_time=" + (long)(departureTime.ToUniversalTime() - DateTime.UnixEpoch).TotalSeconds;
-                else if (travelMode == "transit" && arrivalTime != default)
-                    timing = "arrival_time=" + (long)(arrivalTime.ToUniversalTime() - DateTime.UnixEpoch).TotalSeconds;
-
                 string key = GetGoogleApiKey();
                 if (string.IsNullOrEmpty(key)) return "";
 
-                string url = $"https://maps.googleapis.com/maps/api/directions/json?{str_origin}&{str_destination}&{mode}&{language}&{timing}&key={key}";
-                return await GetGeoJsonAsync(url);
+                string body = GooglePlatformConverter.BuildRouteRequest(location, destination, travelMode, GetCurrentLanguage(),
+                    departureTime, arrivalTime, DateTime.Now);
+                string json = await SendGoogleRequestAsync(HttpMethod.Post, GooglePlatformConverter.RoutesUrl, key,
+                    GooglePlatformConverter.RoutesFieldMask, body);
+                return json == "" ? "" : GooglePlatformConverter.ToDirectionsJson(json);
             }
-            catch (Exception) { return ""; }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); return ""; }
         }
 
         public async Task<string> GetLocationNearBy(LatLng location, int radius, string types)
@@ -189,28 +177,26 @@ private static string GetCurrentLanguage()
                 string key = GetGoogleApiKey();
                 if (string.IsNullOrEmpty(key)) return "";
 
-                string url = $"https://maps.googleapis.com/maps/api/place/nearbysearch/json" +
-                             $"?location={location.Latitude.ToString(CultureInfo.InvariantCulture)},{location.Longitude.ToString(CultureInfo.InvariantCulture)}" +
-                             $"&radius={radius}&types={types}&key={key}";
-                return await GetGeoJsonAsync(url);
+                string body = GooglePlatformConverter.BuildNearbyRequest(location, radius, types, GetCurrentLanguage());
+                string json = await SendGoogleRequestAsync(HttpMethod.Post, GooglePlatformConverter.NearbyUrl, key,
+                    GooglePlatformConverter.NearbyFieldMask, body);
+                return json == "" ? "" : GooglePlatformConverter.ToNearbyJson(json);
             }
-            catch (Exception) { return ""; }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); return ""; }
         }
 
         public async Task<string> GetPlaceDetails(string PlaceID)
         {
             try
             {
-                string key = NavigationSettingsDialog.GetGoogleMapsApiKey();
-                if (string.IsNullOrEmpty(key)) return "";
+                string key = GetGoogleApiKey();
+                if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(PlaceID)) return "";
 
-                string url = $"https://maps.googleapis.com/maps/api/place/details/json" +
-                             $"?place_id={PlaceID}&language={GetCurrentLanguage()}" +
-                             $"&fields=formatted_phone_number,website,opening_hours,opening_hours/weekday_text" +
-                             $"&key={key}";
-                return await GetGeoJsonAsync(url);
+                string url = $"{GooglePlatformConverter.PlacesBaseUrl}places/{Uri.EscapeDataString(PlaceID)}?languageCode={GetCurrentLanguage()}";
+                string json = await SendGoogleRequestAsync(HttpMethod.Get, url, key, GooglePlatformConverter.DetailsFieldMask);
+                return json == "" ? "" : GooglePlatformConverter.ToPlaceDetailsJson(json);
             }
-            catch (Exception) { return ""; }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); return ""; }
         }
 
         public async Task<MapPlaceInformations> GetPlaceAddress(LatLng forPosition, string PlaceName)
@@ -256,7 +242,7 @@ private static string GetCurrentLanguage()
         {
             try
             {
-                string url = $"https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photoreference={photoReference}&key={GetGoogleApiKey()}";
+                string url = GooglePlatformConverter.PhotoUrl(photoReference, "maxWidthPx", 400, GetGoogleApiKey());
                 using var stream = await _httpClient.GetStreamAsync(url);
                 return Android.Graphics.BitmapFactory.DecodeStream(stream)
                     ?? Bitmap.CreateBitmap(1, 1, Bitmap.Config.Argb8888!)!;
@@ -267,10 +253,21 @@ private static string GetCurrentLanguage()
         public Android.Graphics.Bitmap GetBitmapFromURL(string photoReference)
             => GetBitmapFromURLAsync(photoReference).GetAwaiter().GetResult();
 
-        private static async Task<string> GetGeoJsonAsync(string url)
+        private static async Task<string> SendGoogleRequestAsync(HttpMethod method, string url, string key,
+            string fieldMask, string? body = null)
         {
-            try { return await _httpClient.GetStringAsync(url); }
-            catch (Exception) { return ""; }
+            try
+            {
+                using var request = new HttpRequestMessage(method, url);
+                request.Headers.Add("X-Goog-Api-Key", key);
+                request.Headers.Add("X-Goog-FieldMask", fieldMask);
+                if (body is not null) request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+
+                using var response = await _httpClient.SendAsync(request);
+                response.EnsureSuccessStatusCode();
+                return await response.Content.ReadAsStringAsync();
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); return ""; }
         }
 
         public Color GetPlaceColor(string placeType)
@@ -671,8 +668,8 @@ private static string GetCurrentLanguage()
                         // Set photo URL from place reference if not already a direct URL
                         if (placeInfo.PhotoReference is not null && placeInfo.PhotoReference != "" && !placeInfo.PhotoReference.StartsWith("http"))
                         {
-                            string photoLink = "https://maps.googleapis.com/maps/api/place/photo?maxheight=" + myImageHeight + "&photoreference=" + placeInfo.PhotoReference;
-                            photoLink += "&key=" + NavigationSettingsDialog.GetGoogleMapsApiKey();
+                            string photoLink = GooglePlatformConverter.PhotoUrl(placeInfo.PhotoReference, "maxHeightPx",
+                                myImageHeight, NavigationSettingsDialog.GetGoogleMapsApiKey());
                             Launcher21.Helpers.GlideImageLoader.LoadImage(
                                 popupDialog.FindViewById<ImageView>(Resource.Id.NavigationPlaceInfoPhoto),
                                 photoLink,

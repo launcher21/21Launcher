@@ -2275,17 +2275,6 @@ namespace Launcher21
                         {
                             if (Build.VERSION.SdkInt >= BuildVersionCodes.R)
                             {
-                                // With all-files access Android deletes without its own confirmation
-                                if (Android.OS.Environment.IsExternalStorageManager && Context is not null)
-                                {
-                                    string delete = Context.GetString(Resource.String.Delete);
-                                    string question = uris.Count == 1
-                                        ? Context.GetString(Resource.String.PhotoDeleteQuestionOne)
-                                        : Context.GetString(Resource.String.PhotoDeleteQuestionMany).Replace("#1", uris.Count.ToString());
-                                    string? answer = await new Dialogs(Context).QuestionBox(delete, question, delete, Context.GetString(Resource.String.Cancel));
-                                    if (answer != delete) return;
-                                }
-
                                 Android.App.PendingIntent? pi = MediaStore.CreateDeleteRequest(contentResolver, uriList);
                                 if (pi?.IntentSender is not null)
                                 {

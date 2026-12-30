@@ -10,7 +10,7 @@ namespace Launcher21;
 /// </summary>
 public static class RadioBrowserService
 {
-    private const string ApiBaseUrl = "https://de1.api.radio-browser.info/json";
+    private const string ApiDiscoveryHost = "all.api.radio-browser.info";
     private const string StationsCacheFileName = "RadioBrowserStations.json";
     private const string FavoritesFileName = "RadioBrowserFavorites.json";
     private const string ArdIdsFileName = "RadioBrowserArdIds.json";
@@ -23,7 +23,7 @@ public static class RadioBrowserService
     /// Increment this whenever stream URLs or logos in GetHardcodedPrivateGermanStations()
     /// are changed. On next app start the private stations are re-synced automatically.
     /// </summary>
-    private const int PrivateStationsVersion = 1;
+    private const int PrivateStationsVersion = 2;
 
     /// <summary>
     /// Maps synonymous radio tags to a canonical form to avoid redundant descriptions like "80er und 80s".
@@ -61,8 +61,10 @@ public static class RadioBrowserService
     private static readonly SemaphoreSlim _loadLock = new(1, 1);
     private static readonly HttpClient _httpClient = new()
     {
-        Timeout = TimeSpan.FromSeconds(HttpTimeoutSeconds)
+        Timeout = TimeSpan.FromSeconds(HttpTimeoutSeconds),
+        DefaultRequestHeaders = { { "User-Agent", GraphicFunctions.ImageUserAgent } }
     };
+    private static string? _apiServer;
 
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
@@ -219,6 +221,8 @@ public static class RadioBrowserService
                         if (idx >= 0)
                         {
                             var old = _cachedStations[idx];
+                            // The bitmap pool is keyed by name, so a cached old logo would otherwise stay
+                            GraphicFunctions.RemoveBitmapFromPool(GraphicFunctions.GetSaveFileName($"{old.Label}{old.Description}"));
                             _cachedStations[idx] = new MediaStation(
                                 old.ID, old.Label, old.Description, old.Category,
                                 old.Icon, priv.IconLink, priv.StreamLink, priv.StreamLink,
@@ -467,11 +471,11 @@ public static class RadioBrowserService
         var today = DateTime.Now.ToString("MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture);
         (string Name, string Stream, string Logo)[] entries =
         [
-            ("Antenne Bayern", "https://stream.antenne.de/antenne/stream/mp3", "https://i.postimg.cc/TYJQSsJx/1000002936.webp"),
+            ("Antenne Bayern", "https://stream.antenne.de/antenne/stream/mp3", "https://www.antenne.de/logos/station-antenne-bayern/apple-touch-icon.png"),
             ("Antenne NRW", "https://stream.antenne.de/antenne-nrw/stream/mp3", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Antenne_NRW_Logo_2025.svg/960px-Antenne_NRW_Logo_2025.svg.png"),
             ("Radio Hamburg", "https://frontend.streamonkey.net/rhh-1036?aggregator=linkradiohamburgde", "https://www.radiohamburg.de/assets/icons/apple-touch-icon.png"),
-            ("RPR1 Pfalz", "https://streams.rpr1.de/rpr-kaiserslautern-128-mp3", "https://image.atsw.de/atsw/production/2024-12/600x600_px.jpg"),
-            ("Energy Bremen", "https://stream.ffn.de/energybremen/mp3-192/livestream.mp3", "https://p7.hiclipart.com/preview/804/977/213/nrj-group-internet-radio-energy-bremen-radio.jpg"),
+            ("RPR1 Pfalz", "https://streams.rpr1.de/rpr-kaiserslautern-128-mp3", "https://image.atsw.de/atsw/production/2025-10/1200x1200pxl_cover.jpg?width=360&height=360"),
+            ("Energy Bremen", "https://stream.ffn.de/energybremen/mp3-192/livestream.mp3", "https://www.energy.de/themes/nrj_energy/assets/images/app-icon-image.webp"),
             ("bigFM",  "https://stream.bigfm.de/deutschland/mp3-128/radio-browser", "https://image.atsw.de/atsw/production/2024-12/600x600_px.jpg"),
             ("Radio Berg", "https://stream.lokalradio.nrw/444z6tb", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Radio_Berg_Logo_2023.svg/960px-Radio_Berg_Logo_2023.svg.png"),
             ("Radio Bonn/Rhein-Sieg", "https://rbrs-live.cast.addradio.de/rbrs/live/mp3/high", "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Radio_Bonn_Rhein-Sieg_Logo.svg/960px-Radio_Bonn_Rhein-Sieg_Logo.svg.png"),
@@ -660,8 +664,7 @@ public static class RadioBrowserService
     {
         try
         {
-            string url = $"{ApiBaseUrl}/countries";
-            string json = await _httpClient.GetStringAsync(url);
+            string json = await GetApiJsonAsync("countries");
             var countries = JsonSerializer.Deserialize<List<RadioBrowserCountry>>(json, _jsonOptions);
             return countries?
                 .Where(c => !string.IsNullOrEmpty(c.Name) && c.StationCount > 0)
@@ -843,8 +846,7 @@ public static class RadioBrowserService
         try
         {
             string encoded = Uri.EscapeDataString(query.Trim());
-            string url = $"{ApiBaseUrl}/stations/byname/{encoded}?order=votes&reverse=true&limit=50&hidebroken=true";
-            string json = await _httpClient.GetStringAsync(url);
+            string json = await GetApiJsonAsync($"stations/byname/{encoded}?order=votes&reverse=true&limit=50&hidebroken=true");
             return JsonSerializer.Deserialize<List<RadioBrowserApiStation>>(json, _jsonOptions) ?? [];
         }
         catch (Exception ex)
@@ -1066,8 +1068,7 @@ public static class RadioBrowserService
     {
         try
         {
-            string url = $"{ApiBaseUrl}/stations/bycountrycodeexact/{countryCode}?order=votes&reverse=true&limit={GetMaxStations()}&hidebroken=true";
-            string json = await _httpClient.GetStringAsync(url);
+            string json = await GetApiJsonAsync($"stations/bycountrycodeexact/{countryCode}?order=votes&reverse=true&limit={GetMaxStations()}&hidebroken=true");
             return JsonSerializer.Deserialize<List<RadioBrowserApiStation>>(json, _jsonOptions) ?? [];
         }
         catch (Exception ex)
@@ -1075,6 +1076,41 @@ public static class RadioBrowserService
             LogError("FetchStationsFromApi", ex);
             return [];
         }
+    }
+
+    private static async Task<string> GetApiJsonAsync(string path)
+    {
+        string server = _apiServer ??= await PickApiServerAsync();
+        try
+        {
+            return await _httpClient.GetStringAsync($"https://{server}/json/{path}");
+        }
+        catch
+        {
+            _apiServer = null; // pick again on the next request
+            throw;
+        }
+    }
+
+    // radio-browser asks clients not to hardcode a server but to pick a random one
+    private static async Task<string> PickApiServerAsync()
+    {
+        try
+        {
+            string json = await _httpClient.GetStringAsync($"https://{ApiDiscoveryHost}/json/servers");
+            using var doc = JsonDocument.Parse(json);
+            string[] servers = [.. doc.RootElement.EnumerateArray()
+                .Select(e => e.GetProperty("name").GetString() ?? "")
+                .Where(n => n.Length > 0)
+                .Distinct()];
+            if (servers.Length > 0)
+                return servers[Random.Shared.Next(servers.Length)];
+        }
+        catch (Exception ex)
+        {
+            LogError("PickApiServerAsync", ex);
+        }
+        return ApiDiscoveryHost;
     }
 
     /// <summary>

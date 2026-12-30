@@ -1160,7 +1160,10 @@ namespace Launcher21
                     myIntent.PutExtra(Android.Provider.Settings.ExtraAppPackage, Android.App.Application.Context.PackageName);
                     //myIntent.PutExtra(Android.Provider.Settings.ExtraChannelId, Android.App.Application.Context.ApplicationInfo.Uid);
 
-                    myContext.StartActivity(myIntent);
+                    if (Activity is { } activity && !PermissionCheck.NotificationAccessHelper.HasNotificationAccess(activity))
+                        PermissionCheck.NotificationAccessHelper.ShowDisclosure(activity, () => activity.StartActivity(myIntent), () => { });
+                    else
+                        myContext.StartActivity(myIntent);
                 };
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }

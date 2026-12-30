@@ -137,7 +137,7 @@ public static class ScreenTimeScheduler
 
         var triggerAt = NextOccurrence(hour);
 
-        alarmManager.SetExactAndAllowWhileIdle(AlarmType.RtcWakeup, triggerAt, pendingIntent);
+        SystemAlarm.SetWakeup(alarmManager, triggerAt, pendingIntent);
     }
 
     private static long NextOccurrence(int hour)
@@ -307,7 +307,7 @@ public static class ScreenTimeScheduler
 
                 var triggerAt = DateTimeOffset.UtcNow.AddMinutes(RetryDelayMinutes).ToUnixTimeMilliseconds();
 
-                alarmManager.SetExactAndAllowWhileIdle(AlarmType.RtcWakeup, triggerAt, pendingIntent);
+                SystemAlarm.SetWakeup(alarmManager, triggerAt, pendingIntent);
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }

@@ -28,8 +28,8 @@ The app is available in English, German, Dutch and French. See also the [product
 
 - **Home screen** – clock, weather, favorites and freely placeable tiles
 - **Info & calendar** – appointments, news (RSS), public holidays
-- **Media** – music (Spotify, with your own free Client ID), internet radio, free TV, photos
-- **Navigation** – maps, routing and nearby search based on OpenStreetMap
+- **Media** – music (Spotify Premium, with your own free Client ID), internet radio, free TV, photos
+- **Navigation** – maps, routing and nearby search with OpenStreetMap or, optionally, Google Maps
 - **Smart home** – Shelly, Home Assistant, Matter, WLED, Philips Hue, WiZ, Govee, SwitchBot, tado°; lights, switches, climate, sensors, cameras, energy, groups, sensor alerts
 - **Wall display mode** – turns the screen on and off on a schedule, ideal for a wall-mounted tablet
 - **Data transfer & backup** – encrypted export of all settings and credentials
@@ -37,10 +37,12 @@ The app is available in English, German, Dutch and French. See also the [product
 
 ## Download
 
-| Variant | Source | Differences |
-|---|---|---|
-| **Without Google services** | [GitHub Releases](https://github.com/launcher21/21Launcher/releases) (APK) | OpenStreetMap maps, donations via PayPal |
-| **Google Play** | *in preparation* | additionally Google Maps / Places, donations via in-app purchase |
+| Source | Status |
+|---|---|
+| [GitHub Releases](https://github.com/launcher21/21Launcher/releases) (APK) | available |
+| Google Play | *in preparation* |
+
+Both contain the same app. At the first start you choose OpenStreetMap or Google Maps.
 
 Minimum requirement: Android 9 (API 28).
 
@@ -52,7 +54,6 @@ Prerequisites: .NET 11 SDK with the `android` and `maui-android` workloads, JDK 
 # Create the API key files (gitignored)
 Copy-Item Launcher21\Resources\values\secrets_template.xml Launcher21\Resources\values\secrets.xml
 Copy-Item Launcher21\Resources\values\secrets_template.xml Launcher21\Resources\values\secrets_debug.xml
-Copy-Item Launcher21\Resources\values\secrets_template.xml Launcher21\Resources\values\secrets_withoutgoogle.xml
 
 # Signing for debug and release (your own keystore outside the repo, alias "launcher21")
 $env:LAUNCHER21_KEYSTORE = "C:\path\to\launcher21.keystore"
@@ -61,19 +62,20 @@ $env:LAUNCHER21_KEYSTORE_PASS = "…"
 # Debug build
 dotnet build Launcher21\Launcher21.csproj -c Debug
 
-# Release without Google services
-dotnet publish Launcher21\Launcher21.csproj -c ReleaseWithoutGoogle
+# Release (app bundle; add -p:AndroidPackageFormat=apk for an APK)
+dotnet publish Launcher21\Launcher21.csproj -c Release
 ```
 
-Empty keys are allowed: weather then uses Open-Meteo, you can enter your own Spotify Client ID and HERE key in the app, and other features that depend on a missing key are unavailable.
+Empty keys are allowed: you can enter your own HERE key in the app, and other features that depend on a missing key are unavailable.
 
-| Configuration | Secrets file | Notes |
+| Configuration | Secrets files | Notes |
 |---|---|---|
-| `Debug` | `secrets_debug.xml` | same keystore as release, PayPal button visible |
-| `ReleaseWithoutGoogle` | `secrets_withoutgoogle.xml` | defines `WITHOUT_GOOGLE`, uses `AndroidManifestWithoutGoogle.xml`, no Google SDKs |
-| `ReleaseWithGoogle` | `secrets.xml` | Google Maps, Play Billing, AOT |
+| `Debug` | `secrets.xml`, `secrets_debug.xml` | same keystore as release |
+| `Release` | `secrets.xml` | AOT, R8 |
 
-Releases are built with GitHub Actions: a `v*` tag triggers the [`release.yml`](.github/workflows/release.yml) workflow, which signs the `ReleaseWithoutGoogle` APK and publishes it as a GitHub release.
+**Google Maps** (optional): the map is offered when `google_maps_api_key` is set in `secrets.xml` and Google Play services are available. Restrict this bundled key to the *Maps SDK for Android* and to your package name and signing certificate. Google place search and routes (Places API (New), Routes API) use only the key a user enters in the app; without it they run on OpenStreetMap services.
+
+Releases are built with GitHub Actions: a `v*` tag triggers the [`release.yml`](.github/workflows/release.yml) workflow, which signs the APK and publishes it as a GitHub release.
 
 ## Contributing
 

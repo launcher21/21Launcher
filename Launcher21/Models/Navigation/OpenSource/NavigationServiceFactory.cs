@@ -1,29 +1,21 @@
 namespace Launcher21
 {
     /// <summary>
-    /// POI service tier — controls which backend is used for nearby search and place details.
-    /// Routing always uses OSRM (except transit → Google).
+    /// Service provider, chosen separately for the map display and for search, places and routing.
+    /// The names are persisted in the user settings.
     /// </summary>
     public enum PoiServiceTier
     {
-        /// <summary>Overpass + Nominatim (free, no API key, unlimited)</summary>
+        /// <summary>OpenStreetMap: Leaflet map, Overpass + Nominatim, Valhalla/OSRM/Transitous (no API key)</summary>
         Free,
-        /// <summary>HERE Places API (free 250k/month, API key required)</summary>
+        /// <summary>HERE map and services (API key required)</summary>
         Standard,
-        /// <summary>Google Places API (paid, API key required)</summary>
+        /// <summary>Google Maps; Google search, places and routes need the Google map and the user's own API key</summary>
         Premium
     }
 
     /// <summary>
     /// Factory for creating navigation service instances.
-    /// 
-    /// Three-tier POI architecture:
-    ///   Free     → Overpass + Nominatim (no API key, unlimited, basic data)
-    ///   Standard → HERE Places (free 250k/month, good addresses + contacts)
-    ///   Premium  → Google Places (paid, best data with ratings + photos)
-    /// 
-    /// Routing is always OSRM for driving/walking/bicycling.
-    /// Transit routing always uses Google Directions API.
     /// 
     /// Usage:
     ///   NavigationServiceFactory.PoiTier = PoiServiceTier.Free;
@@ -32,10 +24,26 @@ namespace Launcher21
     public static class NavigationServiceFactory
     {
         /// <summary>
-        /// The active POI service tier. Determines which backend handles
-        /// nearby search and place details.
+        /// The map selected by the user.
         /// </summary>
         public static PoiServiceTier PoiTier { get; set; } = PoiServiceTier.Free;
+
+        /// <summary>
+        /// The search and route service selected by the user.
+        /// </summary>
+        public static PoiServiceTier DataChoice { get; set; } = PoiServiceTier.Free;
+
+        /// <summary>
+        /// The backend actually used for search, places and routes. Google content may only be shown on
+        /// the Google map, and the bundled Google key is restricted to the map display.
+        /// </summary>
+        public static PoiServiceTier DataTier => DataChoice switch
+        {
+            PoiServiceTier.Premium when PoiTier == PoiServiceTier.Premium
+                && NavigationSettingsDialog.GetGoogleMapsApiKey().Length > 0 => PoiServiceTier.Premium,
+            PoiServiceTier.Standard when NavigationSettingsDialog.GetHereApiKey().Length > 0 => PoiServiceTier.Standard,
+            _ => PoiServiceTier.Free
+        };
 
         /// <summary>
         /// Creates a navigation functions instance based on the current configuration.

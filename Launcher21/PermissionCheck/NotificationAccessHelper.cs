@@ -18,6 +18,30 @@ namespace Launcher21.PermissionCheck
         }
 
         /// <summary>
+        /// Explains which data notification access reads and asks for consent before the system page opens
+        /// (prominent disclosure required by Google Play).
+        /// </summary>
+        public static void ShowDisclosure(Activity activity, Action onAgree, Action onDecline)
+        {
+            activity.RunOnUiThread(() =>
+            {
+                try
+                {
+                    PermissionStyleDialog.Show(activity, Resource.Drawable.FABNotes,
+                        activity.GetString(Resource.String.NotificationAccessDisclosureTitle),
+                        activity.GetString(Resource.String.NotificationAccessDisclosureMessage),
+                        activity.GetString(Resource.String.NotificationAccessAgree), onAgree,
+                        activity.GetString(Resource.String.NotificationAccessDecline), onDecline);
+                }
+                catch (Exception exSwallowed)
+                {
+                    global::Launcher21.AppLog.Swallowed(exSwallowed);
+                    onDecline();
+                }
+            });
+        }
+
+        /// <summary>
         /// Opens the notification access page. Started for a result so that it can be closed again with
         /// Activity.FinishActivity(requestCode) once access is granted. Returns false if nothing could be opened.
         /// </summary>

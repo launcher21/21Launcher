@@ -40,99 +40,6 @@ public static partial class FreeTVService
     public static bool IsInitialized => _isInitialized;
 
     /// <summary>
-    /// Maps keywords found in channel names to local drawable resource names (without tv_dark_/tv_light_ prefix).
-    /// Multiple keywords can map to the same drawable. First match wins.
-    /// </summary>
-    private static readonly Dictionary<string, string> DrawableLogoMap = new(StringComparer.OrdinalIgnoreCase)
-    {
-        // German public broadcasters
-        ["ARD alpha"] = "ardalpha",
-        ["ARD Alpha"] = "ardalpha",
-        ["ARD-alpha"] = "ardalpha",
-        ["Das Erste"] = "daserste",
-        ["ARD"] = "daserste",
-        ["ZDF neo"] = "zdfneo",
-        ["ZDFneo"] = "zdfneo",
-        ["ZDF info"] = "zdfinfo",
-        ["ZDFinfo"] = "zdfinfo",
-        ["ZDF"] = "zdf",
-        ["3sat"] = "3sat",
-        ["3Sat"] = "3sat",
-        ["Arte"] = "arte",
-        ["ARTE"] = "arte",
-        ["One"] = "one",
-        ["ONE"] = "one",
-        ["KiKA"] = "kika",
-        ["Kika"] = "kika",
-        ["Phoenix"] = "phonix",
-        ["Phonix"] = "phonix",
-        ["phoenix"] = "phonix",
-        ["Tagesschau24"] = "tagesschau24",
-        ["tagesschau24"] = "tagesschau24",
-        ["Sportschau"] = "sportschau",
-
-        // Regional broadcasters
-        ["NDR"] = "ndr",
-        ["WDR"] = "wdr",
-        ["MDR"] = "mdr",
-        ["SWR"] = "swr",
-        ["BR "] = "br",
-        ["BR-"] = "br",
-        ["Bayerisches"] = "br",
-        ["HR"] = "hr",
-        ["hr-"] = "hr",
-        ["Hessischer"] = "hr",
-        ["RBB"] = "rbb",
-        ["rbb"] = "rbb",
-        ["Radio Bremen TV"] = "radiobrementv",
-        ["Radio Bremen"] = "radiobrementv",
-        ["SR"] = "sr",
-        ["Saarländischer"] = "sr",
-
-        // German private/niche channels
-        ["Deutsche Welle"] = "deutschewelletv",
-        ["DW"] = "deutschewelletv",
-        ["DELUXE Music"] = "deluxemusic",
-        ["Schlager DELUXE"] = "schlagerdeluxe",
-        ["Schlager Deluxe"] = "schlagerdeluxe",
-        ["Deutsches Musik Fernsehen"] = "dmfernsehen",
-        ["ANIXE"] = "anixetv",
-        ["Anixe"] = "anixetv",
-        ["MyTVplus"] = "mytvplus",
-        ["Bild"] = "bildtv",
-        ["BILD"] = "bildtv",
-        ["WELT"] = "welttv",
-        ["Welt"] = "welttv",
-        ["Bloomberg"] = "bloombergtv",
-        ["health.tv"] = "healthtv",
-        ["Health TV"] = "healthtv",
-        ["eoTV"] = "eotv",
-        ["EOTV"] = "eotv",
-        ["MTV"] = "mtv",
-        ["muxx.tv"] = "muxxtv",
-        ["MUXX"] = "muxxtv",
-        ["Nickelodeon"] = "nickelodeon",
-        ["Nick"] = "nickelodeon",
-        ["CBN"] = "cbnnews",
-
-        // Austrian channels
-        ["Servus TV"] = "servustv",
-        ["ServusTV"] = "servustv",
-        ["Kronehit"] = "kronehittv",
-        ["oe24"] = "oe24tv",
-        ["OE24"] = "oe24tv",
-        ["ORF 1"] = "orf1",
-        ["ORF1"] = "orf1",
-        ["ORF 2"] = "orf2",
-        ["ORF2"] = "orf2",
-        ["ORF III"] = "orf3",
-        ["ORF 3"] = "orf3",
-        ["ORF3"] = "orf3",
-        ["ORF Sport"] = "orf",
-        ["ORF"] = "orf",
-    };
-
-    /// <summary>
     /// Known country-to-playlist mappings (ISO country code → playlist file name segment).
     /// </summary>
     private static readonly Dictionary<string, string> CountryPlaylistMap = new(StringComparer.OrdinalIgnoreCase)
@@ -440,15 +347,14 @@ public static partial class FreeTVService
                 continue;
 
             int id = TvStationIdBase + GenerateStableId(streamUrl);
-            string drawable = MatchDrawable(name);
 
             stations.Add(new MediaStation(
                 id: id,
                 label: name,
                 description: name,
                 category: "tv",
-                icon: drawable,
-                iconLink: string.IsNullOrEmpty(drawable) ? logo : "",
+                icon: "",
+                iconLink: logo,
                 streamLink: streamUrl,
                 mediaLink: streamUrl,
                 mediaLinkLastCheck: DateTime.Now.ToString("MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture),
@@ -495,25 +401,6 @@ public static partial class FreeTVService
 
     [GeneratedRegex(@"[\u24B6-\u24E9\u2460-\u24FF]")]
     private static partial Regex UnicodeMarkerRegex();
-
-    /// <summary>
-    /// Tries to match a channel name to a local drawable resource name.
-    /// Returns the drawable suffix (e.g. "zdf") or empty string if no match.
-    /// </summary>
-    private static string MatchDrawable(string channelName)
-    {
-        if (string.IsNullOrEmpty(channelName)) return "";
-
-        foreach (var entry in DrawableLogoMap)
-        {
-            if (channelName.Contains(entry.Key, StringComparison.OrdinalIgnoreCase))
-            {
-                return entry.Value;
-            }
-        }
-
-        return "";
-    }
 
     private static int GenerateStableId(string input)
     {

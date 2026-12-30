@@ -46,30 +46,9 @@ namespace Launcher21
         private static SpotifyClient? _spotify;
         private static readonly SimpleStorage _spotifyKeyStorage = new("SpotifyClientId");
 
-        /// <summary>
-        /// Returns the Spotify Client-ID: user-supplied key from storage takes priority,
-        /// falls back to the bundled resource key.
-        /// </summary>
-        public static string GetSpotifyClientId()
-        {
-            var userKey = _spotifyKeyStorage.Get("UserSpotifyClientId", "");
-            if (!string.IsNullOrEmpty(userKey)) return userKey;
-            try { return Android.App.Application.Context.Resources?.GetString(Resource.String.spotify_client_id) ?? ""; }
-            catch { return ""; }
-        }
+        public static string GetSpotifyClientId() => _spotifyKeyStorage.Get("UserSpotifyClientId", "");
 
         public static bool HasSpotifyClientId() => GetSpotifyClientId().Length > 0;
-
-        /// <summary>Returns true if a real Spotify Client-ID is bundled via secrets (not a placeholder).</summary>
-        public static bool HasBundledSpotifyClientId()
-        {
-            try
-            {
-                var key = Android.App.Application.Context.Resources?.GetString(Resource.String.spotify_client_id) ?? "";
-                return key.Length > 0 && !key.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase);
-            }
-            catch { return false; }
-        }
 
         /// <summary>Saves a user-supplied Spotify Client-ID. Pass empty string to clear.</summary>
         public static void SetSpotifyClientId(string clientId) =>

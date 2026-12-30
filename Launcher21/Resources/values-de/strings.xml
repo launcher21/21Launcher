@@ -229,7 +229,6 @@
 	<string name="SystembarsOverlay">Systemleisten überlagern</string>
 	<string name="KeepScreenOn">Bildschirm nie abdunkeln</string>
 	<string name="ScreenOff">Bildschirm ausschalten</string>
-	<string name="Donate">Spenden</string>
 	<string name="KeepScreenOnFrom">zwischen</string>
 	<string name="KeepScreenOnTo">und</string>
 	<string name="KeepScreenOnTime">Uhr</string>
@@ -251,7 +250,13 @@
 	<string name="AlarmNoteTitle">21Launcher-Wecker</string>
 	<string name="AlarmNoteDesc">Zum Ausschalten tippen…</string>
 	<string name="AlarmPermissionNotificationMissingMessage">Da du die Erstellung von Benachrichtigungen nicht zugelassen hast, kann der Wecker nicht eingeschaltet werden.\nDu kannst sie über die allgemeinen Einstellungen der App zulassen.</string>
-	<string name="AlarmPermissionAlarmMissingMessage">Da das Einstellen von Weckern nicht zugelassen ist, kann der Wecker nicht eingeschaltet werden.</string>
+	<string name="AlarmPermissionAlarmMissingMessage">Wecker und Timer benötigen die Berechtigung „Wecker &amp; Erinnerungen“. Bitte erlaube sie und versuche es erneut.</string>
+		<string name="ExactAlarmPromptMessage">Wecker und Bildschirmzeiten benötigen die Berechtigung „Wecker &amp; Erinnerungen“, um pünktlich zu sein. Jetzt erlauben?</string>
+		<string name="MapProviderPromptTitle">Kartendienst</string>
+		<string name="MapProviderPromptMessage">Welche Karte möchtest du nutzen?</string>
+		<string name="MapProviderPromptDetails">OpenStreetMap: ohne Konto und Key, keine Daten an Google.\n\nGoogle Maps: Google-Kartendarstellung, Daten werden an Google übertragen. Für Google-Suche und -Routen ist ein eigener API Key nötig.</string>
+		<string name="MapProviderPromptNotice">Du kannst das später in den Einstellungen des Navigations-Widgets ändern.</string>
+		<string name="MapProviderPromptInfoButton">Wie bekomme ich einen API Key?</string>
 	<string name="Stopwatch">Stoppuhr</string>
 	<string name="Start">Start</string>
 	<string name="Stop">Stopp</string>
@@ -715,15 +720,10 @@
 	<string name="WeatherUnitSystem">Maßeinheiten</string>
 	<string name="WeatherUnitMetric">Metrisch (°C, km/h, hPa)</string>
 	<string name="WeatherUnitImperial">Imperial (°F, mph, inHg)</string>
-	<string name="WeatherProvider">Datenquelle</string>
-	<string name="WeatherProviderHint">Die Datenquelle gilt für alle Wetter-Module. OpenWeatherMap ist nur mit eigenem API-Schlüssel verfügbar.</string>
-	<string name="WeatherUnitsHint">Maßeinheiten werden unter Einstellungen › Allgemein festgelegt.</string>
+	<string name="WeatherUnitsHint">Maßeinheiten werden unter Einstellungen › App und Design festgelegt.</string>
 	<string name="WeatherUnitSystemGlobalHint">Gilt für alle Wetteranzeigen (Temperatur, Wind, Luftdruck).</string>
 	<string name="NewsItemsCount">{0} News</string>
 	<string name="NotesShowAllTemporaryHint">Tipp: Zeigt vorübergehend auch ausgeblendete oder zeitgesteuerte Notizen an.</string>
-
-	<string name="WeatherProviderOpenWeatherMap">OpenWeatherMap</string>
-	<string name="WeatherProviderOpenMeteo">Open-Meteo</string>
 	<string name="SortAlphabatical">Alphabetisch sortieren</string>
 	<string name="Sort">Sortierung</string>
 	<string name="SortHint">Mit Drag&amp;Drop ändern</string>
@@ -753,7 +753,7 @@
 
 	<string name="WelcomeTitle">Willkommen!</string>
 	<string name="WelcomeMessage">Schön, dass du dich für 21Launcher entschieden hast!\n21Launcher vereint alles, was du täglich brauchst, auf einem eleganten Startbildschirm – Wetter, Nachrichten, Kalender, Musik, Smart-Home-Geräte und vieles mehr.\n\nDiese App ist in sehr vielen Stunden liebevoll als Hobbyprojekt entstanden – ganz ohne großes Team, aber mit viel Kaffee. Sie sammelt selbst keinerlei Nutzerdaten.</string>
-	<string name="WelcomeMessageGoogleHint">Einige Funktionen, etwa Karte und Ortssuche, nutzen allerdings Google‑Dienste; dabei werden unter anderem Standort und Suchanfragen an Google übermittelt. Näheres findest du unter „Datenschutz“.</string>
+	<string name="WelcomeMessageGoogleHint">Wenn du Google Maps als Kartendienst w?hlst, werden unter anderem Standort und Suchanfragen an Google ?bermittelt. N?heres findest du unter ?Datenschutz?.</string>
 	<string name="WelcomePermissionsIntro">Damit alle Funktionen reibungslos laufen, benötigt 21Launcher folgende Berechtigungen. Tippe auf eine Berechtigung für mehr Details:</string>
 	<string name="WelcomeContinue">Los geht\'s!</string>
 
@@ -761,7 +761,7 @@
 	<string name="SmartHomeQuestionMessage">Möchtest du mit dieser App auch SmartHome-Geräte steuern?\n\n(zur Zeit: Home-Assistant, Govee, Matter, Philips Hue, Shelly, SwitchBot, tado, WIZ, WLED Lights)\n\nDu kannst dies später jederzeit in den Einstellungen ändern.</string>
 	<string name="SafetyNoticeTitle">Smart Home und Sensoren</string>
 	<string name="SafetyNoticeText">21Launcher ist eine Komfort-Oberfläche und kein Sicherheitssystem. Schaltbefehle können ausfallen oder verzögert ankommen, angezeigte Zustände und Messwerte können veraltet oder falsch sein, Warnungen und Alarme können ausbleiben. Verlasse dich nicht darauf, wenn Personen oder Sachen gefährdet sein können (z. B. Rauch, Gas, Wasser, Frost, Heizgeräte, Türschlösser, medizinische Geräte), sondern nutze dafür geeignete, eigenständige Sicherheitseinrichtungen. Die Nutzung erfolgt auf eigene Verantwortung; die gesetzliche Haftung bleibt unberührt.</string>
-	<string name="CountrySelectionTitle">🌍 Land / Country</string>
+	<string name="CountrySelectionTitle">Land / Country</string>
 
 	<string name="Permissions">Berechtigungen</string>
 	<string name="PermissionsAndSettings">Berechtigungen und Einstellungen</string>
@@ -769,21 +769,23 @@
 	<string name="PermissionLoationMessage">Die Standort-Berechtigung wird für die Ermittlung des Wetters und die Navigation passend zu deinem aktuellen Standort benötigt.\nIch empfehle dir diese zuzulassen, da sonst vieles davon nicht funktioniert.\nWenn du sie jetzt nicht zulässt, kannst du sie später über die allgemeinen Einstellungen zulassen.</string>
 	<string name="PermissionCalendar">Kalender-Berechtigung</string>
 	<string name="PermissionCalendarMessage">Die Kalender-Berechtigung wird für die Anzeige der anstehenden Termine benötigt. \n\nWenn du sie jetzt nicht zulässt, kannst du sie später über die allgemeinen Einstellungen zulassen.</string>
-	<string name="PermissionNearbyWifi">WLAN-Geräte-Berechtigung</string>
-	<string name="PermissionNearbyWifiMessage">Die WLAN-Geräte-Berechtigung wird für die Anzeige von WLAN-Netzwerken in der Nähe und die Einbindung von SMART-Home Geräten benötigt.\nMöchtest du sie nicht lieber jetzt zulassen?\nAnsonsten kannst du sie später über die allgemeinen Einstellungen zulassen.</string>
 	<string name="PermissionMediaImages">Foto-Berechtigung</string>
 	<string name="PermissionMediaImagesMessage">Die Foto-Berechtigung wird für die Anzeige deiner Fotos in der Galerie benötigt. Bitte erteile den -Vollen Zugriff-.\nIch empfehle dir sie jetzt zuzulassen.\nAnsonsten kannst du sie später über die allgemeinen Einstellungen zulassen.</string>
 	<string name="PermissionNotifications">Benachrichtigungen</string>
 	<string name="PermissionNotificationsButton">Zugriff Benachrichtigungen</string>
 	<string name="PermissionNotificationsMessage">Möchtest du den Zugriff auf die Benachrichtigungen zulassen? Damit kann an den App-Symbolen der Benachrichtigungsindikator angezeigt werden. \nFür einen guten Überblick solltest du sie jetzt zulassen.\nAnsonsten kannst du sie später über die allgemeinen Einstellungen zulassen.</string>
 	<string name="PermissionNotificationsCreateButton">Benachrichtigungen erstellen</string>
+	<string name="NotificationAccessDisclosureTitle">Zugriff auf Benachrichtigungen</string>
+	<string name="NotificationAccessDisclosureMessage">21Launcher liest die Benachrichtigungen aller Apps (App-Name, Titel und Text), um Zähler an App-Symbolen und Benachrichtigungslisten auf der Startseite anzuzeigen. Dort kannst du sie auch öffnen oder entfernen.\n\nDie Inhalte bleiben auf deinem Gerät und werden weder übertragen noch weitergegeben. Gespeichert wird nur die Anzahl.</string>
+	<string name="NotificationAccessAgree">Zustimmen und weiter</string>
+	<string name="NotificationAccessDecline">Jetzt nicht</string>
 	<string name="PermissionNotificationsCreateMessage">Möchtest du die Erstellung von Benachrichtigungen zulassen? Damit können Wecker, Erinnerungen und andere Benachrichtigungen für dich erstellt werden. Ohne sie können keine Weckfunktionen eingerichtet werden. \nMöchtest du diese Funktion nutzen solltest du die Berechtigung erteilen.\nAnsonsten kannst du sie später über die allgemeinen Einstellungen zulassen.</string>
 	<string name="PermissionLauncher">Launcher</string>
 	<string name="PermissionLauncherButton">Standard-Start-App setzen</string>
 	<string name="PermissionLauncherMessage">Möchtest du 21Launcher als deine Standard-Start-App (Launcher) setzen?\nWenn du es nicht jetzt einstellen möchtest, kannst du es später über die Einstellungen einrichten.</string>
 	<string name="PermissionLauncherAppSettings">App Einstellungen</string>
 	<string name="PermissionBatteryOptimization">Akku-Optimierung</string>
-	<string name="PermissionBatteryOptimizationMessage">Für optimale Performance sollte die Akku-Optimierung für die App deaktiviert werden.\n\nDies verhindert, dass Android die App nach längerer Inaktivität einschränkt oder beendet.\n\nWenn du sie jetzt nicht zulässt, kannst du sie später über die allgemeinen Einstellungen zulassen.</string>
+	<string name="PermissionBatteryOptimizationMessage">Android kann Apps im Hintergrund einschränken. Falls Wecker oder Geräteaktualisierungen unzuverlässig sind, öffne in den allgemeinen Einstellungen „Akku-Optimierung“ und wähle für die App „Nicht eingeschränkt“.</string>
 	<string name="PermissionCamera">Kamera-Berechtigung</string>
 	<string name="PermissionCameraMessage">Die Kamera-Berechtigung wird nur zum Scannen von QR-Codes (z.\u00A0B. Matter-Einrichtungscodes) benötigt. Die Bilder werden auf deinem Gerät ausgewertet und nicht gespeichert.</string>
 	<string name="PermissionBluetooth">Bluetooth-Berechtigung</string>
@@ -824,7 +826,9 @@
 	<string name="MapTransitNotAvailableInFreeTier">Die Funktion steht im Navigations-Modell \'Free\' nicht zur Verfügung.</string>
 	<string name="MapTravelMNodeBike">Fahrrad</string>
 	<string name="MapTravelMNodeWalk">zu Fuß</string>
-	<string name="SettingsNavServiceTier">Dienst-Modus</string>
+	<string name="SettingsNavDataHeader">Suche und Routen</string>
+		<string name="SettingsNavDataGoogle">Google (nur mit Google-Karte und eigenem Key)</string>
+		<string name="SettingsNavServiceSummary">Karte: %1$s · Suche: %2$s</string>
 	<string name="SettingsNavNominatimServer">Nominatim-Server</string>
 	<string name="SettingsNavNominatimServerHint">Basis-URL (leer = Standard)</string>
 	<string name="SettingsNavPoiSource">POI-Quelle (Kostenlos)</string>
@@ -835,6 +839,7 @@
 	<string name="SettingsNavTierKeyClear">Löschen</string>
 	<string name="SettingsNavTierKeyStored">Gespeicherter Key: %1$s</string>
 	<string name="SettingsNavTierKeyBundled">Integrierter Key aktiv. Eigener Key optional.</string>
+	<string name="SettingsNavTierKeyGoogleBundled">Die Karte nutzt den integrierten Key. Ein eigener Key schaltet Google-Suche und -Routen frei.</string>
 	<string name="SettingsNavTierKeyNone">Kein Key hinterlegt.</string>
 	<string name="ButtonSave">Speichern</string>
 	<string name="ButtonCancel">Abbrechen</string>
@@ -842,14 +847,12 @@
 	<string name="SettingsNavServiceTierFree">OpenStreetMap</string>
 	<string name="SettingsNavServiceTierStandard">HERE</string>
 	<string name="SettingsNavServiceTierPremium">Google Maps</string>
-	<string name="SettingsNavTierNoKeyStandard">HERE – API Key erforderlich</string>
-	<string name="SettingsNavTierNoKeyPremium">Google Maps – API Key erforderlich</string>
 	<string name="SettingsNavTierKeyInvalid">Ungültiger API Key. Google Keys beginnen mit \"AIza\".</string>
 	<string name="SettingsNavHereInfoTitle">HERE API Key</string>
-	<string name="SettingsNavHereInfoText">Um HERE als Navigationsdienst zu nutzen, ben&#246;tigst du einen eigenen HERE API Key.\n\n1. Gehe zu developer.here.com\n2. Erstelle ein kostenloses Konto\n3. Lege ein neues Projekt an\n4. F&#252;ge die Plattform "REST" hinzu\n5. Kopiere den API Key und f&#252;ge ihn hier ein\n\nDer kostenlose Plan umfasst 1.000 Anfragen pro Tag.</string>
+	<string name="SettingsNavHereInfoText">Um die HERE-Karte sowie HERE-Suche und -Routen zu nutzen, ben&#246;tigst du einen eigenen HERE API Key.\n\n1. Gehe zu developer.here.com\n2. Erstelle ein kostenloses Konto\n3. Lege ein neues Projekt an\n4. F&#252;ge die Plattform "REST" hinzu\n5. Kopiere den API Key und f&#252;ge ihn hier ein\n\nDer kostenlose Plan umfasst 1.000 Anfragen pro Tag.</string>
 	<string name="SettingsNavHereInfoOk">OK</string>
 	<string name="SettingsNavGoogleInfoTitle">Google Maps API Key</string>
-	<string name="SettingsNavGoogleInfoText">Um Google Maps als Navigationsdienst zu nutzen, ben&#246;tigst du einen Google Maps API Key.\n\n1. Gehe zu console.cloud.google.com\n2. Erstelle ein Projekt oder w&#228;hle ein vorhandenes aus\n3. Aktiviere die APIs: Maps SDK for Android, Places API, Directions API\n4. Erstelle unter "Anmeldedaten" einen API Key\n5. Empfehlung: Beschr&#228;nke den Key auf Android-Apps\n6. Kopiere den Key (beginnt mit "AIza") und f&#252;ge ihn hier ein\n\nAchtung: Google Maps erfordert eine Zahlungsmethode, bietet aber ein monatliches Guthaben.</string>
+	<string name="SettingsNavGoogleInfoText">Die Google-Karte funktioniert ohne eigenen Key. Suche, Orte und Routen kommen dann von OpenStreetMap.\n\nF&#252;r die Google-Suche und Google-Routen ben&#246;tigst du einen eigenen API Key:\n\n1. Gehe zu console.cloud.google.com\n2. Erstelle ein Projekt oder w&#228;hle ein vorhandenes aus\n3. Richte ein Rechnungskonto ein (von Google vorgeschrieben)\n4. Aktiviere die APIs: Places API (New) und Routes API\n5. Erstelle unter \"Anmeldedaten\" einen API Key und beschr&#228;nke ihn auf diese beiden APIs (keine App-Beschr&#228;nkung)\n6. Kopiere den Key (beginnt mit \"AIza\")\n7. Trage ihn in den Einstellungen des Navigations-Widgets unter \"Navigations Service\" ein (Schl&#252;ssel-Symbol neben Google). Google-Suche und -Routen werden nur zusammen mit der Google-Karte verwendet.\n\nGoogle bietet ein monatliches Freikontingent; dar&#252;ber hinaus wird dein Konto belastet.</string>
 	<string name="SettingsNavGoogleInfoOk">OK</string>
 	<string name="MapOnSite">vor Ort</string>
 	<string name="MapRouteNotAvailable">nicht ermittelbar</string>
@@ -1167,7 +1170,7 @@
 	<string name="SettingsPageEditStyle">Stil</string>
 	<string name="SettingsPageEditModule">Widgets</string>
 	<string name="SettingsNotDefined">&lt;nicht festgelegt&gt;</string>
-	<string name="SettingsGeneral">Allgemein</string>
+	<string name="SettingsGeneral">App und Design</string>
 	<string name="SettingsMode">Aktueller Mode</string>
 	<string name="SettingsModeDark">Style Mode Dunkel</string>
 	<string name="SettingsModeLight">Style Mode Hell</string>
@@ -1272,12 +1275,7 @@
 	<string name="BackupNever">noch keines</string>
 	<string name="BackupNoCodeHint">Ohne Google-Sicherung bitte einen Backup-Code festlegen, damit Zugangsdaten und Matter-Kopplungen auch nach einer Neuinstallation oder auf einem anderen Gerät wiederhergestellt werden können.</string>
 	<string name="BackupOtherFile">Andere Datei wählen …</string>
-	<string name="BackupAllFilesQuestion">Um auch Sicherungen früherer Installationen anzuzeigen und alte Sicherungen aufzuräumen, benötigt Launcher21 den Zugriff auf alle Dateien. Nach dem Erlauben bitte „Wiederherstellen“ erneut wählen.</string>
-	<string name="BackupAllFilesAllow">Erlauben</string>
-	<string name="BackupAllFilesSkip">Ohne fortfahren</string>
-	<string name="BackupAllFilesRevokeQuestion">Der Zugriff auf alle Dateien wird nicht mehr benötigt. Solange er erlaubt ist, löscht Android z.B. Fotos ohne Rückfrage. Jetzt in den Einstellungen entziehen?</string>
-	<string name="BackupAllFilesRevoke">Entziehen</string>
-	<string name="BackupAllFilesKeep">Behalten</string>
+	<string name="BackupEarlierHint">Sicherungen früherer Installationen liegen im Ordner Documents/Launcher21/Backups. Bitte wähle dort die Datei aus.</string>
 	<string name="SettingsRestoreDefaultsMessage">Standardwerte wurden wiederhergestellt.</string>
 	<string name="SettingsResetDoneMessage">Wurde zurückgesetzt.</string>
 	<string name="SettingsRestartMessage">Die App wird neu gestartet.</string>
@@ -1355,7 +1353,7 @@
 	<string name="SettingsSpotifyClientIdClear">Löschen</string>
 	<string name="SettingsSpotifyClientIdInvalid">Ungültige Client-ID. Sie sollte 32 Zeichen lang sein.</string>
 	<string name="SettingsSpotifyInfoTitle">Spotify Client-ID</string>
-	<string name="SettingsSpotifyInfoText">Um Spotify nutzen zu können, benötigst du eine eigene Client-ID.\n\n1. Gehe zu developer.spotify.com/dashboard\n2. Melde dich mit deinem Spotify-Konto an\n3. Erstelle eine neue App (beliebiger Name)\n4. Füge als Redirect-URI hinzu:\n   http://127.0.0.1:8888/callback\n5. Kopiere die Client-ID und füge sie hier ein.\n\nDie Client-ID ist kostenlos und ermöglicht die Verbindung mit deiner Spotify-Bibliothek.</string>
+	<string name="SettingsSpotifyInfoText">Um Spotify nutzen zu können, benötigst du ein Spotify-Premium-Konto und eine eigene Client-ID.\n\n1. Gehe zu developer.spotify.com/dashboard\n2. Melde dich mit deinem Spotify-Konto an\n3. Erstelle eine neue App (beliebiger Name)\n4. Füge als Redirect-URI hinzu:\n   http://127.0.0.1:8888/callback\n5. Kopiere die Client-ID und füge sie hier ein.\n\nDie Client-ID ist kostenlos und ermöglicht die Verbindung mit deiner Spotify-Bibliothek.</string>
 	<string name="SettingsSpotifyInfoOk">OK</string>
 	<string name="LayoutSettings">Layout einrichten</string>
 	<string name="ShowTabs">Tab-Beschriftungen anzeigen</string>
@@ -2106,23 +2104,13 @@
 	<string name="AboutGoogleMapsTerms">Google Maps Platform Nutzungsbedingungen</string>
 	<string name="AboutHereTerms">HERE Nutzungsbedingungen</string>
 	<string name="AboutPexelsTerms">Pexels Nutzungsbedingungen</string>
-	<string name="AboutTabSupport">Unterstützen</string>
-	<string name="AboutSupportIntro">{0} ist kostenlos, werbefrei und ohne Tracking – und soll es auch bleiben.\n\nWenn dir die App gefällt und du die Weiterentwicklung unterstützen möchtest, freue ich mich über eine kleine Spende. Sie ist freiwillig und schaltet keine zusätzlichen Funktionen frei.</string>
-	<string name="AboutSupportDonateFormat">{0} spenden</string>
-	<string name="AboutSupportPayPal">Mit PayPal spenden</string>
-	<string name="AboutSupportPayPalUrl">https://www.paypal.me/21Launcher</string>
-	<string name="AboutSupportLoading">Spendenoptionen werden geladen …</string>
-	<string name="AboutSupportUnavailable">Spenden sind im Moment nicht möglich. Bitte stelle sicher, dass die App über Google Play installiert wurde und du angemeldet bist.</string>
-	<string name="AboutSupportFailed">Die Spende konnte nicht abgeschlossen werden. Bitte versuche es später noch einmal.</string>
-	<string name="AboutSupportPending">Deine Spende wird noch verarbeitet. Vielen Dank!</string>
-	<string name="AboutSupportThanks">Vielen Dank für deine Unterstützung! ❤</string>
 	<string name="AboutProjektFooter">Viel Freude bei der Nutzung.\nStefan</string>
 	<string name="AboutBerechtigungenIntro">Diese App verwendet folgende Berechtigungen. Tippe auf eine Berechtigung für mehr Details:</string>
-  <string name="AboutImpressumText">Impressum\n\nAngaben gemäß § 5 DDG (Digitale-Dienste-Gesetz)\n\n{0}\nPrivates, nicht-kommerzielles Open-Source-Projekt (Lizenz: GNU GPL v3)\nhttps://github.com/launcher21/21Launcher\n\nStefan Vogt\nHeiligenstock 51\n51465 Bergisch Gladbach\nGermany\n\nKontakt\nE-Mail: info@21launcher.de\nGitHub: https://github.com/launcher21/21Launcher/issues\nWeb: https://21launcher.de/de/impressum.html\n\nVerantwortlich für den Inhalt nach § 18 Abs. 2 MStV\nStefan Vogt\nHeiligenstock 51\n51465 Bergisch Gladbach\nGermany\n\nInhalte Dritter\nDie Verantwortung für die in dieser App angezeigten Inhalte Dritter (z.\u00A0B. Nachrichtenfeeds, Radio- und TV-Sender, Wetter- und Kartendaten, Fotos) liegt bei den jeweiligen Anbietern. {0} stellt lediglich eine technische Oberfläche zum Abruf dieser Inhalte bereit. Marken- und Produktnamen (z.\u00A0B. Spotify, Philips Hue, Shelly, Google) sind Eigentum der jeweiligen Rechteinhaber; {0} steht in keiner Verbindung zu diesen Unternehmen.\n\nHaftungsausschluss\nDie Inhalte dieser App wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann jedoch keine Gewähr übernommen werden. Als Diensteanbieter bin ich gemäß § 7 Abs. 1 DDG für eigene Inhalte in dieser App nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG bin ich als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen.\n\n{1}\n\nHaftung für Links\nDiese App enthält Verweise auf externe Webseiten Dritter, auf deren Inhalte ich keinen Einfluss habe. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter verantwortlich.\n\nSpenden\nSpenden sind freiwillig, begründen keinen Anspruch auf Leistungen oder Support und schalten keine Funktionen frei. Eine Spendenquittung kann nicht ausgestellt werden.</string>
-  <string name="AboutDatenschutzText">Datenschutzerklärung\n\nDiese Datenschutzerklärung erläutert, welche Daten bei der Nutzung von {0} verarbeitet werden und wie sie verwendet werden.\n\n1. Verantwortlicher\nVerantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:\nStefan Vogt\nHeiligenstock 51\n51465 Bergisch Gladbach\nGermany\nE-Mail: info@21launcher.de\n\n2. Grundsatz\n{0} ist ein Launcher für Android und ein privates, nicht-kommerzielles Open-Source-Projekt. Die App enthält keine Werbung, kein Tracking und keine Analyse-Werkzeuge. Es werden keine Daten an Server des Entwicklers übermittelt. Alle Einstellungen, Favoriten, Caches sowie gegebenenfalls Zugangsdaten zu von Ihnen verbundenen Diensten werden ausschließlich lokal auf Ihrem Gerät gespeichert.\n\n3. Rechtsgrundlagen\nSoweit die App personenbezogene Daten verarbeitet, erfolgt dies auf Grundlage von Art.\u00A06 Abs.\u00A01 lit.\u00A0b DSGVO (Bereitstellung der von Ihnen gewünschten Funktion), Art.\u00A06 Abs.\u00A01 lit.\u00A0f DSGVO (berechtigtes Interesse an einer funktionsfähigen App) sowie Art.\u00A06 Abs.\u00A01 lit.\u00A0a DSGVO (Einwilligung), sofern Sie Berechtigungen aktiv erteilen oder Dienste aktiv verbinden. Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen, indem Sie die Berechtigung in den Android-Einstellungen entziehen oder die Verbindung zum Dienst in der App trennen.\n\n4. Netzwerkzugriffe und Drittanbieter\nDie App greift – abhängig von den von Ihnen genutzten Funktionen – auf externe Dienste zu. Dabei werden technisch notwendige Verbindungsdaten (insbesondere Ihre IP-Adresse) sowie die für die jeweilige Funktion erforderlichen Angaben an den Anbieter übermittelt:\n• Wetter: Open-Meteo – Übermittlung der Koordinaten des gewählten Ortes bzw. Ihres Standorts\n• Nachrichten: die von Ihnen abonnierten RSS-Feeds (jeweiliger Anbieter)\n• Radio: radio-browser.info (Senderverzeichnis), ARD Audiothek (bei Auswahl Deutschland) sowie die Streaming-Server der Sender\n• TV: Free-TV/IPTV-Senderliste (GitHub) sowie die Streaming-Server der Sender\n• Hintergrundbilder: Bing (Microsoft) und Pexels\n• Relax Videos: Nach dem Einschalten wird die Videoliste von 21launcher.de (gehostet bei GitHub Pages) geladen, jedes Video beim ersten Abspielen\n• Karten, Adress- und Umgebungssuche, Routing: OpenStreetMap-Dienste (Kachelserver, Nominatim, Overpass, OSRM/Valhalla, Transitous) – Übermittlung von Standort bzw. Suchanfragen\n• HERE: optional und nur mit eigenem API-Schlüssel\n• Spotify: nur wenn Sie Ihr Spotify-Konto verbinden; die Anmeldung erfolgt direkt bei Spotify (OAuth), das Zugriffstoken wird lokal gespeichert\n• Smart-Home-Cloud-Dienste (Philips Hue, Govee, SwitchBot, tado°, Shelly Cloud, Home Assistant): nur wenn Sie den jeweiligen Dienst aktiv verbinden; Zugangsdaten bzw. Token werden lokal gespeichert und ausschließlich an den jeweiligen Anbieter übermittelt\n• Kartenbibliothek: Leaflet wird beim Anzeigen einer Karte von unpkg.com geladen\n• Feiertage: Nager.Date (date.nager.at), nur ohne Kalender-Berechtigung – Ihr Land\n• Websuche: die von Ihnen gewählte Suchmaschine (DuckDuckGo, Bing oder Google) – Ihre Suchanfragen\n• Matter: Distributed Compliance Ledger der CSA – Hersteller- und Produkt-ID der einzurichtenden Geräte\n• Vorschaubilder der WLED-Effekte: GitHub\n• Adressen und Foto-Aufnahmeorte: der Geocoding-Dienst Ihres Android-Geräts (meist Google) – Koordinaten bzw. Adressen{1}\n\nSmart-Home-Geräte im lokalen Netzwerk (z.\u00A0B. Shelly, WLED, Hue Bridge, Home Assistant, Matter) werden direkt im Heimnetz angesprochen, ohne Umweg über das Internet.\n\nEinige der genannten Anbieter haben ihren Sitz außerhalb der EU/des EWR (insbesondere USA). Die Anbieter stützen sich dabei auf Angemessenheitsbeschlüsse gemäß Art.\u00A045 DSGVO (z.\u00A0B. EU-US Data Privacy Framework) oder geeignete Garantien gemäß Art.\u00A046 DSGVO (Standardvertragsklauseln). Die Datenschutzerklärungen der Anbieter finden Sie auf deren Webseiten.\n\n5. Berechtigungen\nDie App fordert je nach Nutzung folgende Berechtigungen an:\n• Internet und Netzwerkstatus – zum Abruf von Online-Inhalten und zur Kommunikation mit Geräten im Heimnetz\n• Standort – für Wetter, Karten und Navigation sowie zur WLAN-Erkennung (von Android vorgegeben)\n• WLAN-Geräte in der Nähe und Bluetooth – zum Auffinden und Einrichten von Smart-Home-Geräten\n• Fotos und Medien – für eigene Hintergrundbilder und die Fotoanzeige\n• Kalender – zur Anzeige und Bearbeitung von Terminen\n• Kamera – zum Scannen von QR-Codes (z.\u00A0B. Matter-Einrichtungscodes); Bilder werden nur lokal ausgewertet und nicht gespeichert\n• Benachrichtigungen, Wecker und exakte Alarme – für Wecker, Timer und Erinnerungen\n• Liste installierter Apps – zum Anzeigen und Starten Ihrer Apps (Launcher-Funktion)\n• Vordergrunddienst – für die Medienwiedergabe im Hintergrund\n• Ausnahme von der Akku-Optimierung – damit Wecker und Geräteaktualisierungen zuverlässig funktionieren\n• Benachrichtigungszugriff (optional) – für Indikatoren an App-Symbolen und die Anzeige Ihrer Benachrichtigungen; diese werden nur auf dem Gerät verarbeitet\n• Geräteadministrator (optional) – nur zum Sperren des Bildschirms\n• Zugriff auf alle Dateien (optional) – zum Sichern und Wiederherstellen Ihrer Einstellungen und zum Verwalten Ihrer Fotos\n\nAlle Berechtigungen dienen ausschließlich dem Funktionsumfang der App. Die dabei verarbeiteten Daten (z.\u00A0B. Kalendereinträge, Fotos, App-Liste) verbleiben – abgesehen von den in Abschnitt 4 genannten Abfragen – auf Ihrem Gerät und werden nicht an den Entwickler übermittelt.\n\n6. Speicherung und Löschung\nAlle von der App gespeicherten Daten verbleiben lokal auf Ihrem Gerät. Sie können diese jederzeit durch Trennen einzelner Dienste in der App, durch Löschen der App-Daten in den Android-Einstellungen oder durch Deinstallation vollständig entfernen.\n\n7. Spenden\nSpenden sind freiwillig und schalten keine Funktionen frei. {2}\n\n8. Ihre Rechte\nSie haben gemäß DSGVO folgende Rechte:\n• Auskunft (Art.\u00A015)\n• Berichtigung (Art.\u00A016)\n• Löschung (Art.\u00A017)\n• Einschränkung der Verarbeitung (Art.\u00A018)\n• Datenübertragbarkeit (Art.\u00A020)\n• Widerspruch (Art.\u00A021)\n• Widerruf einer Einwilligung (Art.\u00A07 Abs.\u00A03)\n• Beschwerde bei einer Aufsichtsbehörde (Art.\u00A077), z.\u00A0B. bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen\n\nZur Ausübung Ihrer Rechte genügt eine E-Mail an die oben genannte Adresse.\n\n9. Änderungen\nDiese Datenschutzerklärung kann im Rahmen von App-Updates angepasst werden. Die jeweils aktuelle Version finden Sie in dieser Ansicht und unter https://21launcher.de/de/datenschutz.html\n\nStand: Dezember 2026</string>
-  <string name="AboutDatenschutzGoogleServices">\n• Google Maps und Google Places (Google Ireland Limited) – für Kartenansicht, Orts- und Adresssuche; dabei werden Standort und Suchanfragen an Google übermittelt und gemäß der Datenschutzerklärung von Google (https://policies.google.com/privacy) verarbeitet</string>
-  <string name="AboutDatenschutzDonationPlay">Beim Bezug der App über Google Play erfolgt die Spende als In-App-Kauf über Google Play Billing. Die Zahlungsabwicklung übernimmt Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Der Entwickler erhält keine Zahlungsdaten, sondern lediglich eine pseudonymisierte Bestellnummer und den Betrag. Es gilt die Datenschutzerklärung von Google (https://policies.google.com/privacy).</string>
-  <string name="AboutDatenschutzDonationPayPal">Die Spende erfolgt über PayPal.me; beim Antippen des Spenden-Buttons verlassen Sie die App und werden zu PayPal weitergeleitet. Die Zahlungsabwicklung übernimmt PayPal (Europe) S.à r.l. et Cie, S.C.A., 22–24 Boulevard Royal, L-2449 Luxemburg. Der Entwickler erhält von PayPal den Namen und die E-Mail-Adresse des Spenders sowie den Betrag; diese Daten werden ausschließlich zur Abwicklung und Zuordnung der Spende sowie zur Erfüllung gesetzlicher Aufbewahrungspflichten verwendet und nicht an Dritte weitergegeben. Rechtsgrundlage ist Art.\u00A06 Abs.\u00A01 lit.\u00A0b DSGVO. Es gilt die Datenschutzerklärung von PayPal (https://www.paypal.com/de/legalhub/privacy-full).</string>
+  <string name="AboutImpressumText">Impressum\n\nAngaben gemäß § 5 DDG (Digitale-Dienste-Gesetz)\n\n{0}\nPrivates, nicht-kommerzielles Open-Source-Projekt (Lizenz: GNU GPL v3)\nhttps://github.com/launcher21/21Launcher\n\nStefan Vogt\nHeiligenstock 51\n51465 Bergisch Gladbach\nGermany\n\nKontakt\nE-Mail: info@21launcher.de\nGitHub: https://github.com/launcher21/21Launcher/issues\nWeb: https://21launcher.de/de/impressum.html\n\nVerantwortlich für den Inhalt nach § 18 Abs. 2 MStV\nStefan Vogt\nHeiligenstock 51\n51465 Bergisch Gladbach\nGermany\n\nInhalte Dritter\nDie Verantwortung für die in dieser App angezeigten Inhalte Dritter (z.\u00A0B. Nachrichtenfeeds, Radio- und TV-Sender, Wetter- und Kartendaten, Fotos) liegt bei den jeweiligen Anbietern. {0} stellt lediglich eine technische Oberfläche zum Abruf dieser Inhalte bereit. Marken- und Produktnamen (z.\u00A0B. Spotify, Philips Hue, Shelly, Google) sind Eigentum der jeweiligen Rechteinhaber; {0} steht in keiner Verbindung zu diesen Unternehmen.\n\nHaftungsausschluss\nDie Inhalte dieser App wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann jedoch keine Gewähr übernommen werden. Als Diensteanbieter bin ich gemäß § 7 Abs. 1 DDG für eigene Inhalte in dieser App nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG bin ich als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen.\n\n{1}\n\nHaftung für Links\nDiese App enthält Verweise auf externe Webseiten Dritter, auf deren Inhalte ich keinen Einfluss habe. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter verantwortlich.</string>
+  <string name="AboutDatenschutzText">Datenschutzerklärung\n\nDiese Datenschutzerklärung erläutert, welche Daten bei der Nutzung von {0} verarbeitet werden und wie sie verwendet werden.\n\n1. Verantwortlicher\nVerantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:\nStefan Vogt\nHeiligenstock 51\n51465 Bergisch Gladbach\nGermany\nE-Mail: info@21launcher.de\n\n2. Grundsatz\n{0} ist ein Launcher für Android und ein privates, nicht-kommerzielles Open-Source-Projekt. Die App enthält keine Werbung, kein Tracking und keine Analyse-Werkzeuge. Es werden keine Daten an Server des Entwicklers übermittelt. Alle Einstellungen, Favoriten, Caches sowie gegebenenfalls Zugangsdaten zu von Ihnen verbundenen Diensten werden ausschließlich lokal auf Ihrem Gerät gespeichert.\n\n3. Rechtsgrundlagen\nSoweit die App personenbezogene Daten verarbeitet, erfolgt dies auf Grundlage von Art.\u00A06 Abs.\u00A01 lit.\u00A0b DSGVO (Bereitstellung der von Ihnen gewünschten Funktion), Art.\u00A06 Abs.\u00A01 lit.\u00A0f DSGVO (berechtigtes Interesse an einer funktionsfähigen App) sowie Art.\u00A06 Abs.\u00A01 lit.\u00A0a DSGVO (Einwilligung), sofern Sie Berechtigungen aktiv erteilen oder Dienste aktiv verbinden. Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen, indem Sie die Berechtigung in den Android-Einstellungen entziehen oder die Verbindung zum Dienst in der App trennen.\n\n4. Netzwerkzugriffe und Drittanbieter\nDie App greift – abhängig von den von Ihnen genutzten Funktionen – auf externe Dienste zu. Dabei werden technisch notwendige Verbindungsdaten (insbesondere Ihre IP-Adresse) sowie die für die jeweilige Funktion erforderlichen Angaben an den Anbieter übermittelt:\n• Wetter: Open-Meteo – Übermittlung der Koordinaten des gewählten Ortes bzw. Ihres Standorts\n• Nachrichten: die von Ihnen abonnierten RSS-Feeds (jeweiliger Anbieter)\n• Radio: radio-browser.info (Senderverzeichnis), ARD Audiothek (bei Auswahl Deutschland) sowie die Streaming-Server der Sender\n• TV: Free-TV/IPTV-Senderliste (GitHub) sowie die Streaming-Server der Sender\n• Hintergrundbilder: Bing (Microsoft) und Pexels\n• Relax Videos: Nach dem Einschalten wird die Videoliste von 21launcher.de (gehostet bei GitHub Pages) geladen, jedes Video beim ersten Abspielen\n• Karten, Adress- und Umgebungssuche, Routing: OpenStreetMap-Dienste (Kachelserver, Nominatim, Overpass, OSRM/Valhalla, Transitous) – Übermittlung von Standort bzw. Suchanfragen\n• HERE: optional und nur mit eigenem API-Schlüssel\n• Spotify: nur wenn Sie Ihr Spotify-Konto verbinden; die Anmeldung erfolgt direkt bei Spotify (OAuth), das Zugriffstoken wird lokal gespeichert\n• Smart-Home-Cloud-Dienste (Philips Hue, Govee, SwitchBot, tado°, Shelly Cloud, Home Assistant): nur wenn Sie den jeweiligen Dienst aktiv verbinden; Zugangsdaten bzw. Token werden lokal gespeichert und ausschließlich an den jeweiligen Anbieter übermittelt\n• Kartenbibliothek: Leaflet wird beim Anzeigen einer Karte von unpkg.com geladen\n• Feiertage: Nager.Date (date.nager.at), nur ohne Kalender-Berechtigung – Ihr Land\n• Websuche: die von Ihnen gewählte Suchmaschine (DuckDuckGo, Bing oder Google) – Ihre Suchanfragen\n• Matter: Distributed Compliance Ledger der CSA – Hersteller- und Produkt-ID der einzurichtenden Geräte\n• Vorschaubilder der WLED-Effekte: GitHub\n• Adressen und Foto-Aufnahmeorte: der Geocoding-Dienst Ihres Android-Geräts (meist Google) – Koordinaten bzw. Adressen{1}\n\nSmart-Home-Geräte im lokalen Netzwerk (z.\u00A0B. Shelly, WLED, Hue Bridge, Home Assistant, Matter) werden direkt im Heimnetz angesprochen, ohne Umweg über das Internet.\n\nEinige der genannten Anbieter haben ihren Sitz außerhalb der EU/des EWR (insbesondere USA). Die Anbieter stützen sich dabei auf Angemessenheitsbeschlüsse gemäß Art.\u00A045 DSGVO (z.\u00A0B. EU-US Data Privacy Framework) oder geeignete Garantien gemäß Art.\u00A046 DSGVO (Standardvertragsklauseln). Die Datenschutzerklärungen der Anbieter finden Sie auf deren Webseiten.\n\n5. Berechtigungen\nDie App fordert je nach Nutzung folgende Berechtigungen an:\n• Internet und Netzwerkstatus – zum Abruf von Online-Inhalten und zur Kommunikation mit Geräten im Heimnetz\n• Standort – für Wetter, Karten und Navigation sowie zur WLAN-Erkennung (von Android vorgegeben)\n• Bluetooth (Geräte in der Nähe) – zum Auffinden und Einrichten von Smart-Home-Geräten\n• Fotos – für eigene Hintergrundbilder und die Fotoanzeige\n• Kalender – zur Anzeige und Bearbeitung von Terminen\n• Kamera – zum Scannen von QR-Codes (z.\u00A0B. Matter-Einrichtungscodes); Bilder werden nur lokal ausgewertet und nicht gespeichert\n• Benachrichtigungen, Wecker und exakte Alarme – für Wecker, Timer und Erinnerungen\n• Liste installierter Apps – zum Anzeigen und Starten Ihrer Apps (Launcher-Funktion)\n• Vordergrunddienst – für die Medienwiedergabe im Hintergrund\n• Ausnahme von der Akku-Optimierung (optional, von Ihnen in den Android-Einstellungen festgelegt) – damit Wecker und Geräteaktualisierungen zuverlässig funktionieren\n• Benachrichtigungszugriff (optional) – für Indikatoren an App-Symbolen und die Anzeige Ihrer Benachrichtigungen; diese werden nur auf dem Gerät verarbeitet\n• Geräteadministrator (optional) – nur zum Sperren des Bildschirms\n\nAlle Berechtigungen dienen ausschließlich dem Funktionsumfang der App. Die dabei verarbeiteten Daten (z.\u00A0B. Kalendereinträge, Fotos, App-Liste) verbleiben – abgesehen von den in Abschnitt 4 genannten Abfragen – auf Ihrem Gerät und werden nicht an den Entwickler übermittelt.\n\n6. Speicherung und Löschung\nAlle von der App gespeicherten Daten verbleiben lokal auf Ihrem Gerät. Sie können diese jederzeit durch Trennen einzelner Dienste in der App, durch Löschen der App-Daten in den Android-Einstellungen oder durch Deinstallation vollständig entfernen.\n\n7. Ihre Rechte\nSie haben gemäß DSGVO folgende Rechte:\n• Auskunft (Art.\u00A015)\n• Berichtigung (Art.\u00A016)\n• Löschung (Art.\u00A017)\n• Einschränkung der Verarbeitung (Art.\u00A018)\n• Datenübertragbarkeit (Art.\u00A020)\n• Widerspruch (Art.\u00A021)\n• Widerruf einer Einwilligung (Art.\u00A07 Abs.\u00A03)\n• Beschwerde bei einer Aufsichtsbehörde (Art.\u00A077), z.\u00A0B. bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen\n\nZur Ausübung Ihrer Rechte genügt eine E-Mail an die oben genannte Adresse.\n\n8. Änderungen\nDiese Datenschutzerklärung kann im Rahmen von App-Updates angepasst werden. Die jeweils aktuelle Version finden Sie in dieser Ansicht und unter https://21launcher.de/de/datenschutz.html\n\nStand: Dezember 2026</string>
+  <string name="AboutDatenschutzGoogleServices">\n? Google Maps und Google Places (Google Ireland Limited) ? nur wenn Sie Google Maps als Kartendienst w?hlen: Kartenanzeige sowie, mit eigenem API-Schl?ssel, Orts-, Adress- und Routensuche; dabei werden Standort und Suchanfragen an Google ?bermittelt und gem?? der Datenschutzerkl?rung von Google (https://policies.google.com/privacy) verarbeitet</string>
+  <string name="AboutWebsite">Website</string>
+  <string name="AboutWebsiteUrl" translatable="false">https://21launcher.de/de/</string>
   <string name="EffectDescRainbow">Die Lampen durchlaufen alle Farben mit Phasenversatz</string>
   <string name="EffectDescBreathing">Synchrones, sanftes Pulsieren der Helligkeit</string>
   <string name="EffectDescCandle">Warmes Kerzenlicht mit zufälligem Flackern</string>
@@ -2176,8 +2164,6 @@
   <string name="RemoveNoWifiConnection">Keine WLAN-Verbindung erkannt</string>
   <string name="RemoveError">Fehler beim Entfernen</string>
   <string name="PhotoDeleteRequiresAndroid11">Löschen erfordert Android 11+</string>
-  <string name="PhotoDeleteQuestionOne">Soll das Foto endgültig gelöscht werden?</string>
-  <string name="PhotoDeleteQuestionMany">Sollen #1 Fotos endgültig gelöscht werden?</string>
   <string name="DeviceAddButton">Hinzufügen</string>
   <string name="WebsiteCount">{0} Website(s)</string>
   <string name="HumidityShort">rF</string>
@@ -2326,10 +2312,8 @@
   <string name="AccessibilityHelp">Hilfe</string>
   <string name="AccessibilityHereKeyInfo">HERE API Key Info</string>
   <string name="AccessibilityHereKeyEdit">HERE API Key bearbeiten</string>
-  <string name="AccessibilityHereKeyAdd">HERE API Key hinzufügen</string>
   <string name="AccessibilityGoogleKeyInfo">Google Maps API Key Info</string>
   <string name="AccessibilityGoogleKeyEdit">Google Maps API Key bearbeiten</string>
-  <string name="AccessibilityGoogleKeyAdd">Google Maps API Key hinzufügen</string>
   <string name="AccessibilitySpotifyIdEdit">Spotify Client-ID bearbeiten</string>
   <string name="AccessibilitySpotifyIdInfo">Spotify Client-ID Info</string>
   <string name="DeviceCountOne">%1$d Gerät</string>

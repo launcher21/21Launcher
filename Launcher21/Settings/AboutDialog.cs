@@ -15,9 +15,6 @@ public sealed class AboutDialog
     private TabLayout? _tabRow1;
     private TabLayout? _tabRow2;
     private int _activeTabIndex;
-#if !WITHOUT_GOOGLE
-    private PlayBillingDonations? _donations;
-#endif
 
     public AboutDialog(Context context)
     {
@@ -25,17 +22,17 @@ public sealed class AboutDialog
         _context = context;
     }
 
-    public void ShowDialog(bool openSupportTab = false)
+    public void ShowDialog()
     {
         var popupDialog = new Dialog(_context);
         popupDialog.SetContentView(Resource.Layout.AboutDialog);
         AppLayout.SetPopUpLayout(popupDialog, PopUpDialogSize.Medium);
         popupDialog.Show();
 
-        InitializeViews(popupDialog, openSupportTab);
+        InitializeViews(popupDialog);
     }
 
-    private void InitializeViews(Dialog dialog, bool openSupportTab)
+    private void InitializeViews(Dialog dialog)
     {
         AppLayout.AppLayoutApply(dialog.FindViewById<LinearLayout>(Resource.Id.linearLayoutAbout)!);
 
@@ -64,25 +61,24 @@ public sealed class AboutDialog
             }
         }
 
-        // Tab content views (6 tabs)
+        // Tab content views (5 tabs)
         var projektView = dialog.FindViewById<ScrollView>(Resource.Id.scrollViewAboutProjekt);
         var impressumView = dialog.FindViewById<ScrollView>(Resource.Id.scrollViewAboutImpressum);
         var datenschutzView = dialog.FindViewById<ScrollView>(Resource.Id.scrollViewAboutDatenschutz);
         var berechtigungenView = dialog.FindViewById<ScrollView>(Resource.Id.scrollViewAboutBerechtigungen);
         var danksagungView = dialog.FindViewById<ScrollView>(Resource.Id.scrollViewAboutDanksagung);
-        var supportView = dialog.FindViewById<ScrollView>(Resource.Id.scrollViewAboutSupport);
 
-        _tabContentViews = [projektView!, impressumView!, datenschutzView!, berechtigungenView!, danksagungView!, supportView!];
+        _tabContentViews = [projektView!, impressumView!, datenschutzView!, berechtigungenView!, danksagungView!];
 
         // Populate Projekt tab
         if (dialog.FindViewById<TextView>(Resource.Id.textViewAboutProjekt) is { } projektText)
         {
-            string welcomeText = _context.GetString(Resource.String.WelcomeMessage);
-#if !WITHOUT_GOOGLE
-            welcomeText += " " + _context.GetString(Resource.String.WelcomeMessageGoogleHint);
-#endif
-            projektText.Text = welcomeText;
+            projektText.Text = _context.GetString(Resource.String.WelcomeMessage) + " "
+                + _context.GetString(Resource.String.WelcomeMessageGoogleHint);
         }
+
+        if (dialog.FindViewById<Button>(Resource.Id.buttonAboutWebsite) is { } websiteButton)
+            websiteButton.Click += (_, _) => OpenWebsite();
 
         if (dialog.FindViewById<TextView>(Resource.Id.textViewAboutProjektFooter) is { } footerText)
             footerText.Text = _context.GetString(Resource.String.AboutProjektFooter);
@@ -93,7 +89,7 @@ public sealed class AboutDialog
                 $"{_context.GetString(Resource.String.SafetyNoticeTitle)}\n{_context.GetString(Resource.String.SafetyNoticeText)}");
 
         if (dialog.FindViewById<TextView>(Resource.Id.textViewAboutDatenschutz) is { } datenschutzText)
-            datenschutzText.Text = string.Format(_context.GetString(Resource.String.AboutDatenschutzText), appName, GoogleServicesPrivacyText(), DonationPrivacyText());
+            datenschutzText.Text = string.Format(_context.GetString(Resource.String.AboutDatenschutzText), appName, _context.GetString(Resource.String.AboutDatenschutzGoogleServices));
 
         if (dialog.FindViewById<LinearLayout>(Resource.Id.linearLayoutAboutPermissions) is { } permContainer)
             BuildPermissionList(permContainer);
@@ -106,8 +102,6 @@ public sealed class AboutDialog
 
         if (dialog.FindViewById<Button>(Resource.Id.buttonAboutLicenses) is { } licensesButton)
             licensesButton.Click += async (_, _) => await ShowLicenseTextsAsync();
-
-        SetupSupportTab(dialog, appName);
 
         // Setup two tab rows
         _tabRow1 = dialog.FindViewById<TabLayout>(Resource.Id.tabLayoutAboutRow1);
@@ -129,7 +123,6 @@ public sealed class AboutDialog
             [
                 _context.GetString(Resource.String.AboutTabBerechtigungen),
                 _context.GetString(Resource.String.AboutTabDanksagung),
-                _context.GetString(Resource.String.AboutTabSupport),
             ];
 
             AddTabsToLayout(_tabRow1, row1Titles);
@@ -170,8 +163,6 @@ public sealed class AboutDialog
             _activeTabIndex = 0;
             ShowTab(0);
             UpdateTabVisuals();
-            if (openSupportTab)
-                _tabRow2.GetTabAt(2)?.Select();
         }
     }
 
@@ -206,7 +197,7 @@ public sealed class AboutDialog
         if (AppLayout.AppStyle is not { } style) return;
 
         int row1Selected = _activeTabIndex is >= 0 and <= 2 ? _activeTabIndex : -1;
-        int row2Selected = _activeTabIndex is >= 3 and <= 5 ? _activeTabIndex - 3 : -1;
+        int row2Selected = _activeTabIndex is >= 3 and <= 4 ? _activeTabIndex - 3 : -1;
 
         UpdateRowTabBackgrounds(_tabRow1, row1Selected, style.ColorText);
         UpdateRowTabBackgrounds(_tabRow2, row2Selected, style.ColorText);
@@ -239,7 +230,6 @@ public sealed class AboutDialog
     [
         (Resource.String.PermissionLoation,                   Resource.String.PermissionLoationMessage),
         (Resource.String.PermissionCalendar,                  Resource.String.PermissionCalendarMessage),
-        (Resource.String.PermissionNearbyWifi,                Resource.String.PermissionNearbyWifiMessage),
         (Resource.String.PermissionMediaImages,               Resource.String.PermissionMediaImagesMessage),
         (Resource.String.PermissionNotificationsCreateButton, Resource.String.PermissionNotificationsCreateMessage),
         (Resource.String.PermissionNotifications,             Resource.String.PermissionNotificationsMessage),
@@ -331,143 +321,18 @@ public sealed class AboutDialog
     private int DpToPx(int dp) =>
         (int)(dp * (_context.Resources?.DisplayMetrics?.Density ?? 1f) + 0.5f);
 
-    private string GoogleServicesPrivacyText()
+    private void OpenWebsite()
     {
-#if WITHOUT_GOOGLE
-        return string.Empty;
-#else
-        return _context.GetString(Resource.String.AboutDatenschutzGoogleServices);
-#endif
-    }
-
-    // Muss zu den in SetupSupportTab tatsächlich angebotenen Spendenwegen passen.
-    private string DonationPrivacyText()
-    {
-        var parts = new List<string>();
-#if !WITHOUT_GOOGLE
-        parts.Add(_context.GetString(Resource.String.AboutDatenschutzDonationPlay));
-#endif
-#if WITHOUT_GOOGLE || DEBUG
-        parts.Add(_context.GetString(Resource.String.AboutDatenschutzDonationPayPal));
-#endif
-        return string.Join("\n\n", parts);
-    }
-
-    private void SetupSupportTab(Dialog dialog, string appName)
-    {
-        if (dialog.FindViewById<TextView>(Resource.Id.textViewAboutSupportIntro) is { } introText)
-            introText.Text = string.Format(_context.GetString(Resource.String.AboutSupportIntro), appName);
-
-        var statusText = dialog.FindViewById<TextView>(Resource.Id.textViewAboutSupportStatus);
-        var payPalButton = dialog.FindViewById<Button>(Resource.Id.buttonAboutSupportPayPal);
-        Button?[] donateButtons =
-        [
-            dialog.FindViewById<Button>(Resource.Id.buttonAboutSupportDonate1),
-            dialog.FindViewById<Button>(Resource.Id.buttonAboutSupportDonate2),
-            dialog.FindViewById<Button>(Resource.Id.buttonAboutSupportDonate3),
-        ];
-
-        void ShowStatus(int stringRes)
+        try
         {
-            if (statusText is null) return;
-            statusText.Text = _context.GetString(stringRes);
-            statusText.Visibility = ViewStates.Visible;
+            var intent = new Intent(Intent.ActionView, Android.Net.Uri.Parse(_context.GetString(Resource.String.AboutWebsiteUrl)));
+            intent.AddFlags(ActivityFlags.NewTask);
+            _context.StartActivity(intent);
         }
-
-#if WITHOUT_GOOGLE || DEBUG
-        // PayPal-Link: im WithoutGoogle-Build der einzige Weg (Play-Store-Richtlinien gelten dort nicht),
-        // im Debug-Build zusätzlich zum Testen sichtbar. Im Play-Store-Release ausgeblendet.
-        if (payPalButton is not null)
+        catch (Exception ex)
         {
-            payPalButton.Visibility = ViewStates.Visible;
-            payPalButton.Click += (_, _) =>
-            {
-                try
-                {
-                    var intent = new Intent(Intent.ActionView, Android.Net.Uri.Parse(_context.GetString(Resource.String.AboutSupportPayPalUrl)));
-                    intent.AddFlags(ActivityFlags.NewTask);
-                    _context.StartActivity(intent);
-                }
-                catch (Exception ex)
-                {
-                    global::Launcher21.AppLog.Swallowed(ex);
-                    ShowStatus(Resource.String.AboutSupportFailed);
-                }
-            };
+            AppLog.Swallowed(ex);
         }
-#else
-        if (payPalButton is not null) payPalButton.Visibility = ViewStates.Gone;
-#endif
-
-#if !WITHOUT_GOOGLE
-        // Mit Google-Diensten: Spenden über Google Play Billing.
-        void ShowBillingHint(int stringRes)
-        {
-#if DEBUG
-            // Im Debug-Build (ohne Play-Store-Installation) ist der PayPal-Button sichtbar;
-            // Lade-/Nicht-verfügbar-Hinweise von Play Billing würden hier nur verwirren.
-            _ = stringRes;
-#else
-            ShowStatus(stringRes);
-#endif
-        }
-
-        if (_context is not Activity activity)
-        {
-            ShowBillingHint(Resource.String.AboutSupportUnavailable);
-            return;
-        }
-
-        ShowBillingHint(Resource.String.AboutSupportLoading);
-
-        var donations = new PlayBillingDonations(activity);
-        _donations = donations;
-
-        donations.ProductsLoaded += products =>
-        {
-            if (statusText is not null) statusText.Visibility = ViewStates.Gone;
-
-            string format = _context.GetString(Resource.String.AboutSupportDonateFormat);
-            for (int i = 0; i < donateButtons.Length; i++)
-            {
-                if (donateButtons[i] is not { } button) continue;
-
-                string productId = i < PlayBillingDonations.ProductIds.Length ? PlayBillingDonations.ProductIds[i] : string.Empty;
-                var product = products.FirstOrDefault(p => p.ProductId == productId);
-                if (string.IsNullOrEmpty(product.ProductId))
-                {
-                    button.Visibility = ViewStates.Gone;
-                    continue;
-                }
-
-                button.Text = string.Format(format, product.Price);
-                button.Visibility = ViewStates.Visible;
-                button.Click += (_, _) =>
-                {
-                    if (!donations.Donate(productId))
-                        ShowBillingHint(Resource.String.AboutSupportUnavailable);
-                };
-            }
-        };
-
-        donations.Unavailable += () =>
-        {
-            foreach (var button in donateButtons)
-                if (button is not null) button.Visibility = ViewStates.Gone;
-            ShowBillingHint(Resource.String.AboutSupportUnavailable);
-        };
-        donations.DonationCompleted += () => ShowStatus(Resource.String.AboutSupportThanks);
-        donations.DonationPending += () => ShowStatus(Resource.String.AboutSupportPending);
-        donations.DonationFailed += () => ShowStatus(Resource.String.AboutSupportFailed);
-
-        dialog.DismissEvent += (_, _) =>
-        {
-            _donations?.Dispose();
-            _donations = null;
-        };
-
-        donations.Connect();
-#endif
     }
 
     private static readonly string[] LicenseAssets =
@@ -547,7 +412,6 @@ public sealed class AboutDialog
                 "Bump Technologies",
                 "BSD, MIT, Apache License 2.0",
                 "https://github.com/bumptech/glide"),
-#if !WITHOUT_GOOGLE
             new(
                 "Google Maps Android Utility Library",
                 "Google",
@@ -563,7 +427,6 @@ public sealed class AboutDialog
                 "Google",
                 _context.GetString(Resource.String.AboutGoogleMapsTerms),
                 "https://developers.google.com/maps/documentation/places/android-sdk"),
-#endif
             new(
                 "Google Material Components",
                 "Google",

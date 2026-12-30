@@ -58,8 +58,7 @@ public class LocalizationResourcesTests
     {
         var french = Load("fr");
         string google = french["AboutDatenschutzGoogleServices"].Value;
-        string donations = french["AboutDatenschutzDonationPlay"].Value + " " + french["AboutDatenschutzDonationPayPal"].Value;
-        string privacy = string.Format(french["AboutDatenschutzText"].Value, "21Launcher", google, donations);
+        string privacy = string.Format(french["AboutDatenschutzText"].Value, "21Launcher", google);
         string safety = french["SafetyNoticeText"].Value;
         string notice = string.Format(french["AboutImpressumText"].Value, "21Launcher", safety);
 
@@ -67,11 +66,9 @@ public class LocalizationResourcesTests
         Assert.Contains("Politique de confidentialité", privacy);
         Assert.Contains("21Launcher", privacy);
         Assert.Contains(google, privacy);
-        Assert.Contains(donations, privacy);
         Assert.Contains("Mentions légales", notice);
         Assert.Contains("21Launcher", notice);
         Assert.Contains("https://policies.google.com/privacy", google);
-        Assert.Contains("https://www.paypal.com/fr/legalhub/privacy-full", donations);
     }
 
     [Theory]
@@ -96,8 +93,7 @@ public class LocalizationResourcesTests
     {
         var dutch = Load("nl");
         string google = dutch["AboutDatenschutzGoogleServices"].Value;
-        string donations = dutch["AboutDatenschutzDonationPlay"].Value + " " + dutch["AboutDatenschutzDonationPayPal"].Value;
-        string privacy = string.Format(dutch["AboutDatenschutzText"].Value, "21Launcher", google, donations);
+        string privacy = string.Format(dutch["AboutDatenschutzText"].Value, "21Launcher", google);
         string safety = dutch["SafetyNoticeText"].Value;
         string notice = string.Format(dutch["AboutImpressumText"].Value, "21Launcher", safety);
 
@@ -105,11 +101,9 @@ public class LocalizationResourcesTests
         Assert.Contains("Privacyverklaring", privacy);
         Assert.Contains("21Launcher", privacy);
         Assert.Contains(google, privacy);
-        Assert.Contains(donations, privacy);
         Assert.Contains("Colofon", notice);
         Assert.Contains("21Launcher", notice);
         Assert.Contains("https://policies.google.com/privacy", google);
-        Assert.Contains("https://www.paypal.com/nl/legalhub/privacy-full", donations);
     }
 
     [Theory]

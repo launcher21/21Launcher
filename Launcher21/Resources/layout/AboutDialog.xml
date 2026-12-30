@@ -119,6 +119,21 @@
                     android:textStyle="italic"
                     android:layout_marginTop="24dp"
                     android:gravity="center"/>
+                <!-- Eigener Container: verhindert, dass der Button per layout_weight Restplatz füllt -->
+                <LinearLayout
+                    android:orientation="vertical"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp">
+                    <Button
+                        android:id="@+id/buttonAboutWebsite"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:minHeight="0dp"
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
+                        android:text="@string/AboutWebsite"/>
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
         <!-- Tab 1: Impressum -->
@@ -240,79 +255,6 @@
                     android:orientation="vertical"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
-            </LinearLayout>
-        </ScrollView>
-        <!-- Tab 5: Unterstützen -->
-        <ScrollView
-            android:id="@+id/scrollViewAboutSupport"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="true"
-            android:visibility="gone">
-            <LinearLayout
-                android:orientation="vertical"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="16dp">
-                <TextView
-                    android:id="@+id/textViewAboutSupportIntro"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@android:color/white"
-                    android:lineSpacingMultiplier="1.3"
-                    android:layout_marginBottom="16dp"/>
-                <!-- Eigener Container: verhindert, dass die Buttons per layout_weight den Restplatz der ScrollView füllen -->
-                <LinearLayout
-                    android:orientation="vertical"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-                    <Button
-                        android:id="@+id/buttonAboutSupportDonate1"
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:minHeight="0dp"
-                        android:paddingTop="0dp"
-                        android:paddingBottom="0dp"
-                        android:layout_marginTop="8dp"
-                        android:visibility="gone"/>
-                    <Button
-                        android:id="@+id/buttonAboutSupportDonate2"
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:minHeight="0dp"
-                        android:paddingTop="0dp"
-                        android:paddingBottom="0dp"
-                        android:layout_marginTop="8dp"
-                        android:visibility="gone"/>
-                    <Button
-                        android:id="@+id/buttonAboutSupportDonate3"
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:minHeight="0dp"
-                        android:paddingTop="0dp"
-                        android:paddingBottom="0dp"
-                        android:layout_marginTop="8dp"
-                        android:visibility="gone"/>
-                    <Button
-                        android:id="@+id/buttonAboutSupportPayPal"
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:minHeight="0dp"
-                        android:paddingTop="0dp"
-                        android:paddingBottom="0dp"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/AboutSupportPayPal"
-                        android:visibility="gone"/>
-                </LinearLayout>
-                <TextView
-                    android:id="@+id/textViewAboutSupportStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@android:color/white"
-                    android:lineSpacingMultiplier="1.3"
-                    android:gravity="center"
-                    android:layout_marginTop="16dp"
-                    android:visibility="gone"/>
             </LinearLayout>
         </ScrollView>
     </FrameLayout>
