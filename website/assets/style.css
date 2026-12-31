@@ -60,7 +60,7 @@ h2 { font-size: 2rem; text-align: center; margin-bottom: 12px; }
 .chip { background: var(--card); padding: 10px 18px; border-radius: 999px; font-weight: 600; }
 
 .gallery {
-    --shot-height: 400px;
+    --shot-height: 560px;
     display: flex; gap: 20px; overflow-x: auto; padding: 8px 4px 16px;
     scroll-snap-type: x mandatory;
 }
@@ -70,13 +70,13 @@ h2 { font-size: 2rem; text-align: center; margin-bottom: 12px; }
 @supports not selector(::-webkit-scrollbar) {
     .gallery { scrollbar-width: thin; scrollbar-color: #333a48 transparent; }
 }
-.gallery figure { flex: 0 0 auto; width: calc(var(--shot-height) * 9 / 19.5); scroll-snap-align: center; text-align: center; }
+.gallery figure { flex: 0 0 auto; width: calc(var(--shot-height) * 9 / 21); scroll-snap-align: center; text-align: center; }
 .gallery img {
-    width: 100%; aspect-ratio: 9 / 19.5; object-fit: cover;
+    width: 100%; aspect-ratio: 9 / 21; object-fit: cover;
     border-radius: 24px; border: 6px solid #2a2f3a; background: var(--card);
 }
 .gallery figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
-.gallery.wide { margin-top: 24px; }
+.gallery.wide { --shot-height: 400px; margin-top: 24px; }
 .gallery.wide figure { width: min(calc(var(--shot-height) * 1.6), 85vw); }
 .gallery.wide img { aspect-ratio: 16 / 10; border-radius: 16px; }
 
