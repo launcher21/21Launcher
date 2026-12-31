@@ -211,6 +211,32 @@ internal static class GraphicFunctions
     }
 
     /// <summary>
+    /// Returns the logo with weak colors lightened or darkened for the given background (see <see cref="Helpers.LogoContrast"/>),
+    /// or the unchanged bitmap if it is readable already.
+    /// </summary>
+    public static Bitmap AdjustLogoContrast(Bitmap bitmap, int background)
+    {
+        try
+        {
+            if (!bitmap.HasAlpha) return bitmap;
+
+            int width = bitmap.Width;
+            int height = bitmap.Height;
+            var pixels = new int[width * height];
+            bitmap.GetPixels(pixels, 0, width, 0, 0, width, height);
+
+            return Helpers.LogoContrast.Adjust(pixels, width, height, background)
+                ? Bitmap.CreateBitmap(pixels, width, height, Bitmap.Config.Argb8888!) ?? bitmap
+                : bitmap;
+        }
+        catch (Exception exSwallowed)
+        {
+            global::Launcher21.AppLog.Swallowed(exSwallowed);
+            return bitmap;
+        }
+    }
+
+    /// <summary>
     /// Sanitizes a filename by removing invalid characters.
     /// </summary>
     public static string GetSaveFileName(string fileName)

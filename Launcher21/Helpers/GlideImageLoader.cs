@@ -44,8 +44,9 @@ internal static class GlideImageLoader
     /// Loads a remote image into an <see cref="ImageView"/> using Glide.
     /// targetWidth/targetHeight limit the decoded size (capped to <see cref="MaxDecodeEdge"/>);
     /// without them Glide sizes the bitmap to the view dimensions.
+    /// With logoBackground, weak logo colors are adjusted to that color (see <see cref="LogoContrast"/>).
     /// </summary>
-    public static void LoadImage(ImageView? view, string? url, int targetWidth = 0, int targetHeight = 0, int fallbackResId = 0, bool preferRgb565 = false)
+    public static void LoadImage(ImageView? view, string? url, int targetWidth = 0, int targetHeight = 0, int fallbackResId = 0, bool preferRgb565 = false, int? logoBackground = null)
     {
         if (view is null) return;
 
@@ -78,6 +79,9 @@ internal static class GlideImageLoader
 
             if (preferRgb565)
                 request = request.Apply(new RequestOptions().Format(Bumptech.Glide.Load.DecodeFormat.PreferRgb565));
+
+            if (logoBackground is { } background)
+                request = request.Apply(new RequestOptions().Transform(new LogoContrastTransformation(background)));
 
             request
                 .Transition(DrawableTransitionOptions.WithCrossFade())
@@ -124,6 +128,26 @@ internal static class GlideImageLoader
             request.Apply(options).Into(view);
         }
         catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+    }
+
+    /// <summary>Fits the logo into the target size and adjusts its colors to the background.</summary>
+    private sealed class LogoContrastTransformation(int background) : Bumptech.Glide.Load.Resource.Bitmap.BitmapTransformation
+    {
+        private readonly string _key = $"launcher21.LogoContrast.1:{background:X8}";
+
+        protected override Android.Graphics.Bitmap Transform(Bumptech.Glide.Load.Engine.BitmapRecycle.IBitmapPool pool,
+            Android.Graphics.Bitmap toTransform, int outWidth, int outHeight)
+        {
+            var fitted = Bumptech.Glide.Load.Resource.Bitmap.TransformationUtils.FitCenter(pool, toTransform, outWidth, outHeight) ?? toTransform;
+            return global::Launcher21.GraphicFunctions.AdjustLogoContrast(fitted, background);
+        }
+
+        public override void UpdateDiskCacheKey(Java.Security.MessageDigest messageDigest) =>
+            messageDigest.Update(System.Text.Encoding.UTF8.GetBytes(_key));
+
+        public override bool Equals(Java.Lang.Object? obj) => obj is LogoContrastTransformation other && other._key == _key;
+
+        public override int GetHashCode() => background;
     }
 
     private sealed class FailureListener(Action onFailed) : Java.Lang.Object, IRequestListener

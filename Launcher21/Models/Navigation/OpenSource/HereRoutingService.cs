@@ -267,7 +267,7 @@ private static string GetCurrentLanguage()
                 return null;
             return new DepartureTime
             {
-                text = dt.ToLocalTime().ToString("HH:mm"),
+                text = dt.ToLocalTime().ToString("t"),
                 time_zone = TimeZoneInfo.Local.Id,
                 value = (int)dt.ToUniversalTime()
                     .Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds
@@ -281,7 +281,7 @@ private static string GetCurrentLanguage()
                 return null;
             return new ArrivalTime
             {
-                text = dt.ToLocalTime().ToString("HH:mm"),
+                text = dt.ToLocalTime().ToString("t"),
                 time_zone = TimeZoneInfo.Local.Id,
                 value = (int)dt.ToUniversalTime()
                     .Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds

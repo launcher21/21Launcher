@@ -182,10 +182,13 @@ namespace Launcher21.Models.Devices
         /// <summary>
         /// Creates bthomesensor components for all objects the device has reported so far.
         /// Objects are only known after the device has sent data, so this polls for a short time.
+        /// With <paramref name="completeOnly"/> it asks once and leaves devices alone that already have sensors.
         /// </summary>
-        private static async Task AddBluDeviceSensorsAsync(HttpClient client, string networkAddress, string btAddr, int deviceId, CancellationToken token)
+        private static async Task AddBluDeviceSensorsAsync(HttpClient client, string networkAddress, string btAddr, int deviceId, CancellationToken token,
+            bool completeOnly = false)
         {
-            for (int attempt = 0; attempt < 10 && !token.IsCancellationRequested; attempt++)
+            int attempts = completeOnly ? 1 : 10;
+            for (int attempt = 0; attempt < attempts && !token.IsCancellationRequested; attempt++)
             {
                 try
                 {
@@ -196,6 +199,10 @@ namespace Launcher21.Models.Devices
                         && res.TryGetProperty("objects", out var objects)
                         && objects.GetArrayLength() > 0)
                     {
+                        if (completeOnly && objects.EnumerateArray().Any(o =>
+                            o.TryGetProperty("component", out var c) && c.ValueKind == JsonValueKind.String))
+                            return;
+
                         foreach (var obj in objects.EnumerateArray())
                         {
                             bool assigned = obj.TryGetProperty("component", out var comp) && comp.ValueKind == JsonValueKind.String;
@@ -212,7 +219,8 @@ namespace Launcher21.Models.Devices
                 catch (OperationCanceledException) { return; }
                 catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
 
-                await Task.Delay(3000, token);
+                if (attempt < attempts - 1)
+                    await Task.Delay(3000, token);
             }
         }
     }

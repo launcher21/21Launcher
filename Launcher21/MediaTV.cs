@@ -12,11 +12,6 @@ using System.Drawing;
 namespace Launcher21
 {
     /// <summary>
-    /// Request data for video fullscreen mode changes.
-    /// </summary>
-    public sealed record VideoFullScreenRequestData(bool FullScreen, bool RotateToLandscape);
-
-    /// <summary>
     /// Fragment for TV and video playback with media player integration.
     /// </summary>
     public sealed class MediaTV : AndroidX.Fragment.App.Fragment
@@ -24,14 +19,11 @@ namespace Launcher21
         private const int DataRefreshIntervalSeconds = 30;
         private const int ActionButtonFadeDurationMs = 500;
         private const int PlayerResizeDelayMs = 1500;
-        private const int FullScreenTransitionDelayMs = 500;
+        private const int FullScreenSettleDelayMs = 600;
         private const int StationSwitchDebounceMs = 300; // Prevent rapid station switches
         private const int InitTimeoutSeconds = 15; // Safety timeout for stuck _isInitializing
         private const int StreamConnectionTimeoutMs = 15000; // Safety timeout for stuck/geo-blocked streams
         
-        public event EventHandler<VideoFullScreenRequestData>? VideoFullScreenRequest;
-        public event EventHandler<double>? DisableViewPager;
-
         private readonly ModuleParentPageInfo _parentPage;
         private readonly AppLayout.AppModuleFrameStyle _viewFrameStyle;
         private readonly bool _favoritesPrefered;
@@ -57,7 +49,10 @@ namespace Launcher21
         private bool _isInitializing;
         private bool _isInitialized;
         private bool _isDisposed;
+        private bool _layoutPending;
         private CancellationTokenSource? _videoDownload;
+        private VideoFullScreenView? _fullScreenView;
+        private MainActivity? _fullScreenHost;
 
         private Java.Lang.Runnable? _pendingPlayerRunnable;
         private Java.Lang.Runnable? _pendingPlayerResizeRunnable;
@@ -163,6 +158,8 @@ namespace Launcher21
             // fragment is about to be re-shown by ViewPager2 (OffscreenPageLimit=3).
             try
             {
+                ExitFullScreen();
+
                 if (_view is { } currentView)
                 {
                     var playerView = currentView.FindViewById<AndroidX.Media3.UI.PlayerView>(Resource.Id.videoViewTV);
@@ -233,6 +230,8 @@ namespace Launcher21
         {
             try
             {
+                ExitFullScreen();
+
                 // Unsubscribe from view observer
                 if (_view?.ViewTreeObserver is not null)
                 {
@@ -241,6 +240,7 @@ namespace Launcher21
 
                 // Unsubscribe from player events
                 MPlayer.StatusChanged -= PlayerStatusChanged;
+                MPlayer.ControllerConnected -= PlayerControllerConnected;
 
                 // Unsubscribe from all button events
                 UnsubscribeButtonEvents();
@@ -409,6 +409,8 @@ namespace Launcher21
         {
             MPlayer.StatusChanged -= PlayerStatusChanged;
             MPlayer.StatusChanged += PlayerStatusChanged;
+            MPlayer.ControllerConnected -= PlayerControllerConnected;
+            MPlayer.ControllerConnected += PlayerControllerConnected;
 
             if (_view is null) return;
 
@@ -452,6 +454,11 @@ namespace Launcher21
         private void FABPreviousClickedEvent(object? sender, EventArgs args) => PlayPreviousStation();
         private void FABNextClickedEvent(object? sender, EventArgs args) => PlayNextStation();
         private void MediaPlayerStopEvent(object? sender, EventArgs args) => MediaPlayerStop();
+
+        private void PlayerControllerConnected(object? sender, EventArgs args)
+        {
+            if (!_isDisposed && _isPlaying) AttachPlayer();
+        }
 
         private void PlayerStatusChanged(object? sender, MPlayerStatus state)
         {
@@ -596,7 +603,8 @@ namespace Launcher21
             {
                 if (_isPlayerFullScreen)
                 {
-                    SetLayoutForFullScreen();
+                    // The page is covered by the fullscreen view - catch up when it is closed
+                    _layoutPending = true;
                 }
                 else
                 {
@@ -709,7 +717,7 @@ namespace Launcher21
             var fabAction = _view?.FindViewById<FloatingActionButton>(Resource.Id.fabActionTV);
             if (fabAction is not null)
             {
-                fabAction.Visibility = (!_favoritesPrefered && !_isPlayerFullScreen) 
+                fabAction.Visibility = !_favoritesPrefered 
                     ? ViewStates.Visible 
                     : ViewStates.Gone;
             }
@@ -756,136 +764,6 @@ namespace Launcher21
                 // On error, ensure player is hidden
                 SetPlayerVisible(false);
             }
-        }
-
-        private void SetLayoutForFullScreen()
-        {
-            if (_view is null || Activity is null || _isDisposed) return;
-
-            Activity.RunOnUiThread(() =>
-            {
-                if (_isDisposed || _view is null) return;
-
-                try
-                {
-                    var mainView = _view.FindViewById<ConstraintLayout>(Resource.Id.constraintLayoutMediaTV);
-                    var tvView = _view.FindViewById<ConstraintLayout>(Resource.Id.constraintLayoutLayoutTVVideoView);
-                    var stationView = _view.FindViewById<CoordinatorLayout>(Resource.Id.coordinatorLayoutBottomSheetContainerTV);
-
-                    if (mainView is null || tvView is null || stationView is null) return;
-
-                    var layoutParams = new ConstraintLayout.LayoutParams(tvView.LayoutParameters!);
-
-                    if (_isPlayerFullScreen)
-                    {
-                        ConfigureFullscreenMode(mainView, tvView, stationView, layoutParams);
-                    }
-                    else
-                    {
-                        ConfigureNormalMode(mainView, tvView, stationView, layoutParams);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogError("SetLayoutForFullScreen", ex);
-                }
-            });
-        }
-
-        private void ConfigureFullscreenMode(ConstraintLayout mainView, ConstraintLayout tvView,
-            CoordinatorLayout stationView, ConstraintLayout.LayoutParams layoutParams)
-        {
-            AppLayout.VideoShowingFullScreen = true;
-
-            stationView.Visibility = ViewStates.Gone;
-            SetViewVisibility<FloatingActionButton>(Resource.Id.fabActionTV, ViewStates.Gone);
-
-            var playerLayout = _view?.FindViewById<View>(Resource.Id.videoViewTV);
-            if (playerLayout is not null)
-            {
-                playerLayout.SetBackgroundColor(Android.Graphics.Color.Black);
-            }
-
-            layoutParams.TopToTop = mainView.Id;
-            layoutParams.LeftToLeft = mainView.Id;
-            layoutParams.RightToRight = mainView.Id;
-            layoutParams.BottomToBottom = mainView.Id;
-            layoutParams.TopMargin = 0;
-            layoutParams.BottomMargin = 0;
-            layoutParams.LeftMargin = 0;
-            layoutParams.RightMargin = 0;
-            layoutParams.Height = ViewGroup.LayoutParams.MatchParent;
-            layoutParams.Width = ViewGroup.LayoutParams.MatchParent;
-
-            tvView.BringToFront();
-            tvView.LayoutParameters = layoutParams;
-            tvView.RequestLayout();
-
-            bool rotateToLandscape = _settings?.Get("MediaTVRotateToLandscape", true) ?? true;
-            VideoFullScreenRequest?.Invoke(this, new VideoFullScreenRequestData(true, rotateToLandscape));
-        }
-
-        private void ConfigureNormalMode(ConstraintLayout mainView, ConstraintLayout tvView,
-            CoordinatorLayout stationView, ConstraintLayout.LayoutParams layoutParams)
-        {
-            bool rotateToLandscape = _settings?.Get("MediaTVRotateToLandscape", true) ?? true;
-            VideoFullScreenRequest?.Invoke(this, new VideoFullScreenRequestData(false, rotateToLandscape));
-
-            var moduleLayout = new ModuleLayout();
-            var viewInnerMargin = moduleLayout.GetModuleMargins(_parentPage.PageStyle, _parentPage.PageModuleNum);
-
-            stationView.Visibility = ViewStates.Visible;
-            SetViewVisibility<FloatingActionButton>(Resource.Id.fabActionTV, ViewStates.Visible);
-
-            var playerLayout = _view?.FindViewById<View>(Resource.Id.videoViewTV);
-            if (playerLayout is not null)
-            {
-                playerLayout.SetBackgroundColor(Android.Graphics.Color.Transparent);
-            }
-
-            SetLayout();
-
-            if (AppLayout.AppSize!.Orientation == Android.Content.Res.Orientation.Landscape)
-            {
-                layoutParams.TopToTop = mainView.Id;
-                layoutParams.LeftToLeft = mainView.Id;
-                layoutParams.RightToRight = ConstraintLayout.LayoutParams.Unset;
-                layoutParams.RightToLeft = stationView.Id;
-                layoutParams.BottomToBottom = mainView.Id;
-                layoutParams.TopMargin = viewInnerMargin.Top;
-                layoutParams.BottomMargin = viewInnerMargin.Bottom;
-                layoutParams.LeftMargin = viewInnerMargin.Left;
-                layoutParams.RightMargin = viewInnerMargin.Right / 2;
-                layoutParams.Height = 0;
-                layoutParams.Width = 0;
-            }
-            else
-            {
-                layoutParams.TopToTop = mainView.Id;
-                layoutParams.LeftToLeft = mainView.Id;
-                layoutParams.RightToRight = mainView.Id;
-                layoutParams.BottomToBottom = ConstraintLayout.LayoutParams.Unset;
-                layoutParams.BottomToTop = stationView.Id;
-                layoutParams.TopMargin = viewInnerMargin.Top;
-                layoutParams.BottomMargin = viewInnerMargin.Bottom / 2;
-                layoutParams.LeftMargin = viewInnerMargin.Left;
-                layoutParams.RightMargin = viewInnerMargin.Right;
-                layoutParams.Height = 0;
-                layoutParams.Width = 0;
-            }
-
-            tvView.BringToFront();
-            tvView.LayoutParameters = layoutParams;
-            tvView.RequestLayout();
-
-            _mainHandler?.PostDelayed(() =>
-            {
-                if (!_isDisposed)
-                {
-                    AppLayout.VideoShowingFullScreen = false;
-                    SetLayout();
-                }
-            }, FullScreenTransitionDelayMs);
         }
 
         private void DragHandleTouch(object? sender, View.TouchEventArgs args)
@@ -969,44 +847,108 @@ namespace Launcher21
         {
             try
             {
-                bool switched = false;
-
-                if (toNormalAnyway)
+                if (_isPlayerFullScreen)
                 {
-                    if (_isPlayerFullScreen) switched = true;
-                    _isPlayerFullScreen = false;
-                    DisableViewPager?.Invoke(this, 0);
-                    SetLayoutForFullScreen();
-                }
-                else if (_isVisibleToUser)
-                {
-                    bool canGoFullscreen = !_isPlayerFullScreen && 
-                                         MPlayer.PlayingSource is MediaCategory.TV or MediaCategory.Video &&
-                                         MPlayer.PlayerCurrentStatus == MediaPlayerStatus.playing;
-
-                    if (canGoFullscreen)
-                    {
-                        if (!_isPlayerFullScreen) switched = true;
-                        _isPlayerFullScreen = true;
-                        DisableViewPager?.Invoke(this, -1);
-                        SetLayoutForFullScreen();
-                    }
-                    else
-                    {
-                        if (_isPlayerFullScreen) switched = true;
-                        _isPlayerFullScreen = false;
-                        DisableViewPager?.Invoke(this, 0);
-                        SetLayoutForFullScreen();
-                    }
+                    if (!toNormalAnyway && !_isVisibleToUser) return false;
+                    ExitFullScreen();
+                    return true;
                 }
 
-                return switched;
+                bool canGoFullscreen = !toNormalAnyway && _isVisibleToUser &&
+                                       MPlayer.PlayingSource is MediaCategory.TV or MediaCategory.Video &&
+                                       MPlayer.PlayerCurrentStatus == MediaPlayerStatus.playing;
+
+                return canGoFullscreen && EnterFullScreen();
             }
             catch (Exception ex)
             {
                 LogError("SwitchFullScreen", ex);
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Shows the video in a view on top of the whole window. The launcher below keeps its orientation
+        /// and layout, so entering and leaving fullscreen needs no screen rotation.
+        /// </summary>
+        private bool EnterFullScreen()
+        {
+            if (_view is null || Activity is not MainActivity host || host.Window?.DecorView is not ViewGroup decorView)
+                return false;
+
+            bool rotateToLandscape = _settings?.Get("MediaTVRotateToLandscape", true) ?? true;
+            var fullScreenView = new VideoFullScreenView(host, rotateToLandscape);
+            if (fullScreenView.PlayerView is not { } playerView) return false;
+
+            playerView.SetFullscreenButtonState(true);
+            playerView.SetFullscreenButtonClickListener(new FullscreenClickListener(this));
+
+            _fullScreenView = fullScreenView;
+            _fullScreenHost = host;
+            _isPlayerFullScreen = true;
+
+            decorView.AddView(fullScreenView, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
+            host.SetVideoFullScreen(true);
+            AttachPlayer();
+            return true;
+        }
+
+        private void ExitFullScreen()
+        {
+            if (!_isPlayerFullScreen) return;
+
+            var fullScreenView = _fullScreenView;
+            var host = _fullScreenHost;
+            _fullScreenView = null;
+            _fullScreenHost = null;
+            _isPlayerFullScreen = false;
+
+            try
+            {
+                var inlineView = _view?.FindViewById<PlayerView>(Resource.Id.videoViewTV);
+                if (inlineView is not null)
+                {
+                    bool isMediaPlaying = MPlayer.PlayingSource is MediaCategory.TV or MediaCategory.Video &&
+                                          MPlayer.PlayerCurrentStatus != MediaPlayerStatus.stopped;
+                    if (isMediaPlaying && !_isDisposed) AttachPlayer();
+                    inlineView.SetFullscreenButtonState(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogError("ExitFullScreen", ex);
+            }
+
+            fullScreenView?.Close();
+            host?.SetVideoFullScreen(false, fullScreenView?.IsRotated ?? false);
+
+            if (_layoutPending)
+            {
+                // Layout updates are blocked until the window has settled after fullscreen
+                _mainHandler?.PostDelayed(() =>
+                {
+                    if (_isDisposed || _isPlayerFullScreen || !_layoutPending) return;
+                    _layoutPending = false;
+                    SetLayout();
+                }, FullScreenSettleDelayMs);
+            }
+        }
+
+        /// <summary>
+        /// Connects the current controller with the visible player view (fullscreen or page). The new view is
+        /// attached before the other one is detached, so that the player can swap the surface directly.
+        /// </summary>
+        private void AttachPlayer()
+        {
+            var inlineView = _view?.FindViewById<PlayerView>(Resource.Id.videoViewTV);
+            var target = _fullScreenView?.PlayerView ?? inlineView;
+            if (target is null) return;
+
+            target.Player = MPlayer.PlayerController;
+            target.ResizeMode = AspectRatioFrameLayout.ResizeModeFit;
+
+            if (_fullScreenView is not null && inlineView is not null) inlineView.Player = null;
         }
 
         private void PlayPreviousStation()
@@ -1240,8 +1182,7 @@ namespace Launcher21
                 var playerView = _view.FindViewById<PlayerView>(Resource.Id.videoViewTV);
                 if (playerView is null) return false;
 
-                playerView.Player = MPlayer.PlayerController;
-                playerView.ResizeMode = AspectRatioFrameLayout.ResizeModeFit;
+                AttachPlayer();
 
                 // Update UI immediately for responsive feedback
                 _dataAdapter?.SetPlayingStation(station.ID);
@@ -1564,7 +1505,13 @@ namespace Launcher21
             {
                 try
                 {
-                    parent.SwitchFullScreen();
+                    // Also called when only the button state is updated from code
+                    if (isFullScreen == parent._isPlayerFullScreen) return;
+
+                    parent.SwitchFullScreen(toNormalAnyway: !isFullScreen);
+
+                    if (isFullScreen && !parent._isPlayerFullScreen)
+                        parent._view?.FindViewById<PlayerView>(Resource.Id.videoViewTV)?.SetFullscreenButtonState(false);
                 }
                 catch (Exception ex)
                 {
@@ -1670,7 +1617,7 @@ namespace Launcher21
             {
                 if (_isPlayerFullScreen)
                 {
-                    SwitchFullScreen();
+                    SwitchFullScreen(toNormalAnyway: true);
                     return true;
                 }
                 return false;
@@ -1695,10 +1642,7 @@ namespace Launcher21
                 bool isMediaPlaying = MPlayer.PlayingSource is MediaCategory.TV or MediaCategory.Video &&
                                       MPlayer.PlayerCurrentStatus != MediaPlayerStatus.stopped;
 
-                if (isMediaPlaying && playerView.Player != MPlayer.PlayerController)
-                {
-                    playerView.Player = MPlayer.PlayerController;
-                }
+                if (isMediaPlaying) AttachPlayer();
 
                 _mainHandler?.PostDelayed(() =>
                 {
@@ -1813,13 +1757,7 @@ namespace Launcher21
                             if (isMediaPlaying)
                             {
                                 
-                                // Attach player view
-                                var playerView = _view.FindViewById<PlayerView>(Resource.Id.videoViewTV);
-                                if (playerView is not null && playerView.Player != MPlayer.PlayerController)
-                                {
-                                    playerView.Player = MPlayer.PlayerController;
-                                    playerView.ResizeMode = AspectRatioFrameLayout.ResizeModeFit;
-                                }
+                                AttachPlayer();
                                 
                                 // Show player
                                 SetPlayerVisible(true);

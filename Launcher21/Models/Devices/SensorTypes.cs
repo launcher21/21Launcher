@@ -281,7 +281,7 @@ namespace Launcher21.Models.Devices
             string rel = age.TotalMinutes < 1 ? ctx.GetString(Resource.String.LastEventJustNow)
                 : age.TotalHours < 1 ? ctx.GetString(Resource.String.LastEventMinutes, (int)age.TotalMinutes)
                 : age.TotalDays < 1 ? ctx.GetString(Resource.String.LastEventHours, (int)age.TotalHours)
-                : t.ToString("dd.MM. HH:mm", CultureInfo.CurrentCulture);
+                : $"{t.ToString("dd.MM.", CultureInfo.CurrentCulture)} {t.ToString("t", CultureInfo.CurrentCulture)}";
             return string.IsNullOrEmpty(text) ? rel : $"{text} · {rel}";
         }
 

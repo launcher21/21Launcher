@@ -311,7 +311,7 @@
         // ? NEW: Default sensor flag - only one sensor per device should be true
         public bool IsDefaultSensor { get; set; } = false;
         
-        // ? NEW: Warning configuration for numeric sensors
+        // Warning configuration for numeric sensors (temperatures always in °C, see SensorThresholdUnits)
         public float? WarningMinValue { get; set; }
         public float? WarningMaxValue { get; set; }
         
@@ -349,7 +349,7 @@
                 // Numeric sensor warning check
                 if (NumericValue is double rawValue)
                 {
-                    float numValue = (float)rawValue;
+                    float numValue = SensorThresholdUnits.ToThresholdUnit(rawValue, Type, Unit);
                     // For InputAnalog sensors with voltage-based AnalogTypes, convert percentage to voltage
                     // because the user enters warning thresholds in voltage but Value is a percentage (0-100)
                     float compareValue = numValue;
@@ -408,7 +408,8 @@
                 if (float.TryParse(Value, System.Globalization.NumberStyles.Float,
                     System.Globalization.CultureInfo.InvariantCulture, out float numValue))
                 {
-                    // Same InputAnalog conversion as IsWarningActive
+                    // Same unit and InputAnalog conversion as IsWarningActive
+                    numValue = SensorThresholdUnits.ToThresholdUnit(numValue, Type, Unit);
                     float compareValue = numValue;
                     if (Type == "InputAnalog" && AnalogType is not (AnalogInputType.Voltage0to5VPercent
                         or AnalogInputType.Voltage0to15VPercent or AnalogInputType.Voltage0to30VPercent
@@ -613,6 +614,15 @@
         }
         
         public DeviceGroup DeviceGroup { get; set; } = DeviceGroup.None;
+
+        /// <summary>Room of the sensor's own tile: null = same as the device, empty = no room.</summary>
+        public string? TileGroupName { get; set; }
+
+        // User-defined positions of the sensor's own tile; null = next to its device
+        public int? TileSortPosition { get; set; }
+        public int? TileFavoriteSortPosition { get; set; }
+        public int? TileRoomSortPosition { get; set; }
+        public int? TileRoomFavoriteSortPosition { get; set; }
         
         /// <summary>
         /// Checks if this sensor type is a binary sensor (on/off, open/closed, etc.)
@@ -678,7 +688,7 @@
     }
 
     /// <summary>
-    /// Helper class for default sensor warning values
+    /// Helper class for default sensor warning values (temperatures in °C)
     /// </summary>
     public static class SensorWarningDefaults
     {

@@ -191,7 +191,7 @@ public partial class MainActivity
     {
         try
         {
-            if (AppLayout.AppStyle?.SystembarsHide == true)
+            if (_videoFullScreenActive || AppLayout.AppStyle?.SystembarsHide == true)
             {
                 HideSystemBars();
             }

@@ -771,6 +771,9 @@ namespace Launcher21
         {
             try
             {
+                // Also called by receivers without a running activity; switching the 24-hour setting sends ACTION_TIME_CHANGED.
+                Launcher21.Helpers.ClockFormat.Apply(DateFormat.Is24HourFormat(context));
+
                 var next = AlarmSchedule.Earliest(DateTime.Now, LoadSettings(context).ActiveAlarms);
                 if (next is null)
                 {
@@ -778,7 +781,7 @@ namespace Launcher21
                 }
 
                 var (nextAlarmNum, nextTime) = next.Value;
-                string timeStr = $"{nextTime.Hour:00}:{nextTime.Minute:00}";
+                string timeStr = nextTime.ToString("t");
 
                 var title = context.Resources?.GetString(Resource.String.ApplicationName) ?? "Alarm";
                 var message = context.Resources?.GetString(

@@ -797,7 +797,8 @@ namespace Launcher21
                             if (_cachedProgressSeconds2 is not null) _cachedProgressSeconds2.Progress = now.Second;
                             // Only set text when it changed: every SetText on an autoSize TextView
                             // re-runs the auto-size search and allocates native Paint/StaticLayout objects.
-                            SetTextIfChanged(_cachedTextTime,        now.Hour.ToString("00"));
+                            bool is24Hour = Android.Text.Format.DateFormat.Is24HourFormat(myView.Context);
+                            SetTextIfChanged(_cachedTextTime,        now.ToString(is24Hour ? "HH" : "%h"));
                             SetTextIfChanged(_cachedTextMinute,      now.Minute.ToString("00"));
                             SetTextIfChanged(_cachedTextOnlyDate,    now.ToShortDateString());
                             SetTextIfChanged(_cachedTextOnlyDateDay, GetDateWeekDay(now));

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.media3.ui.PlayerView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/videoViewFullScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:focusable="false"
+    android:background="@android:color/black"
+    app:surface_type="texture_view"
+    app:show_buffering="when_playing"
+    app:show_subtitle_button="true"
+    app:show_rewind_button="false"
+    app:show_fastforward_button="false"
+    app:show_timeout="5000"
+    app:resize_mode="fit" />

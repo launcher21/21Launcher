@@ -10,7 +10,6 @@ namespace Launcher21;
 
 public class PageContainer : AndroidX.Fragment.App.Fragment
 {
-    public event EventHandler<VideoFullScreenRequestData>? VideoFullScreenRequest;
     public event EventHandler<int>? JumpToWeather;
     public event EventHandler<DateTime>? JumpToCalendar;
     public event EventHandler<string>? JumpToAppsWithNotifications;
@@ -726,8 +725,6 @@ public class PageContainer : AndroidX.Fragment.App.Fragment
 
                 for (int i = myMediaModules.Count - 1; i >= 0; i--)
                 {
-                    try { myMediaModules[i].VideoFullScreenRequest -= VideoFullScreenRequest; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-                    try { myMediaModules[i].DisableViewPager -= DisableViewPager; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
                     ChildFragmentManager.BeginTransaction()
                     .Remove(myMediaModules[i])
                     .CommitAllowingStateLoss();
@@ -807,10 +804,6 @@ public class PageContainer : AndroidX.Fragment.App.Fragment
                         .Replace(GetNextContainerId(moduleItemNumber), myMediaModules[myMediaModules.Count - 1], $"ModuleMedia{moduleNum}")
                         .Commit();
 
-                        try { myMediaModule.VideoFullScreenRequest -= VideoFullScreenRequest; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-                        try { myMediaModule.VideoFullScreenRequest += VideoFullScreenRequest; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-                        try { myMediaModule.DisableViewPager -= DisableViewPager; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-                        try { myMediaModule.DisableViewPager += DisableViewPager; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
 
                         break;
                     case "navigation":

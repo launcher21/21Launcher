@@ -22,7 +22,7 @@ public partial class MainActivity
 
             SettingDoRotate = AppLayout.storageUserSettings.Get("DoRotate", true);
             SettingHomeToHome = AppLayout.storageUserSettings.Get("HomeToHome", false);
-            SettingHomeOnInactivity = AppLayout.storageUserSettings.Get("HomeOnInactivity", false);
+            SettingHomeOnInactivity = AppLayout.storageUserSettings.Get("HomeOnInactivity", true);
             SettingKeepScreenOn = AppLayout.storageUserSettings.Get("KeepScreenOn", false);
             SettingKeepScreenOnFrom = AppLayout.storageUserSettings.Get("KeepScreenOnFrom", 0);
             SettingKeepScreenOnTo = AppLayout.storageUserSettings.Get("KeepScreenOnTo", 0);

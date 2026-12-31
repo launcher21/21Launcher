@@ -283,7 +283,7 @@ namespace Launcher21.Models.Devices
                 _dataManager.StartDataLoad();
             }
             
-            if (_album.ItemCount > 0)
+            if (_album.ItemCount > 0 && !_isDragging)
             {
                 UpdateDisplayList();
                 _lastDataSet.Clear();
@@ -299,6 +299,12 @@ namespace Launcher21.Models.Devices
             {
                 try
                 {
+                    if (_isDragging && success)
+                    {
+                        _loadFinishedDuringDrag = true;
+                        return;
+                    }
+
                     if (!success)
                     {
                         _fastRefreshPending = false;
@@ -365,6 +371,14 @@ namespace Launcher21.Models.Devices
                              _pendingManualUpdates.Remove(changedItemId);
                              skipDeviceUpdate = true;
                          }
+                     }
+
+                     // Rebinding tiles during a drag makes them jump -> refresh after the drop
+                     if (_isDragging)
+                     {
+                         _updatePendingAfterDrag = true;
+                         DataUpdated?.Invoke(this, true);
+                         return;
                      }
 
                      // Optimize: Update parent device AND any virtual sensors derived from it
@@ -554,7 +568,8 @@ namespace Launcher21.Models.Devices
             {
                 try
                 {
-                    _dataManager.ForceRebindVisibleItems(refreshLayout: true);
+                    if (_isDragging) _updatePendingAfterDrag = true;
+                    else _dataManager.ForceRebindVisibleItems(refreshLayout: true);
                     DataUpdated?.Invoke(this, true);
                 }
                 catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
@@ -3787,8 +3802,11 @@ namespace Launcher21.Models.Devices
                 : GetPositionMainValue(device) is { } positionValue ? positionValue
                 : buttonCount == 0 ? GetSelectedMainSensor(device)?.DisplayValue is { Length: > 0 } selected ? selected : device.DisplaySensorValue
                 : GetSensorToExcludeFromBadges(device)?.DisplayValue;
+            // Sensors that have not reported anything yet must not look like a working tile without value
+            bool sensorWithoutValue = string.IsNullOrEmpty(mainValue) && buttonCount == 0 && !isCamera
+                && SensorTypes.FromDeviceType(device.Type) is not null && DeviceCategoryNames.IsBatteryPowered(device);
             // Unconfirmed state: full "unknown" text as main value (badges show the short "?")
-            if (!string.IsNullOrEmpty(mainValue) && (device.IsStateUnknown
+            if (sensorWithoutValue || !string.IsNullOrEmpty(mainValue) && (device.IsStateUnknown
                 || mainValue == Android.App.Application.Context.GetString(Resource.String.SensorStateUnknownShort)))
                 mainValue = Android.App.Application.Context.GetString(Resource.String.SensorStateUnknown);
             bool hasValue = !string.IsNullOrEmpty(mainValue);
@@ -4132,8 +4150,9 @@ namespace Launcher21.Models.Devices
         /// </summary>
         internal static int GetTemperatureSensorIcon(SensorItem? sensor, string? fallbackValue)
         {
-            if (sensor?.NumericValue is not double temp)
+            if (sensor?.NumericValue is not double reading)
                 return GetDynamicSensorIcon("Temperature", fallbackValue);
+            float temp = SensorThresholdUnits.ToThresholdUnit(reading, sensor.Type, sensor.Unit);
             float? min = sensor.WarningMinValue ?? SensorWarningDefaults.GetDefaultMinValue(sensor.Type);
             float? max = sensor.WarningMaxValue ?? SensorWarningDefaults.GetDefaultMaxValue(sensor.Type);
             if (min is null && max is null)
@@ -4811,133 +4830,154 @@ namespace Launcher21.Models.Devices
             return devices;
         }
 
-        public void OnLongClick(int position) => _isDragging = true;
+        public void OnLongClick(int position)
+        {
+            _isDragging = true;
+            _dragStartOrder = GetDisplayOrder();
+        }
+
         public void OnItemDismiss(int position)
         {
             if (GetDevice(position) is { } device) _album.HideItem(_album.GetItems().IndexOf(device));
         }
         
-        public void OnItemMove(int fromPosition, int toPosition) 
+        private bool _isDragging;
+        private bool _updatePendingAfterDrag;
+        private bool _loadFinishedDuringDrag;
+        private List<string> _dragStartOrder = [];
+
+        private List<string> GetDisplayOrder() =>
+            [.. _displayItems.Select(x => x switch { DeviceItem d => d.ID, GroupItem g => g.ID, _ => string.Empty })];
+
+        /// <summary>True if the devices are shown below group headers a device can be assigned to by dropping it.</summary>
+        private bool ShowsDeviceGroups => !IsRoomList && _displayItems.Exists(x => x is GroupItem);
+
+        // Matches GroupItem.ID; empty for devices without a header
+        private string GetSectionKey(DeviceItem device)
         {
-             if (fromPosition < 0 || toPosition < 0 || fromPosition >= _displayItems.Count || toPosition >= _displayItems.Count) return;
-
-             var fromObj = _displayItems[fromPosition];
-             var toObj = _displayItems[toPosition];
-
-             if (fromObj is GroupItem fromGroup && toObj is GroupItem toGroup)
-             {
-                 if (!string.IsNullOrEmpty(fromGroup.Category) || !string.IsNullOrEmpty(toGroup.Category)) return;
-                 _displayItems[fromPosition] = toGroup;
-                 _displayItems[toPosition] = fromGroup;
-                 NotifyItemMoved(fromPosition, toPosition);
-                 bool movingDown = fromPosition < toPosition;
-                 _album.MoveGroup(fromGroup.Group, toGroup.Group, movingDown);
-                 return;
-             }
-
-             if (fromObj is not DeviceItem fromDevice || toObj is not DeviceItem toDevice) return;
-             if (fromDevice.Group != toDevice.Group || fromDevice.CustomGroupName != toDevice.CustomGroupName)
-             {
-                 _pendingDrop = new PendingGroupDrop(fromDevice, toDevice.Group, toDevice.CustomGroupName, toDevice);
-                 return;
-             }
-             _pendingDrop = null;
-
-             // Remove/insert semantics to match NotifyItemMoved (a swap breaks non-adjacent grid moves)
-             _displayItems.RemoveAt(fromPosition);
-             _displayItems.Insert(toPosition, fromDevice);
-             NotifyItemMoved(fromPosition, toPosition);
-
-             var albumItems = _album.GetItems(); 
-             int fromIdx = albumItems.FindIndex(x => x.ID == fromDevice.ID);
-             int toIdx = albumItems.FindIndex(x => x.ID == toDevice.ID);
-             if (fromIdx >= 0 && toIdx >= 0 && fromIdx != toIdx)
-             {
-                 // Saving is deferred to the end of the drag
-                 _album.MoveItem(fromIdx, toIdx, save: false);
-                 _dragOrderChanged = true;
-             }
+            if (!_displayItems.Exists(x => x is GroupItem)) return string.Empty;
+            if (IsRoomList) return (device.Category ?? string.Empty).ToLowerInvariant();
+            if (!string.IsNullOrEmpty(device.CustomGroupName)) return $"CustomGroup_{device.CustomGroupName}";
+            return device.Group == DeviceGroup.None ? string.Empty : $"Group_{device.Group}";
         }
 
-        private bool _isDragging;
-        private bool _dragOrderChanged;
-        private bool _updatePendingAfterDrag;
+        public bool CanMove(int fromPosition, int toPosition)
+        {
+            if ((uint)fromPosition >= (uint)_displayItems.Count || (uint)toPosition >= (uint)_displayItems.Count) return false;
+            return (_displayItems[fromPosition], _displayItems[toPosition]) switch
+            {
+                (GroupItem from, GroupItem to) => string.IsNullOrEmpty(from.Category) && string.IsNullOrEmpty(to.Category),
+                (DeviceItem from, DeviceItem to) => GetSectionKey(from) == GetSectionKey(to),
+                _ => false
+            };
+        }
+
+        // Only the displayed order changes during the drag; OnDragFinished transfers it to the album
+        public void OnItemMove(int fromPosition, int toPosition)
+        {
+            if (!CanMove(fromPosition, toPosition)) return;
+
+            // Remove/insert semantics to match NotifyItemMoved (a swap breaks non-adjacent moves)
+            var item = _displayItems[fromPosition];
+            _displayItems.RemoveAt(fromPosition);
+            _displayItems.Insert(toPosition, item);
+            NotifyItemMoved(fromPosition, toPosition);
+        }
 
         public void OnItemMoved(int fromPosition, int toPosition) { }
 
-        private sealed record PendingGroupDrop(DeviceItem Device, DeviceGroup Group, string? CustomGroupName, DeviceItem? TargetDevice, bool InsertAfter = false);
-        private PendingGroupDrop? _pendingDrop;
+        private sealed record TileDrop(DeviceItem Device, DeviceGroup Group, string? CustomGroupName, DeviceItem? TargetDevice, bool InsertAfter, bool GroupChanged);
 
-        public void OnDragHover(int fromPosition, int toPosition)
+        private static View? FindTileAt(RecyclerView recyclerView, float x, float y)
         {
-            if ((uint)fromPosition >= (uint)_displayItems.Count || (uint)toPosition >= (uint)_displayItems.Count) return;
-            if (_displayItems[fromPosition] is not DeviceItem device || _displayItems[toPosition] is not GroupItem header) return;
-            if (!string.IsNullOrEmpty(header.Category)) { _pendingDrop = null; return; }
-
-            if (device.Group == header.Group && device.CustomGroupName == header.CustomGroupName)
+            for (int i = 0; i < recyclerView.ChildCount; i++)
             {
-                _pendingDrop = null;
-                return;
+                var child = recyclerView.GetChildAt(i);
+                if (child is null) continue;
+                var margins = child.LayoutParameters as ViewGroup.MarginLayoutParams;
+                if (x >= child.Left - (margins?.LeftMargin ?? 0) && x < child.Right + (margins?.RightMargin ?? 0)
+                    && y >= child.Top - (margins?.TopMargin ?? 0) && y < child.Bottom + (margins?.BottomMargin ?? 0))
+                    return child;
             }
-            _pendingDrop = new PendingGroupDrop(device, header.Group, header.CustomGroupName, null);
+            return null;
         }
 
-        // Dropping onto a free grid cell (e.g. the empty slot at the end of a group's last row):
-        // the device is placed behind the nearest device to the left in the same row.
-        private void ResolveEmptySlotDrop(RecyclerView recyclerView, RecyclerView.ViewHolder draggedHolder, float x, float y)
+        /// <summary>
+        /// Resolves a drop that sorting alone cannot handle: onto a tile or header of another group, or onto a free
+        /// grid cell (behind the nearest device to the left in the same row). Only the final position counts.
+        /// </summary>
+        private TileDrop? FindDrop(RecyclerView recyclerView, RecyclerView.ViewHolder draggedHolder, float x, float y)
         {
-            if (_pendingDrop is not null) return;
-
             int dragPos = draggedHolder.BindingAdapterPosition;
-            if ((uint)dragPos >= (uint)_displayItems.Count || _displayItems[dragPos] is not DeviceItem dragged) return;
+            if ((uint)dragPos >= (uint)_displayItems.Count || _displayItems[dragPos] is not DeviceItem dragged) return null;
 
-            var under = recyclerView.FindChildViewUnder(x, y);
-            if (under is not null && under != draggedHolder.ItemView) return;
+            bool canChangeGroup = ShowsDeviceGroups;
+            string section = GetSectionKey(dragged);
 
-            DeviceItem? bestDevice = null;
+            if (FindTileAt(recyclerView, x, y) is { } under)
+            {
+                int pos = recyclerView.GetChildAdapterPosition(under);
+                if (!canChangeGroup || pos == dragPos || (uint)pos >= (uint)_displayItems.Count) return null;
+                return _displayItems[pos] switch
+                {
+                    GroupItem header when header.ID != section => new TileDrop(dragged, header.Group, header.CustomGroupName, null, true, true),
+                    DeviceItem target when GetSectionKey(target) != section => new TileDrop(dragged, target.Group, target.CustomGroupName, target, false, true),
+                    _ => null
+                };
+            }
+
+            int bestPos = -1;
             int bestRight = int.MinValue;
             for (int i = 0; i < recyclerView.ChildCount; i++)
             {
                 var child = recyclerView.GetChildAt(i);
-                if (child is null || child == draggedHolder.ItemView) continue;
+                if (child is null || child == draggedHolder.ItemView || child.Right <= bestRight) continue;
+                if (y < child.Top || y > child.Bottom || x < child.Right) continue;
 
                 int pos = recyclerView.GetChildAdapterPosition(child);
-                if ((uint)pos >= (uint)_displayItems.Count || _displayItems[pos] is not DeviceItem candidate) continue;
-
-                if (y < child.Top || y > child.Bottom || x < child.Right) continue;
-                if (child.Right > bestRight)
-                {
-                    bestRight = child.Right;
-                    bestDevice = candidate;
-                }
+                if ((uint)pos >= (uint)_displayItems.Count || _displayItems[pos] is not DeviceItem) continue;
+                bestRight = child.Right;
+                bestPos = pos;
             }
 
-            if (bestDevice is null || bestDevice.ID == dragged.ID) return;
-            _pendingDrop = new PendingGroupDrop(dragged, bestDevice.Group, bestDevice.CustomGroupName, bestDevice, true);
+            if (bestPos < 0 || _displayItems[bestPos] is not DeviceItem best) return null;
+            bool groupChanged = GetSectionKey(best) != section;
+            if (groupChanged ? !canChangeGroup : bestPos == dragPos - 1) return null;
+            return new TileDrop(dragged, best.Group, best.CustomGroupName, best, true, groupChanged);
         }
 
         public void OnDragFinished(RecyclerView recyclerView, RecyclerView.ViewHolder draggedHolder, float x, float y)
         {
+            if (!_isDragging) return;
             _isDragging = false;
-            if (_dragOrderChanged)
+
+            try
             {
-                _dragOrderChanged = false;
-                _album.CommitSortOrder();
+                var drop = FindDrop(recyclerView, draggedHolder, x, y);
+                bool orderChanged = !GetDisplayOrder().SequenceEqual(_dragStartOrder);
+
+                if (orderChanged || drop is not null)
+                {
+                    _album.ApplyTileOrder(GetSectionKey, [.. _displayItems.OfType<DeviceItem>().Select(d => d.ID)],
+                        ShowsDeviceGroups ? [.. _displayItems.OfType<GroupItem>().Select(g => g.ID)] : null);
+                    // The tiles of an expanded group follow their header only after a rebuild
+                    _updatePendingAfterDrag |= drop is not null || draggedHolder is DeviceGroupViewHolder;
+                }
+                if (drop is not null) ApplyDrop(drop, draggedHolder.ItemView);
             }
-            if (_updatePendingAfterDrag)
-            {
-                _updatePendingAfterDrag = false;
-                recyclerView.Post(UpdateView);
-            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
 
-            ResolveEmptySlotDrop(recyclerView, draggedHolder, x, y);
+            bool updatePending = _updatePendingAfterDrag;
+            bool loadFinished = _loadFinishedDuringDrag;
+            _updatePendingAfterDrag = false;
+            _loadFinishedDuringDrag = false;
+            if (updatePending) recyclerView.Post(UpdateView);
+            if (loadFinished) OnDataLoadFinished(this, true);
+        }
 
-            var drop = _pendingDrop;
-            _pendingDrop = null;
-            if (drop is null) return;
-
+        private void ApplyDrop(TileDrop drop, View droppedView)
+        {
             // Hide the tile so it does not animate back to its old position before the rebuild
-            var droppedView = draggedHolder.ItemView;
             droppedView.Animate()?.Cancel();
             droppedView.Alpha = 0f;
             droppedView.PostDelayed(() =>
@@ -4946,32 +4986,37 @@ namespace Launcher21.Models.Devices
                 droppedView.Animate()?.Alpha(1f)?.SetDuration(200)?.Start();
             }, 150);
 
-            try
+            string id = drop.Device.ID;
+            if (drop.GroupChanged)
             {
-                var device = drop.Device;
-                device.Group = drop.Group;
-                device.CustomGroupName = drop.CustomGroupName;
-                if (device.ID.Contains('_'))
-                    DataPoolDevices.SetVirtualSensorGroup(device.ID, drop.Group);
-
-                var albumItems = _album.GetItems();
-                int fromIdx = albumItems.FindIndex(x => x.ID == device.ID);
-                int toIdx = drop.TargetDevice is not null
-                    ? albumItems.FindIndex(x => x.ID == drop.TargetDevice.ID)
-                    : albumItems.FindLastIndex(x => x.ID != device.ID && x.Group == drop.Group && x.CustomGroupName == drop.CustomGroupName);
-                if (fromIdx >= 0 && toIdx >= 0 && fromIdx != toIdx)
+                // The displayed object may have been replaced by a reload during the drag
+                foreach (var device in new[] { drop.Device, _album.GetItems().Find(d => d.ID == id), DataPoolDevices.GetDevice(id) })
                 {
-                    if (drop.InsertAfter && drop.TargetDevice is not null && fromIdx > toIdx) toIdx++;
-                    _album.MoveItem(fromIdx, toIdx);
+                    if (device is null) continue;
+                    device.Group = drop.Group;
+                    device.CustomGroupName = drop.CustomGroupName;
                 }
-
-                if (drop.Group != DeviceGroup.None || !string.IsNullOrEmpty(drop.CustomGroupName))
-                    _settings.Put(GetGroupExpandedKey(drop.Group, drop.CustomGroupName), true);
-
-                _ = DataPoolDevices.ForceSave();
-                DataPoolDevices.NotifyItemsBulkUpdated();
+                if (id.Contains('_'))
+                    DataPoolDevices.SetVirtualSensorGroup(id, drop.Group, drop.CustomGroupName);
             }
-            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+
+            var albumItems = _album.GetItems();
+            int fromIdx = albumItems.FindIndex(d => d.ID == id);
+            int toIdx = drop.TargetDevice is not null
+                ? albumItems.FindIndex(d => d.ID == drop.TargetDevice.ID)
+                : albumItems.FindLastIndex(d => d.ID != id && d.Group == drop.Group && d.CustomGroupName == drop.CustomGroupName);
+            if (fromIdx >= 0 && toIdx >= 0)
+            {
+                if (drop.InsertAfter && fromIdx > toIdx) toIdx++;
+                _album.MoveItem(fromIdx, toIdx);
+            }
+
+            if (!drop.GroupChanged) return;
+            if (drop.Group != DeviceGroup.None || !string.IsNullOrEmpty(drop.CustomGroupName))
+                _settings.Put(GetGroupExpandedKey(drop.Group, drop.CustomGroupName), true);
+
+            _ = DataPoolDevices.ForceSave();
+            DataPoolDevices.NotifyItemsBulkUpdated();
         }
 
         public int GetSortOrder() => _album.SortOrder;

@@ -154,6 +154,17 @@ namespace Launcher21
             return Math.Clamp(scale, ShadowMinScale, 1f);
         }
 
+        /// <summary>
+        /// Opaque color behind the content of a tile. Background photos are represented by the background color.
+        /// </summary>
+        public static int GetTileBackgroundColor()
+        {
+            if (AppStyle is null) return AG.Color.Black.ToArgb();
+            AG.Color page = AppStyle.ColorBackground;
+            return AndroidX.Core.Graphics.ColorUtils.CompositeColors(
+                AppStyle.CardColorBackground.ToArgb(), AG.Color.Argb(255, page.R, page.G, page.B).ToArgb());
+        }
+
         // The neo shadows are drawn underneath the (possibly translucent) background,
         // so they must fade with the card opacity, otherwise the card looks opaque.
         private static AG.Color WithAlpha(AG.Color color, byte alpha) =>

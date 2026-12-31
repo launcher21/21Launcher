@@ -281,6 +281,8 @@ namespace Launcher21.Models.Devices
             {
                 foreach (var d in _devices.Where(d => string.Equals(d.CustomGroupName, oldName, StringComparison.OrdinalIgnoreCase)))
                     d.CustomGroupName = trimmed;
+                foreach (var s in _devices.SelectMany(d => d.Sensors ?? []).Where(s => string.Equals(s.TileGroupName, oldName, StringComparison.OrdinalIgnoreCase)))
+                    s.TileGroupName = trimmed;
                 _saveRequired = true;
             }
             NotifyCustomGroupsChanged();
@@ -1085,6 +1087,7 @@ namespace Launcher21.Models.Devices
                 var old = previous.Sensors?.FirstOrDefault(o => o is not null && o.Id == s.Id && o.Type == s.Type);
                 if (old is null || old.IsUnknown) continue;
                 s.Value = old.Value;
+                if (UnitsService.IsTemperatureUnit(old.Unit)) s.Unit = old.Unit;
                 s.LastUpdated = old.LastUpdated;
                 s.IsUnknown = false;
             }
@@ -1360,6 +1363,20 @@ namespace Launcher21.Models.Devices
         private static string NormalizeMac(string? mac) =>
             string.IsNullOrEmpty(mac) ? string.Empty : new string(mac.Where(Uri.IsHexDigit).ToArray()).ToUpperInvariant();
 
+        /// <summary>
+        /// True for a battery-powered sensor that is only listed by the Shelly Cloud account or a gateway, but without
+        /// any sensor data (removed, spare or out of range). It gets no tile until a later search finds its sensors.
+        /// </summary>
+        private static bool IsNewShellySensorWithoutData(DeviceItem item)
+        {
+            if (item.SourceType is not (DeviceSourceType.ShellyCloud or DeviceSourceType.ShellyBluetooth)
+                || item.Category != DeviceCategoryNames.Sensor || !DeviceCategoryNames.IsBatteryPowered(item)
+                || item.Sensors is { Count: > 0 })
+                return false;
+            lock (_lockObject)
+                return GetDeviceInfo(item.Identifier) is null && !_devices.Exists(d => d.Identifier == item.Identifier);
+        }
+
         private static void AddDeviceItem(DeviceItem deviceItem)
         {
             lock (_lockObject)
@@ -1395,6 +1412,9 @@ namespace Launcher21.Models.Devices
                         NotifyItemUpdated(higher.ID);
                     return;
                 }
+
+                if (IsNewShellySensorWithoutData(deviceItem))
+                    return;
 
                 if (RemoveLowerPriorityDuplicates(deviceItem))
                     NotifyItemsBulkUpdated();
@@ -1759,7 +1779,7 @@ namespace Launcher21.Models.Devices
             }
         }
 
-        public static void SetVirtualSensorGroup(string virtualDeviceId, DeviceGroup newGroup)
+        public static void SetVirtualSensorGroup(string virtualDeviceId, DeviceGroup newGroup, string? customGroupName)
         {
             if (string.IsNullOrEmpty(virtualDeviceId)) return;
 
@@ -1784,9 +1804,10 @@ namespace Launcher21.Models.Devices
                     if (parentDevice != null && parentDevice.Sensors != null)
                     {
                         var sensor = parentDevice.Sensors.Find(s => s.Id == sensorId && s.Type == sensorType);
-                        if (sensor != null && sensor.DeviceGroup != newGroup)
+                        if (sensor != null)
                         {
                             sensor.DeviceGroup = newGroup;
+                            sensor.TileGroupName = customGroupName ?? string.Empty;
                             _saveRequired = true;
                         }
                     }
@@ -2348,6 +2369,17 @@ namespace Launcher21.Models.Devices
                         else if (favoritesMode) device.FavoriteSortPosition = i;
                         else device.SortPosition = i;
                     }
+                    else if (TryGetParentAndSensorInfo(id, out string parentId, out string sensorType, out int sensorId)
+                        && _devices.Find(x => x.ID == parentId)?.Sensors?.Find(s => s.Id == sensorId && s.Type == sensorType) is { } sensor)
+                    {
+                        if (roomMode)
+                        {
+                            if (favoritesMode) sensor.TileRoomFavoriteSortPosition = i;
+                            else sensor.TileRoomSortPosition = i;
+                        }
+                        else if (favoritesMode) sensor.TileFavoriteSortPosition = i;
+                        else sensor.TileSortPosition = i;
+                    }
                 }
                 _saveRequired = true;
             }
@@ -2489,7 +2521,11 @@ namespace Launcher21.Models.Devices
                                         continue;
                                     }
 
-                                    var virtualGroup = sensor.DeviceGroup != DeviceGroup.None ? sensor.DeviceGroup : device.Group;
+                                    // A room that no longer exists falls back to the room of the device
+                                    string? virtualRoom = sensor.TileGroupName == string.Empty
+                                        || _customGroups.Contains(sensor.TileGroupName ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+                                        ? sensor.TileGroupName : device.CustomGroupName;
+                                    if (string.IsNullOrEmpty(virtualRoom)) virtualRoom = null;
 
                                     var virtualDevice = new DeviceItem(
                                         identifier: virtualId,
@@ -2498,9 +2534,9 @@ namespace Launcher21.Models.Devices
                                         macAddress: device.MACAddress,
                                         label: sensorName,
                                         category: virtualCategory,
-                                        sortPosition: device.SortPosition,
+                                        sortPosition: sensor.TileSortPosition ?? device.SortPosition,
                                         favorite: device.Favorite, 
-                                        favoriteSortPosition: device.FavoriteSortPosition,
+                                        favoriteSortPosition: sensor.TileFavoriteSortPosition ?? device.FavoriteSortPosition,
                                         favoriteButtonShow: false, // Virtual devices cannot be favorited independently (yet)
                                         calls: 0,
                                         hide: false,
@@ -2514,7 +2550,10 @@ namespace Launcher21.Models.Devices
                                     virtualDevice.SourceType = device.SourceType;
                                     virtualDevice.ShellyModelType = device.ShellyModelType;
                                     virtualDevice.ApplyMainSensor(sensor);
-                                    virtualDevice.Group = virtualGroup;
+                                    virtualDevice.Group = virtualRoom is null ? DeviceGroup.None : DeviceGroup.Other;
+                                    virtualDevice.CustomGroupName = virtualRoom;
+                                    virtualDevice.RoomSortPosition = sensor.TileRoomSortPosition ?? device.RoomSortPosition;
+                                    virtualDevice.RoomFavoriteSortPosition = sensor.TileRoomFavoriteSortPosition ?? device.RoomFavoriteSortPosition;
                                     virtualDevice.IsOnline = device.IsOnline;
                                     
                                     // ? FIX: Add the original sensor to the virtual device's Sensors list

@@ -31,6 +31,8 @@ public partial class MainActivity
             // that occurs during startup is also captured in the log file.
             Launcher21.Helpers.CrashLogger.Install(this);
 
+            TryExecute(() => Launcher21.Helpers.ClockFormat.Apply(Android.Text.Format.DateFormat.Is24HourFormat(this)), "ClockFormat.Apply");
+
             // Suppress AutofillManager log spam for the entire window.
             // The manifest-level android:importantForAutofill on <application> is ignored
             // by the framework at runtime; the flag must be set on the actual DecorView.
@@ -56,10 +58,6 @@ public partial class MainActivity
                 }
             }
             catch (System.Exception) { }
-
-            // Initialize fullscreen orientation tracking
-            fullScreenOriginalOrientation = ScreenOrientation.Unspecified;
-            fullScreenOriginalAppOrientation = Android.Content.Res.Orientation.Undefined;
 
             // Initialize Platform
             TryExecute(() => Platform.Init(this, savedInstanceState), "Platform.Init");
@@ -201,23 +199,7 @@ public partial class MainActivity
             mySensorManager?.UnregisterListener(this);
 
             // Exit fullscreen on all pages when app goes to background
-            if (AppLayout.VideoShowingFullScreen && myPageContainers is not null)
-            {
-                foreach (PageContainerInfo myContainer in myPageContainers)
-                {
-                    try
-                    {
-                        myContainer.Container.MediaExitFullScreen();
-                    }
-                    catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-                }
-
-                // Reset orientation tracking to prevent restore on resume
-                fullScreenOriginalOrientation = ScreenOrientation.Unspecified;
-                fullScreenOriginalAppOrientation = Android.Content.Res.Orientation.Undefined;
-
-                AppLayout.VideoShowingFullScreen = false;
-            }
+            if (_videoFullScreenActive) ExitVideoFullScreen();
 
             // Drop Glide's bitmap cache while we are in the background.
             Launcher21.Helpers.GlideImageLoader.ClearMemoryCaches();
@@ -274,6 +256,7 @@ public partial class MainActivity
         {
             base.OnResume();
             Launcher21.Helpers.CrashLogger.Heartbeat("MainActivity.OnResume");
+            Launcher21.Helpers.ClockFormat.Apply(Android.Text.Format.DateFormat.Is24HourFormat(this));
 
             if (_turnOffScreenAfterDeviceAdminSettings)
             {
@@ -308,20 +291,6 @@ public partial class MainActivity
             
             // ? Reset last active time for next check
             _appLastActiveTime = DateTime.Now;
-
-            // Restore orientation if coming back from fullscreen.
-            // Always release to Unspecified so the system/sensor takes over -
-            // using the saved value risks perpetual portrait-lock if it captured
-            // the intermediate Portrait value from a prior RestoreOrientationWithDelay.
-            if (fullScreenOriginalOrientation != ScreenOrientation.Unspecified)
-            {
-                try
-                {
-                    ConfigureScreenOrientation();
-                    fullScreenOriginalOrientation = ScreenOrientation.Unspecified;
-                }
-                catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-            }
 
             AppLayout.UserLastAction = DateTime.Now;
 
@@ -592,68 +561,78 @@ public partial class MainActivity
             TimersStartStop(false);
             base.OnConfigurationChanged(newConfig);
 
-            if (!AppLayout.VideoShowingFullScreen)
-            {
-                bool isHandled = false;
-
-                AppLayout.UserLastAction = DateTime.Now;
-
-                int height = 0;
-                int width = 0;
-
-                if (Build.VERSION.SdkInt >= BuildVersionCodes.R)
-                {
-                    if (Platform.CurrentActivity?.Window?.WindowManager?.CurrentWindowMetrics is not { } metrics)
-                        return;
-
-                    height = metrics.Bounds.Height();
-                    width = metrics.Bounds.Width();
-                }
-                else
-                {
-                    var display = Platform.CurrentActivity?.WindowManager?.DefaultDisplay;
-                    var displayMetrics = new Android.Util.DisplayMetrics();
-                    display?.GetRealMetrics(displayMetrics);
-                    height = displayMetrics?.HeightPixels ?? 0;
-                    width = displayMetrics?.WidthPixels ?? 0;
-                }
-
-                if (height == 0 || width == 0)
-                    return;
-
-                Android.Content.Res.Orientation orientation = height > width 
-                    ? Android.Content.Res.Orientation.Portrait 
-                    : Android.Content.Res.Orientation.Landscape;
-
-                if (AppLayout.AppSize is not null && orientation == AppLayout.AppSize.Orientation
-                    && height == AppLayout.AppSize.Height 
-                    && width == AppLayout.AppSize.Width)
-                {
-                    var uiModeFlags = newConfig.UiMode & UiMode.NightMask;
-                    
-                    isHandled = (uiModeFlags, AppLayout.AppModeCurrent) switch
-                    {
-                        (UiMode.NightNo, AppLayout.AppModeValue.dark) => SwitchModeAndReturn(AppLayout.AppModeValue.light),
-                        (UiMode.NightYes, AppLayout.AppModeValue.light) => SwitchModeAndReturn(AppLayout.AppModeValue.dark),
-                        _ => false
-                    };
-                }
-                else
-                {
-                    SoftRestart(currentViewPagerPage);
-                    isHandled = true;
-                }
-                
-                if (!isHandled)
-                {
-                    SetAppLayoutSmooth(true);
-                }
-            }
+            if (AppLayout.VideoShowingFullScreen)
+                _configurationChangeSuppressed = true;
+            else
+                HandleConfigurationChanged(newConfig);
         }
         catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         finally
         {
             TimersStartStop(true);
+        }
+    }
+
+    /// <summary>
+    /// Rebuilds or refreshes the layout for a new configuration.
+    /// </summary>
+    /// <param name="newConfig">The new configuration.</param>
+    /// <param name="onlyIfChanged">True to do nothing if window size and light/dark mode are unchanged.</param>
+    private void HandleConfigurationChanged(Configuration newConfig, bool onlyIfChanged = false)
+    {
+        bool isHandled = false;
+
+        AppLayout.UserLastAction = DateTime.Now;
+
+        int height = 0;
+        int width = 0;
+
+        if (Build.VERSION.SdkInt >= BuildVersionCodes.R)
+        {
+            if (Platform.CurrentActivity?.Window?.WindowManager?.CurrentWindowMetrics is not { } metrics)
+                return;
+
+            height = metrics.Bounds.Height();
+            width = metrics.Bounds.Width();
+        }
+        else
+        {
+            var display = Platform.CurrentActivity?.WindowManager?.DefaultDisplay;
+            var displayMetrics = new Android.Util.DisplayMetrics();
+            display?.GetRealMetrics(displayMetrics);
+            height = displayMetrics?.HeightPixels ?? 0;
+            width = displayMetrics?.WidthPixels ?? 0;
+        }
+
+        if (height == 0 || width == 0)
+            return;
+
+        Android.Content.Res.Orientation orientation = height > width 
+            ? Android.Content.Res.Orientation.Portrait 
+            : Android.Content.Res.Orientation.Landscape;
+
+        if (AppLayout.AppSize is not null && orientation == AppLayout.AppSize.Orientation
+            && height == AppLayout.AppSize.Height 
+            && width == AppLayout.AppSize.Width)
+        {
+            var uiModeFlags = newConfig.UiMode & UiMode.NightMask;
+            
+            isHandled = (uiModeFlags, AppLayout.AppModeCurrent) switch
+            {
+                (UiMode.NightNo, AppLayout.AppModeValue.dark) => SwitchModeAndReturn(AppLayout.AppModeValue.light),
+                (UiMode.NightYes, AppLayout.AppModeValue.light) => SwitchModeAndReturn(AppLayout.AppModeValue.dark),
+                _ => false
+            };
+        }
+        else
+        {
+            SoftRestart(currentViewPagerPage);
+            isHandled = true;
+        }
+        
+        if (!isHandled && !onlyIfChanged)
+        {
+            SetAppLayoutSmooth(true);
         }
     }
 
@@ -691,6 +670,12 @@ public partial class MainActivity
     {
         try
         {
+            if (_videoFullScreenActive)
+            {
+                ExitVideoFullScreen();
+                if (!_videoFullScreenActive) return;
+            }
+
             DrawerLayout? drawer = FindViewById<DrawerLayout>(Resource.Id.drawerLayoutMain);
             if (drawer?.IsDrawerOpen(GravityCompat.Start) == true)
             {

@@ -1960,6 +1960,12 @@ namespace Launcher21.Settings
             if (sensor.Type == global::Launcher21.Models.Devices.SensorTypes.Temperature && SensorWarningDefaults.IsSwitchingModel(_device.ShellyModelType))
                 defaultMax = SensorWarningDefaults.SwitchingDeviceTempMax;
 
+            // Temperature thresholds are stored in °C and edited in the selected display unit
+            bool isTemperature = SensorThresholdUnits.IsTemperature(sensor.Type, sensor.Unit);
+            bool fahrenheit = isTemperature && UnitsService.IsImperial;
+            string FormatThreshold(float value) => SensorThresholdInput.Format(
+                SensorThresholdUnits.ToDisplay(value, fahrenheit), System.Globalization.CultureInfo.CurrentCulture);
+
             int labelWidth = (int)(100 * _context.Resources.DisplayMetrics.Density);
 
             // Min value row
@@ -1984,7 +1990,7 @@ namespace Launcher21.Settings
             entry.WarningMinEdit = new EditText(_context)
             {
                 InputType = Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal | Android.Text.InputTypes.NumberFlagSigned,
-                Hint = defaultMin.HasValue ? SensorThresholdInput.Format(defaultMin.Value, System.Globalization.CultureInfo.CurrentCulture) : "-"
+                Hint = defaultMin.HasValue ? FormatThreshold(defaultMin.Value) : "-"
             };
             entry.WarningMinEdit.KeyListener = Android.Text.Method.DigitsKeyListener.GetInstance("0123456789-+.,Ee");
             entry.WarningMinEdit.SetRawInputType(Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal | Android.Text.InputTypes.NumberFlagSigned);
@@ -1996,12 +2002,12 @@ namespace Launcher21.Settings
             entry.WarningMinEdit.LayoutParameters = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f);
             if (sensor.WarningMinValue.HasValue)
             {
-                entry.WarningMinEdit.Text = SensorThresholdInput.Format(sensor.WarningMinValue.Value, System.Globalization.CultureInfo.CurrentCulture);
+                entry.WarningMinEdit.Text = FormatThreshold(sensor.WarningMinValue.Value);
             }
             entry.WarningMinEdit.TextChanged += (s, e) => _isDirty = true;
 
             // For InputAnalog sensors with voltage/battery types, show "V" instead of raw sensor unit ("%")
-            string warningUnit = sensor.Unit;
+            string warningUnit = isTemperature ? UnitsService.GetTempUnit() : sensor.Unit;
             if (sensor.Type == global::Launcher21.Models.Devices.SensorTypes.InputAnalog && effectiveAnalogType is AnalogInputType.Voltage0to15V
                 or AnalogInputType.Voltage0to30V or AnalogInputType.Battery12V or AnalogInputType.Battery24V)
             {
@@ -2036,7 +2042,7 @@ namespace Launcher21.Settings
             entry.WarningMaxEdit = new EditText(_context)
             {
                 InputType = Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal | Android.Text.InputTypes.NumberFlagSigned,
-                Hint = defaultMax.HasValue ? SensorThresholdInput.Format(defaultMax.Value, System.Globalization.CultureInfo.CurrentCulture) : "-"
+                Hint = defaultMax.HasValue ? FormatThreshold(defaultMax.Value) : "-"
             };
             entry.WarningMaxEdit.KeyListener = Android.Text.Method.DigitsKeyListener.GetInstance("0123456789-+.,Ee");
             entry.WarningMaxEdit.SetRawInputType(Android.Text.InputTypes.ClassNumber | Android.Text.InputTypes.NumberFlagDecimal | Android.Text.InputTypes.NumberFlagSigned);
@@ -2045,7 +2051,7 @@ namespace Launcher21.Settings
             entry.WarningMaxEdit.LayoutParameters = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f);
             if (sensor.WarningMaxValue.HasValue)
             {
-                entry.WarningMaxEdit.Text = SensorThresholdInput.Format(sensor.WarningMaxValue.Value, System.Globalization.CultureInfo.CurrentCulture);
+                entry.WarningMaxEdit.Text = FormatThreshold(sensor.WarningMaxValue.Value);
             }
             entry.WarningMaxEdit.TextChanged += (s, e) => _isDirty = true;
 
@@ -2719,7 +2725,10 @@ namespace Launcher21.Settings
                         Toast.MakeText(_context, error, ToastLength.Long)?.Show();
                         return;
                     }
-                    thresholds.Add(entry, (min, max));
+                    bool fahrenheit = UnitsService.IsImperial && SensorThresholdUnits.IsTemperature(entry.Sensor.Type, entry.Sensor.Unit);
+                    thresholds.Add(entry, (
+                        SensorThresholdUnits.FromDisplay(min, entry.Sensor.WarningMinValue, fahrenheit),
+                        SensorThresholdUnits.FromDisplay(max, entry.Sensor.WarningMaxValue, fahrenheit)));
                 }
 
                 bool changed = false;
@@ -2806,7 +2815,7 @@ namespace Launcher21.Settings
                     // Check if this is a virtual sensor and persist group
                     if (_device.ID.Contains("_S_", StringComparison.Ordinal) || _device.ID.Contains('_'))
                     {
-                        DataPoolDevices.SetVirtualSensorGroup(_device.ID, _selectedGroup);
+                        DataPoolDevices.SetVirtualSensorGroup(_device.ID, _selectedGroup, _selectedCustomGroup);
                     }
                     
                 }

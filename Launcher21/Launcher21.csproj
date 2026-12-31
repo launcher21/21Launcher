@@ -10,8 +10,8 @@
 		<AndroidCodegenTarget>XAJavaInterop1</AndroidCodegenTarget>
 		<NoWarn>$(NoWarn);CS0114;CS8766;BG8401;CA1416;CA1422</NoWarn>
 		<ApplicationId>de.launcher21.launcher21</ApplicationId>
-		<ApplicationVersion>8</ApplicationVersion>
-		<ApplicationDisplayVersion>0.9.7-beta</ApplicationDisplayVersion>
+		<ApplicationVersion>9</ApplicationVersion>
+		<ApplicationDisplayVersion>0.9.8-beta</ApplicationDisplayVersion>
 		<UseMauiEssentials>true</UseMauiEssentials>
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<AssemblyVersion></AssemblyVersion>
@@ -1006,6 +1006,7 @@
     <None Remove="Resources\layout\MediaRadio.xml" />
     <None Remove="Resources\layout\MediaTV.xml" />
     <None Remove="Resources\layout\MediaTVBottomSheet.xml" />
+    <None Remove="Resources\layout\VideoFullScreen.xml" />
     <None Remove="Resources\layout\ModuleAdd.xml" />
     <None Remove="Resources\layout\Navigation.xml" />
     <None Remove="Resources\layout\NavigationMap.xml" />

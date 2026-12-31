@@ -59,8 +59,10 @@
     <Compile Include="..\Launcher21\Controls\WeatherChartLabels.cs" Link="Weather\WeatherChartLabels.cs" />
     <Compile Include="..\Launcher21\Models\Devices\BinarySensorState.cs" Link="Devices\BinarySensorState.cs" />
     <Compile Include="..\Launcher21\Models\Devices\DeviceFunctionNameFormatter.cs" Link="Devices\DeviceFunctionNameFormatter.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\DeviceTileOrder.cs" Link="Devices\DeviceTileOrder.cs" />
     <Compile Include="..\Launcher21\Models\Devices\SensorDefaultNames.cs" Link="Devices\SensorDefaultNames.cs" />
     <Compile Include="..\Launcher21\Models\Devices\SensorThresholdInput.cs" Link="Devices\SensorThresholdInput.cs" />
+    <Compile Include="..\Launcher21\Models\Devices\SensorThresholdUnits.cs" Link="Devices\SensorThresholdUnits.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterTlv.cs" Link="Matter\MatterTlv.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterTlvMessages.cs" Link="Matter\MatterTlvMessages.cs" />
     <Compile Include="..\Launcher21\Models\Devices\Matter\MatterMessage.cs" Link="Matter\MatterMessage.cs" />
@@ -88,6 +90,8 @@
     <Compile Include="..\Launcher21\Models\Apps\CustomAppCategories.cs" Link="Apps\CustomAppCategories.cs" />
     <Compile Include="..\Launcher21\Models\Apps\AppFolders.cs" Link="Apps\AppFolders.cs" />
     <Compile Include="..\Launcher21\Helpers\AlarmSchedule.cs" Link="Helpers\AlarmSchedule.cs" />
+    <Compile Include="..\Launcher21\Helpers\ClockFormat.cs" Link="Helpers\ClockFormat.cs" />
+    <Compile Include="..\Launcher21\Helpers\LogoContrast.cs" Link="Helpers\LogoContrast.cs" />
     <Compile Include="..\Launcher21\Models\Navigation\NavigationDataClasses.cs" Link="Navigation\NavigationDataClasses.cs" />
     <Compile Include="..\Launcher21\Models\Navigation\GooglePlatformConverter.cs" Link="Navigation\GooglePlatformConverter.cs" />
   </ItemGroup>

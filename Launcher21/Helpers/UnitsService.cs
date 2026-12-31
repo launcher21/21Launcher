@@ -74,15 +74,15 @@ public static class UnitsService
         IsImperial ? FahrenheitToCelsius(displayTemp) : displayTemp;
 
     public static double FahrenheitToCelsius(double fahrenheit) =>
-        (fahrenheit - 32) * 5.0 / 9.0;
+        Models.Devices.SensorThresholdUnits.FahrenheitToCelsius(fahrenheit);
 
     /// <summary>True if the unit string denotes a temperature (°C / °F, with or without leading space).</summary>
     public static bool IsTemperatureUnit(string? unit) =>
-        unit?.Trim() is "°C" or "°F" or "C" or "F";
+        Models.Devices.SensorThresholdUnits.IsTemperatureUnit(unit);
 
     /// <summary>Converts a temperature in the given source unit to Celsius.</summary>
     public static double ToCelsius(double value, string? sourceUnit) =>
-        sourceUnit?.Trim() is "°F" or "F" ? FahrenheitToCelsius(value) : value;
+        Models.Devices.SensorThresholdUnits.ToCelsius(value, sourceUnit);
 
     /// <summary>Converts a Celsius value to the current display unit, keeping one decimal.</summary>
     public static double ToDisplayTemp(double celsius) =>

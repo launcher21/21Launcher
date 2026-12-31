@@ -174,11 +174,6 @@ public partial class MainActivity : AppCompatActivity,
     protected AppWidgetHostView? hostView { get; set; }
     #endregion
 
-    #region Screen Orientation Properties
-    protected ScreenOrientation fullScreenOriginalOrientation { get; set; }
-    protected Android.Content.Res.Orientation fullScreenOriginalAppOrientation { get; set; }
-    #endregion
-
     #region Settings Properties
     protected bool SettingDoRotate { get; set; } = true;
     protected bool SettingHomeToHome { get; set; }

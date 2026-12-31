@@ -1236,7 +1236,9 @@ namespace Launcher21
                 string imageName = GraphicFunctions.GetSaveFileName($"{station.Label}{station.Description}");
                 int width = button.Width > 0 ? button.Width : _cardSize.CardWidth;
                 int height = button.Height > 0 ? button.Height : _cardSize.CardHeight;
-                string cacheKey = $"{imageName}|{width}x{height}";
+                // Spotify covers bring their own background
+                int? logoBackground = _mediaViewType == MediaView.Spotify ? null : AppLayout.GetTileBackgroundColor();
+                string cacheKey = $"{imageName}|{width}x{height}|{logoBackground:X8}";
 
                 // Memory cache first: avoids decoding/scaling from disk on every bind while scrolling
                 Android.Graphics.Bitmap? bitmap;
@@ -1256,7 +1258,7 @@ namespace Launcher21
                 {
                     _pendingIconKeys.AddOrUpdate(button, cacheKey);
                     button.SetImageResource(GetDefaultStationIconId());
-                    _ = LoadStationIconFromDiskAsync(button, imageName, cacheKey, width, height);
+                    _ = LoadStationIconFromDiskAsync(button, imageName, cacheKey, width, height, logoBackground);
                     return true;
                 }
                 _pendingIconKeys.Remove(button);
@@ -1266,7 +1268,8 @@ namespace Launcher21
                 if (!string.IsNullOrEmpty(station.IconLink))
                 {
                     int size = button.Width > 0 ? button.Width : 256;
-                    Launcher21.Helpers.GlideImageLoader.LoadImage(button, station.IconLink, size, size, GetDefaultStationIconId());
+                    Launcher21.Helpers.GlideImageLoader.LoadImage(button, station.IconLink, size, size, GetDefaultStationIconId(),
+                        logoBackground: logoBackground);
                     return true;
                 }
 
@@ -1279,14 +1282,17 @@ namespace Launcher21
             }
         }
 
-        private async Task LoadStationIconFromDiskAsync(ImageButton button, string imageName, string cacheKey, int width, int height)
+        private async Task LoadStationIconFromDiskAsync(ImageButton button, string imageName, string cacheKey, int width, int height, int? logoBackground)
         {
             try
             {
                 var bitmap = await Task.Run(() =>
                 {
                     var bm = GraphicFunctions.LoadBitmapFromPool(imageName, Math.Max(width, height));
-                    return bm is null ? null : GraphicFunctions.BitmapScale(bm, new Android.Util.Size(width, height));
+                    var scaled = bm is null ? null : GraphicFunctions.BitmapScale(bm, new Android.Util.Size(width, height));
+                    return scaled is not null && logoBackground is { } background
+                        ? GraphicFunctions.AdjustLogoContrast(scaled, background)
+                        : scaled;
                 });
                 if (bitmap is null) return;
 
@@ -1762,7 +1768,7 @@ namespace Launcher21
 
         private bool _dragOrderChanged;
 
-        public void OnDragHover(int fromPosition, int toPosition) { }
+        public bool CanMove(int fromPosition, int toPosition) => true;
 
         public void OnDragFinished(RecyclerView recyclerView, RecyclerView.ViewHolder draggedHolder, float x, float y)
         {

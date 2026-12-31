@@ -9,9 +9,9 @@
 	<color name="CalendarViewTextLayoutLight">#454545</color>
 	<color name="CalendarViewTextLayoutDark">#F7F7F7</color>
 
-	<!-- Material Design Amber -->
-	<color name="AccentApp">#1BA1E2</color>
-	<color name="AccentAppDark">#147AAB</color>
+  <!-- Material Design Amber -->
+  <color name="AccentApp">#FFC107</color>
+  <color name="AccentAppDark">#FFA000</color>
 
 	<!-- Sticky note sticker colors (fill / darker top strip / text) -->
 	<color name="StickyNoteYellow">#FFF59D</color>

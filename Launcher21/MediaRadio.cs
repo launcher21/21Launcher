@@ -1726,7 +1726,8 @@ namespace Launcher21
                         icon.Height > 0 ? icon.Height : 256,
                         AppLayout.AppModeCurrent == AppLayout.AppModeValue.dark
                             ? Resource.Drawable.radio_dark_default
-                            : Resource.Drawable.radio_light_default);
+                            : Resource.Drawable.radio_light_default,
+                        logoBackground: AppLayout.GetTileBackgroundColor());
                 }
                 else
                 {

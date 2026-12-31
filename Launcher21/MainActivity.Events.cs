@@ -452,8 +452,6 @@ public partial class MainActivity : ISensorEventListener2
         {
             var container = myContainer.Container;
             
-            container.VideoFullScreenRequest -= VideoRequestFullScreen;
-            container.VideoFullScreenRequest += VideoRequestFullScreen;
             
             container.JumpToWeather -= HomeWeatherItemClicked;
             container.JumpToWeather += HomeWeatherItemClicked;
@@ -481,7 +479,6 @@ public partial class MainActivity : ISensorEventListener2
         {
             var container = myContainer.Container;
 
-            container.VideoFullScreenRequest -= VideoRequestFullScreen;
             container.JumpToWeather -= HomeWeatherItemClicked;
             container.JumpToCalendar -= HomeCalendarDateClicked;
             container.JumpToAppsWithNotifications -= JumpToNotificationApps;

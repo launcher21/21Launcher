@@ -33,6 +33,8 @@ namespace Launcher21
     public static class MPlayer
     {
         public static event EventHandler<MPlayerStatus>? StatusChanged;
+        /// <summary>Raised on the main thread when a (new) controller is ready, before a waiting start is executed.</summary>
+        public static event EventHandler? ControllerConnected;
 
         public static MediaPlayerStatus PlayerCurrentStatus { get; private set; } = MediaPlayerStatus.stopped;
         public static AndroidX.Media3.Session.MediaController? PlayerController { get; private set; }
@@ -54,6 +56,10 @@ namespace Launcher21
         private static Context? _context;
         private static PlayerEventListener? _playerListener;
         private static volatile PlaybackException? _lastStalePlayerError;
+        // Start request that waits for the controller to be (re)connected.
+        private static Action? _pendingStart;
+        private static DateTime _pendingStartDeadline;
+        private static DateTime _controllerRetryAt = DateTime.MinValue;
 
         // Current ICY radiotext ("StreamTitle") of the playing radio station, if any.
         private static string _currentRadiotext = string.Empty;
@@ -67,6 +73,9 @@ namespace Launcher21
         private const int TimerInterval = 500; // Reduced from 1000 for faster updates
         private const int StatusCheckDelay = 200; // Reduced from 500 for faster response
         private const int InitRetryDelay = 100;
+        private const int ControllerRetrySeconds = 3;
+        private const int PendingStartTimeoutSeconds = 12;
+        private const int StateIdle = 1;
 
         public static void Init(Context context)
         {
@@ -84,6 +93,9 @@ namespace Launcher21
                         return;
                     }
 
+                    // The controller must not be bound to an Activity: when the Activity is replaced,
+                    // Android drops its service binding and the static controller would stay dead.
+                    context = context.ApplicationContext ?? context;
                     _context = context;
                     _isDisposed = false;
 
@@ -176,7 +188,8 @@ namespace Launcher21
             {
                 if (PlayerController == null)
                 {
-                    ControllerCheckInitialized();
+                    // MediaController must only be accessed from the main looper thread.
+                    _mainHandler?.Post(ControllerCheckInitialized);
                 }
                 else
                 {
@@ -188,9 +201,25 @@ namespace Launcher21
 
         private static void ControllerCheckInitialized()
         {
+            if (_isDisposed || !_isInitialized || PlayerController != null) return;
+
             try
             {
-                if (_controllerFuture == null) return;
+                if (_pendingStart != null && DateTime.Now > _pendingStartDeadline)
+                {
+                    ReleaseControllerFuture();
+                    Stop();
+                }
+
+                if (_controllerFuture == null)
+                {
+                    if (_context != null && DateTime.Now >= _controllerRetryAt)
+                    {
+                        _controllerRetryAt = DateTime.Now.AddSeconds(ControllerRetrySeconds);
+                        InitializeMediaController(_context);
+                    }
+                    return;
+                }
 
                 if (_controllerFuture.IsDone)
                 {
@@ -198,7 +227,20 @@ namespace Launcher21
                     {
                         if (PlayerController == null && !_isDisposed)
                         {
-                            var controller = _controllerFuture.Get();
+                            Java.Lang.Object? controller;
+                            try
+                            {
+                                controller = _controllerFuture.Get();
+                            }
+                            catch (Exception exSwallowed)
+                            {
+                                // A failed future never recovers - drop it so that a new one is built.
+                                global::Launcher21.AppLog.Swallowed(exSwallowed);
+                                _controllerFuture = null;
+                                _controllerRetryAt = DateTime.Now.AddSeconds(ControllerRetrySeconds);
+                                return;
+                            }
+
                             if (controller is AndroidX.Media3.Session.MediaController mediaController)
                             {
                                 PlayerController = mediaController;
@@ -229,9 +271,105 @@ namespace Launcher21
                             }
                         }
                     }
+
+                    if (PlayerController != null)
+                    {
+                        var pendingStart = _pendingStart;
+                        _pendingStart = null;
+                        try { ControllerConnected?.Invoke(null, EventArgs.Empty); }
+                        catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+                        pendingStart?.Invoke();
+                    }
                 }
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        /// <summary>
+        /// Returns true if the controller is usable. Otherwise a new connection is established and
+        /// <paramref name="start"/> is executed as soon as it is ready.
+        /// </summary>
+        private static bool EnsureController(int stationID, MediaCategory category, Action start)
+        {
+            if (PlayerController is { IsConnected: true })
+            {
+                _pendingStart = null;
+                return true;
+            }
+
+            if (PlayerController != null)
+            {
+                ReleaseController();
+                ReleaseControllerFuture();
+                _controllerRetryAt = DateTime.MinValue;
+            }
+
+            _timerStatus?.Stop();
+            _statusCheckCancellation?.Cancel();
+
+            _pendingStart = start;
+            _pendingStartDeadline = DateTime.Now.AddSeconds(PendingStartTimeoutSeconds);
+            PlaylistIsSet = false;
+            PlayingSource = category;
+            PlayingStationID = stationID;
+            _currentRadiotext = string.Empty;
+            UpdateStatus(MediaPlayerStatus.loading);
+
+            _timerCheckController?.Start();
+            _mainHandler?.Post(ControllerCheckInitialized);
+            return false;
+        }
+
+        private static void ReleaseController()
+        {
+            var controller = PlayerController;
+            var listener = _playerListener;
+            PlayerController = null;
+            _playerListener = null;
+
+            try
+            {
+                if (listener != null)
+                {
+                    listener.PlaybackStateChanged -= OnPlaybackStateChanged;
+                    listener.IsPlayingChanged -= OnIsPlayingChanged;
+                    listener.MediaItemTransition -= OnMediaItemTransition;
+                    listener.PlayWhenReadyChanged -= OnPlayWhenReadyChanged;
+                    listener.PlayerError -= OnPlayerError;
+                    listener.MediaMetadataChanged -= OnMediaMetadataChanged;
+                    controller?.RemoveListener(listener);
+                }
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+
+            try { controller?.Release(); }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        private static void ReleaseControllerFuture()
+        {
+            var future = _controllerFuture;
+            _controllerFuture = null;
+            if (future == null) return;
+
+            try { AndroidX.Media3.Session.MediaController.ReleaseFuture(future); }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        /// <summary>After an error or stop the player is idle and ignores Play() until it is prepared again.</summary>
+        private static void PrepareIfIdle()
+        {
+            if (PlayerController is { PlaybackState: StateIdle, MediaItemCount: > 0 } controller)
+            {
+                _lastStalePlayerError = controller.PlayerError;
+                controller.Prepare();
+            }
+        }
+
+        internal static void OnServiceDestroyed()
+        {
+            // A waiting start belongs to the next connection and must survive the end of the old service.
+            if (_pendingStart == null) Stop();
         }
 
         private static void AttachPlayerListener()
@@ -426,7 +564,7 @@ namespace Launcher21
             {
                 lock (_lockObject)
                 {
-                    _doMonitoring = enable && PlayerController != null && PlayingStationID >= 0;
+                    _doMonitoring = enable && (PlayerController != null || _pendingStart != null) && PlayingStationID >= 0;
                     
                     if (_timerStatus == null) return;
                     
@@ -452,7 +590,8 @@ namespace Launcher21
             {
                 lock (_lockObject)
                 {
-                    if (PlayerController == null)
+                    if (!EnsureController(station.ID, DataPoolMedia.GetMediaCategoryFromString(station.Category),
+                            () => PlayStation(station)) || PlayerController == null)
                     {
                         return;
                     }
@@ -518,7 +657,9 @@ namespace Launcher21
             {
                 lock (_lockObject)
                 {
-                    if (PlayerController == null)
+                    var startStation = playlist.Find(s => s.ID == playID) ?? playlist[0];
+                    if (!EnsureController(playID, DataPoolMedia.GetMediaCategoryFromString(startStation.Category),
+                            () => PlayListSet(playlist, playID)) || PlayerController == null)
                     {
                         return;
                     }
@@ -718,6 +859,7 @@ namespace Launcher21
                 {
                     if (PlayerController == null) return;
 
+                    PrepareIfIdle();
                     PlayerController.Play();
                     // Don't update status immediately, let event listener handle it
                     ScheduleTimerStart();
@@ -734,14 +876,12 @@ namespace Launcher21
             {
                 lock (_lockObject)
                 {
-                    if (PlayerController == null)
+                    int jumpPosition = PlayerController is { IsConnected: true } ? FindMediaItemPosition(stationID) : -1;
+                    if (jumpPosition < 0 || PlayerController == null)
                     {
-                        return;
-                    }
-
-                    int jumpPosition = FindMediaItemPosition(stationID);
-                    if (jumpPosition < 0)
-                    {
+                        // Playlist is gone or outdated - start the station on its own
+                        var station = DataPoolMedia.Stations.Find(s => s.ID == stationID);
+                        if (station is not null) PlayStation(station);
                         return;
                     }
 
@@ -768,6 +908,7 @@ namespace Launcher21
                     UpdateStatus(MediaPlayerStatus.loading);
                     
                     // Resume playback
+                    PrepareIfIdle();
                     PlayerController.Play();
                     
                     ScheduleTimerStart();
@@ -798,6 +939,7 @@ namespace Launcher21
                     }
 
                     PlayerController.SeekToNextMediaItem();
+                    PrepareIfIdle();
                     ScheduleTimerStart();
                 }
             }
@@ -823,6 +965,7 @@ namespace Launcher21
                     }
 
                     PlayerController.SeekToPreviousMediaItem();
+                    PrepareIfIdle();
                     ScheduleTimerStart();
                 }
             }
@@ -838,6 +981,7 @@ namespace Launcher21
                     _timerStatus?.Stop();
                     _statusCheckCancellation?.Cancel();
 
+                    _pendingStart = null;
                     _lastStalePlayerError = null;
                     PlayingStationID = -1;
                     _currentRadiotext = string.Empty;
@@ -912,7 +1056,8 @@ namespace Launcher21
         {
             try
             {
-                if (PlayerController == null) return MediaPlayerStatus.stopped;
+                if (PlayerController == null)
+                    return _pendingStart != null ? MediaPlayerStatus.loading : MediaPlayerStatus.stopped;
 
                 // Check PlaybackState for more accurate status
                 int playbackState = PlayerController.PlaybackState;
@@ -1025,31 +1170,9 @@ namespace Launcher21
                     }
                     catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
 
-                    try
-                    {
-                        if (_playerListener != null && PlayerController != null)
-                            {
-                                _playerListener.PlaybackStateChanged -= OnPlaybackStateChanged;
-                                _playerListener.IsPlayingChanged -= OnIsPlayingChanged;
-                                _playerListener.MediaItemTransition -= OnMediaItemTransition;
-                                _playerListener.PlayWhenReadyChanged -= OnPlayWhenReadyChanged;
-                                _playerListener.PlayerError -= OnPlayerError;
-                            
-
-                            PlayerController.RemoveListener(_playerListener);
-                            _playerListener = null;
-                        }
-                    }
-                    catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-
-                    try
-                    {
-                        PlayerController?.Release();
-                        PlayerController = null;
-                    }
-                    catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-                    
-                    _controllerFuture = null;
+                    ReleaseController();
+                    ReleaseControllerFuture();
+                    _controllerRetryAt = DateTime.MinValue;
                     _mainHandler = null;
                     _context = null;
 
@@ -1347,7 +1470,7 @@ namespace Launcher21
                 _isServiceDestroyed = true;
 
                 // Notify MPlayer that playback has stopped before releasing resources
-                try { MPlayer.Stop(); } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+                try { MPlayer.OnServiceDestroyed(); } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
 
                 if (_mediaSession != null)
                 {

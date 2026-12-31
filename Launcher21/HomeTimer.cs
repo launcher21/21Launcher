@@ -400,7 +400,7 @@ namespace Launcher21
             try
             {
                 alarmToSet = alarmNum;
-                TimePickerDialog myTimePicker = new TimePickerDialog(myContext, AlarmTimeSelected, GetAlarmTime(alarmNum).Hour, GetAlarmTime(alarmNum).Minute, true);
+                TimePickerDialog myTimePicker = new TimePickerDialog(myContext, AlarmTimeSelected, GetAlarmTime(alarmNum).Hour, GetAlarmTime(alarmNum).Minute, Android.Text.Format.DateFormat.Is24HourFormat(myContext));
                 myTimePicker.Window!.SetGravity(AppDimension.PopUpWindowGetGravity());
                 AppLayout.StylePickerDialog(myTimePicker);
                 myTimePicker.Show();

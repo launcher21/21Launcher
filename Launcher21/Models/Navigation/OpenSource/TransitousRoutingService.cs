@@ -112,12 +112,12 @@ namespace Launcher21
                         },
                         departure_time = new DepartureTime
                         {
-                            text  = legDep.LocalDateTime.ToString("HH:mm"),
+                            text  = legDep.LocalDateTime.ToString("t"),
                             value = (int)legDep.ToUnixTimeSeconds()
                         },
                         arrival_time = new ArrivalTime
                         {
-                            text  = legArr.LocalDateTime.ToString("HH:mm"),
+                            text  = legArr.LocalDateTime.ToString("t"),
                             value = (int)legArr.ToUnixTimeSeconds()
                         },
                         line = new Line
@@ -169,8 +169,8 @@ namespace Launcher21
                 start_location      = steps.Count > 0 ? new StartLocation { lat = steps[0].start_location.lat,   lng = steps[0].start_location.lng   } : new StartLocation(),
                 end_location        = steps.Count > 0 ? new EndLocation   { lat = steps[^1].end_location.lat,   lng = steps[^1].end_location.lng   } : new EndLocation(),
                 steps               = steps,
-                departure_time      = new DepartureTime { text = departureLocal.ToString("HH:mm"), value = departureUnixSec },
-                arrival_time        = new ArrivalTime   { text = arrivalLocal.ToString("HH:mm"),   value = arrivalUnixSec   }
+                departure_time      = new DepartureTime { text = departureLocal.ToString("t"), value = departureUnixSec },
+                arrival_time        = new ArrivalTime   { text = arrivalLocal.ToString("t"), value = arrivalUnixSec   }
             };
 
             return new ParserDirection

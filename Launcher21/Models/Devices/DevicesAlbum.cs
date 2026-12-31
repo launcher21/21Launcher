@@ -526,7 +526,7 @@ namespace Launcher21.Models.Devices
             }
         }
 
-        public void MoveItem(int fromPosition, int toPosition, bool save = true)
+        public void MoveItem(int fromPosition, int toPosition)
         {
             lock (_listLock)
             {
@@ -538,55 +538,16 @@ namespace Launcher21.Models.Devices
                 _items.RemoveAt(fromPosition);
                 _items.Insert(toPosition, item);
             }
-            if (save) SaveSortOrder();
+            SaveSortOrder();
         }
 
-        /// <summary>Persists the current item order (used after a drag with deferred saving).</summary>
-        public void CommitSortOrder() => SaveSortOrder();
-
-        public void MoveGroup(DeviceGroup fromGroup, DeviceGroup toGroup, bool movingDown)
+        /// <summary>Takes over and saves the tile order shown after a drag, see <see cref="DeviceTileOrder.Apply"/>.</summary>
+        public void ApplyTileOrder(Func<DeviceItem, string> section, IReadOnlyList<string> visibleIds, IReadOnlyList<string>? sectionOrder)
         {
             lock (_listLock)
             {
-                var fromItems = _items.Where(x => x.Group == fromGroup).ToList();
-                var toItems = _items.Where(x => x.Group == toGroup).ToList();
-
-                if (fromItems.Count == 0 || toItems.Count == 0) return;
-
-                // Remove source items from list
-                _items.RemoveAll(x => x.Group == fromGroup);
-
-                // Find index of first target item (since we modified list, find dynamic)
-                int targetIndex = _items.FindIndex(x => x.Group == toGroup);
-                
-                if (targetIndex < 0) 
-                {
-                    // Should not happen if filtered list is consistent
-                    // Fallback: append
-                    _items.AddRange(fromItems);
-                }
-                else
-                {
-                    // If moving down, we want to be AFTER the target group
-                    if (movingDown)
-                    {
-                        // Insert after the last item of toGroup
-                        // Since _items contains mixed items if we inserted? No, targetIndex is start of block.
-                        // We need to skip all items of toGroup.
-                        // Assuming contiguous blocks (which display list enforces, but internal list might be mixed until we sort!)
-                        // Since we are forcing manual order, we consolidate.
-                        
-                        int count = _items.Count(x => x.Group == toGroup);
-                        _items.InsertRange(targetIndex + count, fromItems);
-                    }
-                    else
-                    {
-                        // Moving up: Insert BEFORE the target group start
-                        _items.InsertRange(targetIndex, fromItems);
-                    }
-                }
-                
-                SetSortOrder(2); 
+                _items = DeviceTileOrder.Apply(_items, x => x.ID, section, visibleIds, sectionOrder);
+                SetSortOrder(2); // User defined
             }
             SaveSortOrder();
         }

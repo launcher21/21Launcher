@@ -347,14 +347,14 @@ namespace Launcher21
 
         private static DepartureTime BuildDepartureTimeObject(DateTime dt) => new()
         {
-            text = dt.ToLocalTime().ToString("HH:mm"),
+            text = dt.ToLocalTime().ToString("t"),
             time_zone = TimeZoneInfo.Local.Id,
             value = (int)dt.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds
         };
 
         private static ArrivalTime BuildArrivalTimeObject(DateTime dt) => new()
         {
-            text = dt.ToLocalTime().ToString("HH:mm"),
+            text = dt.ToLocalTime().ToString("t"),
             time_zone = TimeZoneInfo.Local.Id,
             value = (int)dt.ToUniversalTime().Subtract(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds
         };

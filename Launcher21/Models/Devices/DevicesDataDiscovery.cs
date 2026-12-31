@@ -389,11 +389,11 @@ namespace Launcher21.Models.Devices
             }
 
             // Fetch sensor values for this BT device
-            var sensors = await GetBluetoothDeviceSensorsAsync(device.NetworkAddress, device.MACAddress);
-            if (sensors.Count == 0 && cloudInfo.Name is not null)
+            var sensors = await GetBluetoothDeviceSensorsAsync(device.NetworkAddress, device.MACAddress, includeUnknown: true);
+            if (sensors.All(s => s.IsUnknown) && cloudInfo.Name is not null)
             {
                 var (cloudSensors, cloudSensorType) = await GetShellyCloudSensorsForLocalAsync(newDevice);
-                sensors = cloudSensors;
+                if (cloudSensors.Count > 0) sensors = cloudSensors;
                 if (deviceType is DeviceType.Unknown or DeviceType.GenericSensor && cloudSensorType != DeviceType.Unknown)
                 {
                     deviceType = cloudSensorType;
@@ -625,10 +625,15 @@ namespace Launcher21.Models.Devices
 
                 // Get existing BT device MACs to avoid duplicates
                 HashSet<string> existingBtMacs;
+                HashSet<string> btMacsWithoutSensors;
                 lock (_lockObject)
                 {
-                    existingBtMacs = _devices
-                        .Where(d => d.SourceType == DeviceSourceType.ShellyBluetooth)
+                    var btDevices = _devices.Where(d => d.SourceType == DeviceSourceType.ShellyBluetooth).ToList();
+                    existingBtMacs = btDevices
+                        .Select(d => d.MACAddress.ToUpperInvariant())
+                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    btMacsWithoutSensors = btDevices
+                        .Where(d => d.Sensors is not { Count: > 0 })
                         .Select(d => d.MACAddress.ToUpperInvariant())
                         .ToHashSet(StringComparer.OrdinalIgnoreCase);
                 }
@@ -692,6 +697,10 @@ namespace Launcher21.Models.Devices
                         // Normalize MAC address
                         string btMac = btAddress.Replace(":", "").ToUpperInvariant();
                         
+                        // Paired while the device was silent: its sensors are still missing on the gateway
+                        if (gateway.Type == DeviceType.Gateway && (!existingBtMacs.Contains(btMac) || btMacsWithoutSensors.Contains(btMac)))
+                            await AddBluDeviceSensorsAsync(client, gateway.NetworkAddress, btAddress, GetIdFromComponentKey(key), CancellationToken.None, completeOnly: true);
+
                         // Skip if we already have this BT device
                         if (existingBtMacs.Contains(btMac))
                             continue;
@@ -799,8 +808,9 @@ namespace Launcher21.Models.Devices
         /// <summary>
         /// Fetches sensor values for a Bluetooth device from the gateway's GetComponents API
         /// Handles pagination to retrieve all components.
+        /// With <paramref name="includeUnknown"/> sensors without a value yet (e.g. just paired) are returned as unknown.
         /// </summary>
-        private static async Task<List<SensorItem>> GetBluetoothDeviceSensorsAsync(string gatewayAddress, string btMacAddress)
+        private static async Task<List<SensorItem>> GetBluetoothDeviceSensorsAsync(string gatewayAddress, string btMacAddress, bool includeUnknown = false)
         {
             var sensors = new List<SensorItem>();
             
@@ -900,8 +910,15 @@ namespace Launcher21.Models.Devices
                             }
                         }
                         
-                        if (!value.HasValue || !objId.HasValue)
+                        if (!objId.HasValue)
                             continue;
+                        if (!value.HasValue)
+                        {
+                            var (unknownType, unknownUnit) = DevicesShellyBTParser.MapObjectId(objId.Value);
+                            if (includeUnknown && unknownType != "Unknown" && !sensors.Any(s => s.Type == unknownType))
+                                sensors.Add(new SensorItem { Id = GetIdFromComponentKey(key), Type = unknownType, Value = string.Empty, Unit = unknownUnit, IsUnknown = true });
+                            continue;
+                        }
                         
                         // Get name from config
                         string? sensorName = null;
@@ -947,6 +964,7 @@ namespace Launcher21.Models.Devices
                         
                         // ? FIX: Deduplicate by Type - Shelly BLU D/W sends both 0x1A and 0x2D as "DoorWindow"
                         // Only keep the first one for each type
+                        sensors.RemoveAll(s => s.IsUnknown && s.Type == sensorType);
                         if (!sensors.Any(s => s.Type == sensorType))
                         {
                             sensors.Add(sensor);

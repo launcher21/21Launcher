@@ -962,6 +962,11 @@ namespace Launcher21.Models.Devices
                     value = double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var num)
                         ? num.ToString("0.##", CultureInfo.InvariantCulture)
                         : s;
+                if (HaUnit(state) is var unit && UnitsService.IsTemperatureUnit(unit) && sensor.Unit != unit)
+                {
+                    sensor.Unit = unit;
+                    changed = true;
+                }
                 if (DeviceItem.ReportSensorValue(sensor, value, HaReportTime(state))) changed = true;
             }
             device.Log(() => $"Home Assistant {entityId}: {s}");

@@ -356,7 +356,9 @@ namespace Launcher21.Models.Devices
                      if (oldSensor != null)
                      {
                          newSensor.Type = oldSensor.Type;
-                         newSensor.Unit = oldSensor.Unit;
+                         // The generic BTHome value is the raw °C reading
+                         newSensor.Unit = UnitsService.IsTemperatureUnit(oldSensor.Unit)
+                             ? SensorTypes.GetCanonicalUnit(SensorTypes.Temperature) : oldSensor.Unit;
                      }
                 }
 
@@ -391,6 +393,11 @@ namespace Launcher21.Models.Devices
                     newSensor.DeviceCategory = oldSensor.DeviceCategory;
                     newSensor.DisplayCategoryOverride = oldSensor.DisplayCategoryOverride;
                     newSensor.DeviceGroup = oldSensor.DeviceGroup;
+                    newSensor.TileGroupName = oldSensor.TileGroupName;
+                    newSensor.TileSortPosition = oldSensor.TileSortPosition;
+                    newSensor.TileFavoriteSortPosition = oldSensor.TileFavoriteSortPosition;
+                    newSensor.TileRoomSortPosition = oldSensor.TileRoomSortPosition;
+                    newSensor.TileRoomFavoriteSortPosition = oldSensor.TileRoomFavoriteSortPosition;
                     
                     // ALWAYS preserve UserName from saved config
                     if (!string.IsNullOrEmpty(oldSensor.UserName))
@@ -3549,7 +3556,7 @@ namespace Launcher21.Models.Devices
             if (ObjectId == 0x45)
             {
                 if (SensorValue.HasValue && SensorValue.Value >= -40 && SensorValue.Value <= 85)
-                    return UnitsService.GetTempUnit();  // Temperature
+                    return SensorTypes.GetCanonicalUnit(SensorTypes.Temperature);  // SensorValue is the raw °C reading
             }
             
             // ? FIX: Binary sensor types should never have a unit
@@ -3563,7 +3570,7 @@ namespace Launcher21.Models.Devices
             return ObjectId switch
             {
                 0x01 => "%",      // Battery
-                0x02 => UnitsService.GetTempUnit(),     // Temperature
+                0x02 => SensorTypes.GetCanonicalUnit(SensorTypes.Temperature), // Temperature (raw °C)
                 0x03 => "%",      // Humidity
                 0x04 => " hPa",   // Pressure
                 0x05 => " lx",    // Illuminance

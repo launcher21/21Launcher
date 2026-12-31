@@ -1201,8 +1201,8 @@ namespace Launcher21
     /// </summary>
     public interface IItemDropAdapter
     {
-        /// <summary>Called while a dragged item hovers over an item of a different view type.</summary>
-        void OnDragHover(int fromPosition, int toPosition);
+        /// <summary>Returns false if the dragged item must not be sorted in at the target position (e.g. other group).</summary>
+        bool CanMove(int fromPosition, int toPosition);
 
         /// <summary>Called once when the drag has ended. x/y is the center of the dragged view in RecyclerView coordinates.</summary>
         void OnDragFinished(RecyclerView recyclerView, RecyclerView.ViewHolder draggedHolder, float x, float y);
@@ -1210,13 +1210,9 @@ namespace Launcher21
 
     public sealed class SimpleItemTouchHelperCallback : ItemTouchHelper.Callback
     {
-        private const int LongClickResetDelayMillis = 5000;
-
         private readonly ItemTouchHelperAdapter _adapter;
         private readonly bool _longPressDragEnabled;
         private readonly bool _swipeEnabled;
-        private readonly Handler _handler = null!;
-        private int _longClickItem = -1;
         private float _dragCenterX;
         private float _dragCenterY;
 
@@ -1231,15 +1227,6 @@ namespace Launcher21
             _adapter = adapter ?? throw new ArgumentNullException(nameof(adapter));
             _longPressDragEnabled = longPressDragEnabled;
             _swipeEnabled = swipeDismissEnabled;
-            
-            // ? Safe handler initialization with null-check
-            if (Looper.MainLooper is not null)
-            {
-                _handler = new Handler(Looper.MainLooper);
-            }
-            else
-            {
-            }
         }
 
         public override int GetMovementFlags(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder)
@@ -1283,13 +1270,12 @@ namespace Launcher21
 
         public override bool OnMove(RecyclerView recyclerView, RecyclerView.ViewHolder viewHolder, RecyclerView.ViewHolder target)
         {
-            if (viewHolder.ItemViewType != target.ItemViewType)
-            {
-                (_adapter as IItemDropAdapter)?.OnDragHover(viewHolder.BindingAdapterPosition, target.BindingAdapterPosition);
-                return false;
-            }
+            int fromPosition = viewHolder.BindingAdapterPosition;
+            int toPosition = target.BindingAdapterPosition;
+            if (viewHolder.ItemViewType != target.ItemViewType) return false;
+            if (_adapter is IItemDropAdapter dropAdapter && !dropAdapter.CanMove(fromPosition, toPosition)) return false;
 
-            _adapter.OnItemMove(viewHolder.BindingAdapterPosition, target.BindingAdapterPosition);
+            _adapter.OnItemMove(fromPosition, toPosition);
             return true;
         }
 
@@ -1306,15 +1292,11 @@ namespace Launcher21
 
         public override void OnSelectedChanged(RecyclerView.ViewHolder? viewHolder, int actionState)
         {
-            if (viewHolder != null && _longClickItem != viewHolder.BindingAdapterPosition)
+            if (viewHolder is not null && actionState == ItemTouchHelper.ActionStateDrag)
             {
-                _longClickItem = viewHolder.BindingAdapterPosition;
-                _adapter.OnLongClick(_longClickItem);
-
-                _handler.PostDelayed(() => 
-                {
-                    _longClickItem = -1;
-                }, LongClickResetDelayMillis);
+                _dragCenterX = viewHolder.ItemView.Left + viewHolder.ItemView.Width / 2f;
+                _dragCenterY = viewHolder.ItemView.Top + viewHolder.ItemView.Height / 2f;
+                _adapter.OnLongClick(viewHolder.BindingAdapterPosition);
             }
 
             // Disable parent scrolling during drag/swipe to prevent ViewPager/parent RecyclerView interference

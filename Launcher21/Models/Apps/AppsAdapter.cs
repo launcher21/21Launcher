@@ -543,7 +543,7 @@ namespace Launcher21.Models.Apps
 
         public void RefreshFolders() => DataLoad(false, true, _album.SearchQuery, _album.FilterCategory, _album.FilterNotificationCategory);
 
-        public void OnDragHover(int fromPosition, int toPosition) { }
+        public bool CanMove(int fromPosition, int toPosition) => true;
 
         public void OnDragFinished(RecyclerView recyclerView, RecyclerView.ViewHolder draggedHolder, float x, float y)
         {

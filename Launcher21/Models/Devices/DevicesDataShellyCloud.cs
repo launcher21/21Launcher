@@ -544,9 +544,11 @@ namespace Launcher21.Models.Devices
                         GetShellyCloudMac(null, deviceId) ?? listMacs.GetValueOrDefault(deviceId), []);
                     item.IsOnline = false;
                     ApplyShellyCloudRoom(item, listRooms.GetValueOrDefault(deviceId));
+                    bool withoutData = IsNewShellySensorWithoutData(item);
                     AddDeviceItem(item);
                     presentIdentifiers.Add(item.Identifier);
-                    count++;
+                    if (withoutData) LogShellyCloud($"Sensor {deviceId} is listed without status, no tile created");
+                    else count++;
                 }
             }
 
@@ -1183,7 +1185,11 @@ namespace Launcher21.Models.Devices
                             device.Sensors.Add(s);
                             changed = true;
                         }
-                        else if (existing.Value != s.Value || existing.IsUnknown) { existing.Value = s.Value; changed = true; }
+                        else
+                        {
+                            if (existing.Value != s.Value || existing.IsUnknown) { existing.Value = s.Value; changed = true; }
+                            if (UnitsService.IsTemperatureUnit(s.Unit) && existing.Unit != s.Unit) { existing.Unit = s.Unit; changed = true; }
+                        }
                     }
                     if (comp is null && device.SetSensorText(GetDefaultSensorValue(device, null, device.Type), keepRaw: true))
                         changed = true;

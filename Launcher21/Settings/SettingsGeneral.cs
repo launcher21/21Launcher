@@ -541,7 +541,7 @@ namespace Launcher21
 
                 var checkBoxHomeOnInactivity = myView.FindViewById<CheckBox>(Resource.Id.SettingGeneralCheckBoxHomeOnInactivity);
                 if (checkBoxHomeOnInactivity is not null)
-                    checkBoxHomeOnInactivity.Checked = AppLayout.storageUserSettings.Get("HomeOnInactivity", false);
+                    checkBoxHomeOnInactivity.Checked = AppLayout.storageUserSettings.Get("HomeOnInactivity", true);
 
                 var checkBoxKeepScreenOn = myView.FindViewById<CheckBox>(Resource.Id.SettingGeneralCheckBoxKeepScreenOn);
                 if (checkBoxKeepScreenOn is not null)
@@ -1234,7 +1234,7 @@ namespace Launcher21
 
                 s.Put("LayoutBrightnessSensitivity", 50);
                 s.Put("HomeToHome", false);
-                s.Put("HomeOnInactivity", false);
+                s.Put("HomeOnInactivity", true);
                 s.Put("KeepScreenOn", false);
                 s.Put("KeepScreenOnOnlyPlugged", true);
                 s.Put("DoRotate", true);

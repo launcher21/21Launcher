@@ -10,8 +10,6 @@ namespace Launcher21
 {
     public class Media : AndroidX.Fragment.App.Fragment
     {
-        public event EventHandler<VideoFullScreenRequestData>? VideoFullScreenRequest;
-        public event EventHandler<double>? DisableViewPager;
 
         private ModuleParentPageInfo _parentPage = null!;
         private bool _favoritesPrefered;
@@ -29,7 +27,6 @@ namespace Launcher21
         private bool _viewIsDrawn;
         private bool _viewShowTabs = true;
         private bool _mediaPhotosVisible;
-        private bool _isFullScreen;
         private bool _visibleToUser;
         private bool _tabRecalled;
         private bool _isDisposed;
@@ -161,7 +158,6 @@ namespace Launcher21
             _viewShowTabs = true;
             _tabRecalled = false;
             _mediaPhotosVisible = false;
-            _isFullScreen = false;
             _isDisposed = false;
         }
 
@@ -172,12 +168,6 @@ namespace Launcher21
                 if (_view?.ViewTreeObserver is not null)
                 {
                     _view.RemoveGlobalLayout(ViewTreeObserver_GlobalLayout);
-                }
-
-                if (_mediaTV is not null)
-                {
-                    _mediaTV.VideoFullScreenRequest -= VideoRequestFullScreen;
-                    _mediaTV.DisableViewPager -= DisableViewPagerEvent;
                 }
 
                 _tabLayoutMediator?.Detach();
@@ -369,10 +359,6 @@ namespace Launcher21
         private void AddTVModule(ViewPagerPageAdapter adapter, List<TabLayoutItem> tabItems)
         {
             _mediaTV = new MediaTV(_parentPage, _favoritesPrefered);
-            _mediaTV.VideoFullScreenRequest -= VideoRequestFullScreen;
-            _mediaTV.VideoFullScreenRequest += VideoRequestFullScreen;
-            _mediaTV.DisableViewPager -= DisableViewPagerEvent;
-            _mediaTV.DisableViewPager += DisableViewPagerEvent;
             adapter.AddFragment(_mediaTV, "MediaTV");
             tabItems.Add(new TabLayoutItem(tabItems.Count, Resources?.GetString(Resource.String.TV) ?? "TV", "MediaTV"));
         }
@@ -433,11 +419,6 @@ namespace Launcher21
 
                 if (viewPager?.Adapter is ViewPagerPageAdapter existingAdapter)
                 {
-                    if (_mediaTV is not null)
-                    {
-                        _mediaTV.VideoFullScreenRequest -= VideoRequestFullScreen;
-                        _mediaTV.DisableViewPager -= DisableViewPagerEvent;
-                    }
                     existingAdapter.RemoveAllFragments();
                     viewPager.Adapter = null;
                     existingAdapter.Dispose();
@@ -844,46 +825,11 @@ namespace Launcher21
             }
         }
 
-        private void VideoRequestFullScreen(object? sender, VideoFullScreenRequestData args)
-        {
-            if (_view is null || _isDisposed) return;
-
-            try
-            {
-                var tabLayout = _view.FindViewById<TabLayout>(Resource.Id.tablayoutMediaNavigation);
-                if (tabLayout is null) return;
-
-                if (args.FullScreen)
-                {
-                    tabLayout.Visibility = ViewStates.Gone;
-                }
-                else if (_viewShowTabs && 
-                         AppLayout.ApplicationApperence != AppLayout.AppApperenceValues.collage)
-                {
-                    tabLayout.Visibility = ViewStates.Visible;
-                }
-
-                _isFullScreen = args.FullScreen;
-                VideoFullScreenRequest?.Invoke(this, args);
-            }
-            catch (Exception ex)
-            {
-                LogError("VideoRequestFullScreen", ex);
-            }
-        }
-
         public void StopFullScreen()
         {
-            if (!_isFullScreen || _isDisposed) return;
-
             try
             {
-                // SwitchFullScreen(true) calls ConfigureNormalMode which already fires
-                // VideoFullScreenRequest(false, rotateToLandscape) with the correct value.
-                // A second manual Invoke with rotateToLandscape=false would trigger
-                // ShouldRestartApp() in HandleOrientationRestore and cause a full app reload.
                 _mediaTV?.SwitchFullScreen(true);
-                _isFullScreen = false;
             }
             catch (Exception ex)
             {
@@ -914,41 +860,6 @@ namespace Launcher21
             catch (Exception ex)
             {
                 LogError("TimerSwitchTick", ex);
-            }
-        }
-
-        private void DisableViewPagerEvent(object? sender, double forSeconds)
-        {
-            if (_view is null || _isDisposed) return;
-
-            try
-            {
-                DisableViewPager?.Invoke(this, forSeconds);
-
-                var viewPager = _view.FindViewById<ViewPager2>(Resource.Id.viewpagerMedia);
-                if (viewPager is null) return;
-
-                bool enable = forSeconds == 0;
-                viewPager.UserInputEnabled = enable;
-
-                if (forSeconds > 0 && Looper.MainLooper is not null)
-                {
-                    new Handler(Looper.MainLooper).PostDelayed(() =>
-                    {
-                        if (!_isDisposed && _view is not null)
-                        {
-                            var vp = _view.FindViewById<ViewPager2>(Resource.Id.viewpagerMedia);
-                            if (vp is not null)
-                            {
-                                vp.UserInputEnabled = true;
-                            }
-                        }
-                    }, (int)(forSeconds * 1000));
-                }
-            }
-            catch (Exception ex)
-            {
-                LogError("DisableViewPagerEvent", ex);
             }
         }
 
