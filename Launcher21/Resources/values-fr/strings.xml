@@ -122,6 +122,7 @@
     <string name="StandardDestinations">Destinations par défaut</string>
     <string name="MapMyLocation">Ma position</string>
     <string name="MapFollowMe">Me suivre</string>
+    <string name="MapOrientationToggle">Nord en haut / pivoter la carte</string>
     <string name="MapStart">Départ :</string>
     <string name="MapDestination">Destination :</string>
     <string name="MapDestinations">Destinations</string>
@@ -511,6 +512,7 @@
     <string name="BatteryStatusUnknown">&lt;inconnu&gt;</string>
     <string name="SensorStateUnknown">-inconnu-</string>
     <string name="TVStations">Chaînes</string>
+    <string name="StationUnreachable">Station inaccessible</string>
     <string name="Map">Carte</string>
     <string name="Routes">Itinéraires</string>
     <string name="Destination">Destination</string>

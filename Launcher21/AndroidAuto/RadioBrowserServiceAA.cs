@@ -530,13 +530,9 @@ public class RadioBrowserServiceAA : MediaLibraryService
     // while keeping enough total buffer (min/max) to stay robust against dropouts.
     private static ILoadControl BuildFastStartLoadControl()
     {
-        return new DefaultLoadControl.Builder()
-            .SetBufferDurationsMs(
-                DefaultLoadControl.DefaultMinBufferMs,
-                DefaultLoadControl.DefaultMaxBufferMs,
-                /* bufferForPlaybackMs */ 1000,
-                /* bufferForPlaybackAfterRebufferMs */ 1000)!
-            .Build();
+        return Media3Defaults.BuildLoadControl(
+            bufferForPlaybackMs: 1000,
+            bufferForPlaybackAfterRebufferMs: 1000);
     }
 
     public override void OnCreate()
@@ -551,10 +547,9 @@ public class RadioBrowserServiceAA : MediaLibraryService
                 .SetContentType((int)Android.Media.AudioContentType.Music)!
                 .Build();
 
-            _exoPlayer = new ExoPlayerBuilder(this)
+            _exoPlayer = Media3Defaults.CreatePlayerBuilder(this, BuildFastStartLoadControl())
                 .SetAudioAttributes(audioAttrs, true)!
                 .SetHandleAudioBecomingNoisy(true)!
-                .SetLoadControl(BuildFastStartLoadControl())!
                 .Build();
 
             // Repeat the whole list so Previous on the first item wraps to the last

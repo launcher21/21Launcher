@@ -31,12 +31,12 @@ namespace Launcher21
 
         private readonly SimpleStorage _settings;
         private List<Photo> _listItems = [];
-        private readonly List<int> _listFavorites = [];
+        // Replaced (never cleared) on reload, as several DataGet calls can run in parallel
+        private List<int> _listFavorites = [];
         private readonly bool _favoritesModeFixed;
         private readonly bool _favoritesToggleEnabled;
         private readonly bool _internetImagesEnabledDefault;
-        
-        private bool _favoritesPresent;
+
         private bool _userInteraction;
         private int _messageCount;
         private DateTime _dataLastUpdate = DateTime.MinValue;
@@ -87,7 +87,7 @@ namespace Launcher21
                 lock (_listLock)
                 {
                     _listItems.Clear();
-                    _listFavorites.Clear();
+                    _listFavorites = [];
                 }
             }
             catch (Exception ex)
@@ -193,7 +193,9 @@ namespace Launcher21
                 bool randomOrder = _settings.Get("MediaPhotoOrderRandom", true);
                 bool favoritesFirst = _settings.Get("MediaPhotoOrderFavoritesFirst", true);
 
-                if (!InitFavorites())
+                var favorites = LoadFavorites();
+
+                if (favorites.Count == 0)
                 {
                     if (_favoritesToggleEnabled && _settings.Get("MediaPhotoFavoritesMode", false))
                     {
@@ -205,42 +207,30 @@ namespace Launcher21
                                 .GetString(Resource.String.MsgNoFavorites)!);
                         }
                     }
-                    onlyFavorites = false;
-                }
-                else if (favoritesModeFixed && !_favoritesPresent)
-                {
-                    onlyFavorites = false;
-                }
-                else if (favoritesModeFixed)
-                {
-                    onlyFavorites = true;
-                }
-                else
-                {
-                    onlyFavorites = _favoritesToggleEnabled && GetFavoritesMode();
-                    if (onlyFavorites && !_favoritesPresent)
+                    }
+                    else
+                    {
+                        onlyFavorites = favoritesModeFixed || (_favoritesToggleEnabled && GetFavoritesMode());
+                    }
+
+                    List<Photo> newListItems = DataPoolPhoto.GetPhotos();
+
+                    // If no local images, enable internet photos
+                    if (!newListItems.Exists(x => !x.SourceInternet))
+                    {
+                        internetPhotos = true;
+                    }
+
+                    // Favorites may be deleted or excluded by the source settings -
+                    // fall back to all photos instead of showing an empty album.
+                    if (onlyFavorites && !newListItems.Exists(x => ShouldIncludePhoto(x, true, favorites.Contains(x.PhotoID),
+                        internetPhotos, cameraPhotos, otherPhotos)))
                     {
                         onlyFavorites = false;
                     }
-                }
 
-                List<Photo> newListItems = DataPoolPhoto.GetPhotos();
-
-                // Favorites may reference photos that no longer exist (deleted) -
-                // fall back to all photos instead of showing an empty album.
-                if (onlyFavorites && !newListItems.Exists(x => _listFavorites.Contains(x.PhotoID)))
-                {
-                    onlyFavorites = false;
-                }
-
-                // If no local images, enable internet photos
-                if (!newListItems.Exists(x => !x.SourceInternet))
-                {
-                    internetPhotos = true;
-                }
-
-                var processedPhotos = BuildProcessedPhotoList(newListItems, onlyFavorites, internetPhotos,
-                    cameraPhotos, otherPhotos, randomOrder, favoritesFirst, favoritesModeFixed);
+                    var processedPhotos = BuildProcessedPhotoList(newListItems, favorites, onlyFavorites, internetPhotos,
+                        cameraPhotos, otherPhotos, randomOrder, favoritesFirst, favoritesModeFixed);
 
                 int itemsToRemove;
                 lock (_listLock)
@@ -265,7 +255,7 @@ namespace Launcher21
             }
         }
 
-        private List<Photo> BuildProcessedPhotoList(List<Photo> newListItems, bool onlyFavorites, bool internetPhotos, 
+        private List<Photo> BuildProcessedPhotoList(List<Photo> newListItems, HashSet<int> favorites, bool onlyFavorites, bool internetPhotos, 
             bool cameraPhotos, bool otherPhotos, bool randomOrder, bool favoritesFirst, bool favoritesModeFixed)
         {
             var processedList = new List<Photo>();
@@ -284,7 +274,7 @@ namespace Launcher21
 
                 foreach (Photo photo in newListItems)
                 {
-                    bool isFavorite = _listFavorites.Contains(photo.PhotoID);
+                    bool isFavorite = favorites.Contains(photo.PhotoID);
 
                     if (!ShouldIncludePhoto(photo, onlyFavorites, isFavorite, internetPhotos, cameraPhotos, otherPhotos))
                         continue;
@@ -524,28 +514,27 @@ namespace Launcher21
             }
         }
 
-        private bool InitFavorites()
+        private HashSet<int> LoadFavorites()
         {
+            List<int> favorites = [];
             try
             {
-                _favoritesPresent = false;
-                _listFavorites.Clear();
-                
                 SimpleStorage storagePhotosSettings = new("Photos");
                 string favoriteList = storagePhotosSettings.Get("Favorites", "");
-                
-                if (string.IsNullOrEmpty(favoriteList)) return false;
 
-                _listFavorites.AddRange(Array.ConvertAll(favoriteList.Split('|'), int.Parse));
-                _favoritesPresent = _listFavorites.Count > 0;
-                
-                return _favoritesPresent;
+                if (!string.IsNullOrEmpty(favoriteList))
+                {
+                    favorites.AddRange(Array.ConvertAll(favoriteList.Split('|'), int.Parse));
+                }
             }
             catch (Exception ex)
             {
-                LogError("InitFavorites", ex);
-                return false;
+                LogError("LoadFavorites", ex);
             }
+
+            var snapshot = favorites.ToHashSet();
+            _listFavorites = favorites;
+            return snapshot;
         }
 
         public void SetSelected(int position, bool isSelected)

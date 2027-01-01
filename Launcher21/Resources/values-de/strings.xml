@@ -482,6 +482,7 @@
 	<string name="SensorStateUnknownShort">?</string>
 	<string name="Status">Status</string>
 	<string name="TVStations">Sender</string>
+	<string name="StationUnreachable">Sender nicht erreichbar</string>
 	<string name="eventBirthday">Geburtstag</string>
 	<string name="eventHoliday">Feiertag</string>
 	<string name="eventAnniversary">Jahrestag</string>
@@ -793,6 +794,7 @@
 	<string name="StandardDestinations">Standard Navigationsziele</string>
 	<string name="MapMyLocation">Mein Standort</string>
 	<string name="MapFollowMe">Follow me</string>
+	<string name="MapOrientationToggle">Nordausrichtung / Karte drehen</string>
 	<string name="MapStart">Start:</string>
 	<string name="MapDestination">Ziel:</string>
 	<string name="MapDestinations">Ziele</string>

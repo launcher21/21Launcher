@@ -688,6 +688,7 @@ namespace Launcher21
 
                     if (isStillLoading)
                     {
+                        MPlayer.ShowStationUnreachable();
                         MediaPlayerStop();
                     }
                 }

@@ -50,6 +50,62 @@ internal static class BackgroundUnloader
     }
 
     private static long _lastFullCollectTicks;
+    private static long _javaHeapBaselineBytes = -1;
+    private static int _growthCollectBusy;
+
+    private const int GrowthCollectIntervalMs = 30_000;
+    private const long MinHeapGrowthBytes = 48L * 1024 * 1024;
+    private const long MaxHeapGrowthBytes = 96L * 1024 * 1024;
+
+    /// <summary>
+    /// Runs a full .NET collection once the Java heap has grown noticeably since the last one. Small .NET
+    /// peers in the old generation keep large Java object graphs alive (e.g. live stream playlists), but the
+    /// .NET heap stays too small to start a full collection by itself before the Java heap is exhausted.
+    /// Call periodically.
+    /// </summary>
+    public static void CollectIfJavaHeapGrew()
+    {
+        try
+        {
+            long used = JavaHeapUsedBytes(out long max);
+            long baseline = Interlocked.Read(ref _javaHeapBaselineBytes);
+            if (baseline < 0)
+            {
+                Interlocked.Exchange(ref _javaHeapBaselineBytes, used);
+                return;
+            }
+
+            if (used - baseline < Math.Clamp(max / 5, MinHeapGrowthBytes, MaxHeapGrowthBytes)) return;
+
+            long now = System.Environment.TickCount64;
+            long last = Interlocked.Read(ref _lastFullCollectTicks);
+            if (last != 0 && now - last < GrowthCollectIntervalMs) return;
+            if (Interlocked.CompareExchange(ref _growthCollectBusy, 1, 0) != 0) return;
+            Interlocked.Exchange(ref _lastFullCollectTicks, now);
+
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    // The GC bridge runs the matching Java GC itself.
+                    GC.Collect();
+                    long after = JavaHeapUsedBytes(out _);
+                    Interlocked.Exchange(ref _javaHeapBaselineBytes, after);
+                    CrashLogger.Heartbeat($"JavaHeapCollect {used / (1024 * 1024)}MB -> {after / (1024 * 1024)}MB");
+                }
+                catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+                finally { Interlocked.Exchange(ref _growthCollectBusy, 0); }
+            });
+        }
+        catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+    }
+
+    private static long JavaHeapUsedBytes(out long max)
+    {
+        using var runtime = Java.Lang.Runtime.GetRuntime()!;
+        max = runtime.MaxMemory();
+        return runtime.TotalMemory() - runtime.FreeMemory();
+    }
 
     /// <summary>
     /// Full cycle across both runtimes: .NET GC releases dead peers, finalizers drop their

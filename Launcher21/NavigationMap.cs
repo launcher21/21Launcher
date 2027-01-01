@@ -410,6 +410,10 @@ namespace Launcher21
 
                 InitFabMenu();
 
+                OrientationNorth = mySettings.Get("NavigationMapNorth", false);
+                var mapCompass = myView.FindViewById<ImageView>(Resource.Id.imageViewNavigationMapCompass);
+                if (mapCompass is not null) { mapCompass.Click -= OnMapCompassClick; mapCompass.Click += OnMapCompassClick; }
+
                 var zoomSeekBar = myView.FindViewById<SeekBar>(Resource.Id.NavigationMapSeekBarZoom);
                 try { if (zoomSeekBar is not null) zoomSeekBar.ProgressChanged -= NavigationMapSeekBarZoomChangedEvent; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
                 try { if (zoomSeekBar is not null) zoomSeekBar.ProgressChanged += NavigationMapSeekBarZoomChangedEvent; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
@@ -793,6 +797,8 @@ namespace Launcher21
                     .Commit();
                     mapFrag = null;
                 }
+                var mapCompass = myView?.FindViewById<ImageView>(Resource.Id.imageViewNavigationMapCompass);
+                if (mapCompass is not null) mapCompass.Visibility = ViewStates.Gone;
                 _mapTier = null;
                 mapIsInitilized = false;
             }
@@ -993,7 +999,8 @@ namespace Launcher21
             {
                 map.MapType = GoogleMap.MapTypeNormal;
                 map.UiSettings.ZoomControlsEnabled = false;
-                map.UiSettings.CompassEnabled = true;
+                // The built-in compass has no click event and hides when north is up.
+                map.UiSettings.CompassEnabled = false;
                 map.UiSettings.MyLocationButtonEnabled = true;
                 map.SetPadding(0, 0, 0, 0);
 
@@ -1010,6 +1017,10 @@ namespace Launcher21
 
                 try { myMap.CameraChange -= CameraChangeEventHandler; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
                 try { myMap.CameraChange += CameraChangeEventHandler; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+                try { myMap.CameraMove -= CameraMoveEventHandler; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+                try { myMap.CameraMove += CameraMoveEventHandler; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+                var mapCompass = myView?.FindViewById<ImageView>(Resource.Id.imageViewNavigationMapCompass);
+                if (mapCompass is not null) mapCompass.Visibility = ViewStates.Visible;
                 myMap.MyLocationEnabled = true;
 
                 try { myMap.MyLocationChange -= MyLocationChangeEventHandler; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
@@ -1301,12 +1312,51 @@ namespace Launcher21
             {
                 if (followMe && VisibleToUser && !cameraAnimating)
                 {
-                    float bearing = -1f;
+                    float bearing = 0f;
                     if (!OrientationNorth)
                     {
                         if (CompassBearing > 0f) { bearing = CompassBearing; } else { bearing = args.Location.Bearing; }
                     }
                     MoveCameraToPosition(new LatLng(args.Location.Latitude, args.Location.Longitude), bearing, false, followMe);
+                }
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        private void CameraMoveEventHandler(object? sender, EventArgs args)
+        {
+            try
+            {
+                var mapCompass = myView?.FindViewById<ImageView>(Resource.Id.imageViewNavigationMapCompass);
+                if (mapCompass is not null) mapCompass.Rotation = -myMap.CameraPosition.Bearing;
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        private void OnMapCompassClick(object? sender, EventArgs e)
+        {
+            try
+            {
+                FabMenuShow(false, true);
+
+                // In north mode a manually rotated map is first aligned again without switching the mode.
+                float offNorth = Math.Abs((myMap.CameraPosition.Bearing + 540f) % 360f - 180f);
+                if (!OrientationNorth || offNorth <= 1f)
+                {
+                    OrientationNorth = !OrientationNorth;
+                    mySettings.Put("NavigationMapNorth", OrientationNorth);
+                }
+
+                if (OrientationNorth)
+                {
+                    CameraPosition.Builder builder = CameraPosition.InvokeBuilder(myMap.CameraPosition);
+                    builder.Bearing(0f);
+                    myMap.AnimateCamera(CameraUpdateFactory.NewCameraPosition(builder.Build()));
+                }
+                else
+                {
+                    // Rotating only happens while following the own position.
+                    MoveCameraToPosition(null as LatLng, CompassBearing > 0f ? CompassBearing : -1f, true, true, true);
                 }
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
@@ -1474,7 +1524,7 @@ namespace Launcher21
                 }
                 if (bearing < 0)
                 {
-                    builder.Bearing(myMap.CameraPosition.Bearing); //direction north
+                    builder.Bearing(OrientationNorth && MoveToMyPosition ? 0f : myMap.CameraPosition.Bearing);
                 }
                 else
                 {

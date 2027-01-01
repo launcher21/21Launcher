@@ -568,8 +568,8 @@ public static class DataPoolMedia
     }
 
     /// <summary>
-    /// Returns the station logo as a square Bitmap with transparent background,
-    /// centred and fitted without cropping. Ideal for Android Auto list icons.
+    /// Returns the station logo on a uniform rounded square tile, so that logos with
+    /// different shapes and built-in margins appear equally large in Android Auto.
     /// </summary>
     public static Bitmap? GetStationLogoSquareBitmap(int stationID, int size = 200)
     {
@@ -583,31 +583,198 @@ public static class DataPoolMedia
             Bitmap? bitmapLogo = GraphicFunctions.LoadBitmapFromPool(imageName, size);
             if (bitmapLogo is null) return null;
 
-            // Scale logo to fit within the square, preserving aspect ratio
-            int newWidth, newHeight;
-            if (bitmapLogo.Width >= bitmapLogo.Height)
-            {
-                newWidth  = size;
-                newHeight = (int)(bitmapLogo.Height / ((double)bitmapLogo.Width / size));
-            }
-            else
-            {
-                newHeight = size;
-                newWidth  = (int)(bitmapLogo.Width / ((double)bitmapLogo.Height / size));
-            }
-            bitmapLogo = Bitmap.CreateScaledBitmap(bitmapLogo, newWidth, newHeight, true)!;
-
-            // Compose on transparent square canvas
-            Bitmap result = Bitmap.CreateBitmap(size, size, Bitmap.Config.Argb8888!)!;
-            result.EraseColor(Android.Graphics.Color.Transparent);
-            using Canvas canvas = new(result);
-            float left = (size - newWidth)  / 2f;
-            float top  = (size - newHeight) / 2f;
-            canvas.DrawBitmap(bitmapLogo, left, top, null);
-
-            return result;
+            return CreateLogoTile(bitmapLogo, size);
         }
         catch (Exception) { return null; }
+    }
+
+    private static Bitmap CreateLogoTile(Bitmap logo, int size)
+    {
+        const float contentFraction = 0.8f;
+        const float maxZoom = 1.6f;     // keeps small symbols on large backgrounds from being blown up
+        const float cornerFraction = 0.12f;
+
+        int width = logo.Width;
+        int height = logo.Height;
+        var pixels = new int[width * height];
+        logo.GetPixels(pixels, 0, width, 0, 0, width, height);
+
+        int[] corners = [pixels[0], pixels[width - 1], pixels[^width], pixels[^1]];
+        bool transparentBackground = corners.All(c => Alpha(c) < 32);
+        bool solidBackground = !transparentBackground && corners.All(c => Alpha(c) >= 224 && IsSimilarColor(c, corners[0]));
+
+        // Find the visible content, ignoring the margins of the image
+        int left = width, top = height, right = -1, bottom = -1;
+        double luminanceSum = 0;
+        int contentCount = 0;
+        if (transparentBackground || solidBackground)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    int pixel = pixels[y * width + x];
+                    if (Alpha(pixel) < 32 || (solidBackground && IsSimilarColor(pixel, corners[0]))) continue;
+
+                    left = Math.Min(left, x);
+                    right = Math.Max(right, x);
+                    top = Math.Min(top, y);
+                    bottom = Math.Max(bottom, y);
+                    luminanceSum += (0.299 * ((pixel >> 16) & 0xFF) + 0.587 * ((pixel >> 8) & 0xFF) + 0.114 * (pixel & 0xFF)) / 255;
+                    contentCount++;
+                }
+            }
+        }
+
+        float scale = (float)size / Math.Max(width, height);
+        if (contentCount > 0)
+        {
+            int contentSize = Math.Max(right - left + 1, bottom - top + 1);
+            scale = Math.Min(size * contentFraction / contentSize, scale * maxZoom);
+        }
+        else
+        {
+            left = 0;
+            top = 0;
+            right = width - 1;
+            bottom = height - 1;
+        }
+
+        Color background = Color.White;
+        if (solidBackground)
+            background = new Color(corners[0]);
+        else if (transparentBackground && contentCount > 0 && luminanceSum / contentCount > 0.85)
+            background = new Color(48, 48, 48);   // white logos would vanish on a white tile
+
+        // A colored badge on a white or transparent background gets a tile in its own color
+        if ((transparentBackground || (solidBackground && IsNearWhite(corners[0]))) && contentCount > 0
+            && TryGetBadgeColor(pixels, width, left, top, right, bottom,
+                                p => Alpha(p) < 32 || (solidBackground && IsSimilarColor(p, corners[0])), out int badgeColor))
+        {
+            background = new Color(badgeColor);
+            logo = Bitmap.CreateBitmap(pixels, width, height, Bitmap.Config.Argb8888!)!;
+        }
+
+        // Logos made of two colored bands continue these colors to the edges of the tile
+        Color? secondBackground = null;
+        bool sideBySide = false;
+        if (!transparentBackground && !solidBackground && corners.All(c => Alpha(c) >= 224))
+        {
+            bool topBottom = IsSimilarColor(corners[0], corners[1]) && IsSimilarColor(corners[2], corners[3]);
+            sideBySide = !topBottom && IsSimilarColor(corners[0], corners[2]) && IsSimilarColor(corners[1], corners[3]);
+            if (topBottom || sideBySide)
+            {
+                background = new Color(corners[0]);
+                secondBackground = new Color(corners[3]);
+            }
+        }
+
+        Bitmap result = Bitmap.CreateBitmap(size, size, Bitmap.Config.Argb8888!)!;
+        using Canvas canvas = new(result);
+        float radius = size * cornerFraction;
+        using var paint = new Paint(PaintFlags.AntiAlias | PaintFlags.FilterBitmap) { Color = background };
+        canvas.DrawRoundRect(0, 0, size, size, radius, radius, paint);
+
+        using var clip = new Android.Graphics.Path();
+        clip.AddRoundRect(0, 0, size, size, radius, radius, Android.Graphics.Path.Direction.Cw!);
+        canvas.ClipPath(clip);
+
+        if (secondBackground is { } second)
+        {
+            paint.Color = second;
+            canvas.DrawRect(sideBySide ? size / 2f : 0, sideBySide ? 0 : size / 2f, size, size, paint);
+        }
+
+        float drawWidth = (right - left + 1) * scale;
+        float drawHeight = (bottom - top + 1) * scale;
+        using var source = new Rect(left, top, right + 1, bottom + 1);
+        using var destination = new RectF((size - drawWidth) / 2f, (size - drawHeight) / 2f,
+                                          (size + drawWidth) / 2f, (size + drawHeight) / 2f);
+        paint.Color = Color.Black;
+        canvas.DrawBitmap(logo, source, destination, paint);
+
+        return result;
+    }
+
+    /// <summary>
+    /// Detects a logo that is a filled, colored shape with details inside (circle, sign, button).
+    /// Returns its main color and makes the pixels around the shape transparent.
+    /// </summary>
+    private static bool TryGetBadgeColor(int[] pixels, int width, int left, int top, int right, int bottom,
+                                         Func<int, bool> isBackground, out int color)
+    {
+        color = 0;
+        var outside = new bool[pixels.Length];
+        var pending = new Stack<int>();
+        int outsideCount = 0;
+
+        void Visit(int x, int y)
+        {
+            if (x < left || x > right || y < top || y > bottom) return;
+            int index = y * width + x;
+            if (outside[index] || !isBackground(pixels[index])) return;
+            outside[index] = true;
+            outsideCount++;
+            pending.Push(index);
+        }
+
+        // Flood fill from the border: what cannot be reached belongs to the shape
+        for (int x = left; x <= right; x++) { Visit(x, top); Visit(x, bottom); }
+        for (int y = top; y <= bottom; y++) { Visit(left, y); Visit(right, y); }
+        while (pending.Count > 0)
+        {
+            int index = pending.Pop();
+            int x = index % width;
+            int y = index / width;
+            Visit(x - 1, y);
+            Visit(x + 1, y);
+            Visit(x, y - 1);
+            Visit(x, y + 1);
+        }
+
+        int area = (right - left + 1) * (bottom - top + 1);
+        int enclosed = area - outsideCount;
+        if (enclosed < area * 0.7) return false;   // text or an open symbol
+
+        var shapeColors = new List<int>();
+        for (int y = top; y <= bottom; y++)
+        {
+            for (int x = left; x <= right; x++)
+            {
+                int pixel = pixels[y * width + x];
+                if (!outside[y * width + x] && Alpha(pixel) >= 224 && !IsNearWhite(pixel))
+                    shapeColors.Add(pixel);
+            }
+        }
+        if (shapeColors.Count == 0) return false;
+
+        var dominant = shapeColors.GroupBy(c => c & 0x00F0F0F0).MaxBy(g => g.Count())!;
+        int red = (int)dominant.Average(c => (c >> 16) & 0xFF);
+        int green = (int)dominant.Average(c => (c >> 8) & 0xFF);
+        int blue = (int)dominant.Average(c => c & 0xFF);
+        int average = unchecked((int)0xFF000000) | (red << 16) | (green << 8) | blue;
+        int colored = shapeColors.Count(c => IsSimilarColor(c, average));
+
+        // Without details inside, the shape would disappear on a tile of the same color
+        if (colored < area * 0.35 || colored > enclosed * 0.92) return false;
+
+        color = average;
+        for (int i = 0; i < pixels.Length; i++)
+            if (outside[i]) pixels[i] = 0;
+        return true;
+    }
+
+    private static int Alpha(int argb) => (argb >> 24) & 0xFF;
+
+    private static bool IsNearWhite(int argb) =>
+        ((argb >> 16) & 0xFF) >= 225 && ((argb >> 8) & 0xFF) >= 225 && (argb & 0xFF) >= 225;
+
+    private static bool IsSimilarColor(int a, int b)
+    {
+        const int tolerance = 24;   // JPEG noise
+        return Math.Abs(((a >> 16) & 0xFF) - ((b >> 16) & 0xFF)) <= tolerance
+            && Math.Abs(((a >> 8) & 0xFF) - ((b >> 8) & 0xFF)) <= tolerance
+            && Math.Abs((a & 0xFF) - (b & 0xFF)) <= tolerance;
     }
 
     public static byte[]? GetStationLogoAsJPGStream(int stationID, int imageSize = 500, bool withBackground = true)

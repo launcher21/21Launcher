@@ -21,6 +21,20 @@ namespace Launcher21.Models.Notes
         /// </summary>
         public int ItemHeight { get; set; }
 
+        private int _footerInset;
+        private int _columnCount = 1;
+
+        /// <summary>Keeps the footer of the right column free for an overlaying button.</summary>
+        public void SetFooterInset(int insetPx, int columnCount)
+        {
+            columnCount = Math.Max(1, columnCount);
+            if (insetPx == _footerInset && columnCount == _columnCount) return;
+
+            _footerInset = insetPx;
+            _columnCount = columnCount;
+            NotifyDataSetChanged();
+        }
+
         /// <summary>Raised with the clicked note (for editing).</summary>
         public event EventHandler<StickyNote>? NoteClicked;
 
@@ -91,6 +105,12 @@ namespace Launcher21.Models.Notes
                     itemParams.Height = desiredHeight;
                     vh.ItemView.LayoutParameters = itemParams;
                 }
+            }
+
+            if (vh.Footer is not null)
+            {
+                int inset = (position + 1) % _columnCount == 0 ? _footerInset : 0;
+                vh.Footer.SetPaddingRelative(0, vh.Footer.PaddingTop, inset, 0);
             }
 
             bool hasSubject = !string.IsNullOrWhiteSpace(note.Subject);
@@ -267,6 +287,7 @@ namespace Launcher21.Models.Notes
             public TextView? Subject { get; }
             public TextView? Body { get; }
             public ImageView? Drawing { get; }
+            public View? Footer { get; }
             public TextView? Dates { get; }
             public TextView? WeekDays { get; }
             public ImageButton? Delete { get; }
@@ -281,6 +302,7 @@ namespace Launcher21.Models.Notes
                 Subject = itemView.FindViewById<TextView>(Resource.Id.textViewNoteSubject);
                 Body = itemView.FindViewById<TextView>(Resource.Id.textViewNoteText);
                 Drawing = itemView.FindViewById<ImageView>(Resource.Id.imageViewNoteDrawing);
+                Footer = itemView.FindViewById<View>(Resource.Id.linearLayoutNoteDates);
                 Dates = itemView.FindViewById<TextView>(Resource.Id.textViewNoteDates);
                 WeekDays = itemView.FindViewById<TextView>(Resource.Id.textViewNoteWeekDays);
                 Delete = itemView.FindViewById<ImageButton>(Resource.Id.imageButtonNoteDelete);

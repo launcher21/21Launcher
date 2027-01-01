@@ -434,6 +434,7 @@
     <string name="BatteryStatusUnknown">&lt;unknown&gt;</string>
     <string name="SensorStateUnknown">-unknown-</string>
     <string name="TVStations">Stations</string>
+    <string name="StationUnreachable">Station unreachable</string>
     <string name="Map">Map</string>
     <string name="Routes">Routes</string>
     <string name="Destination">Destination</string>
@@ -2158,6 +2159,7 @@
     <string name="SmartHomeQuestionTitle">Smart Home</string>
     <string name="PermissionLauncher">Launcher</string>
     <string name="MapFollowMe">Follow me</string>
+    <string name="MapOrientationToggle">North up / rotate map</string>
     <string name="SettingsNavTierKeyHereTitle">HERE API Key</string>
     <string name="SettingsNavTierKeyGoogleTitle">Google Maps API Key</string>
     <string name="SettingsNavServiceTierFree">OpenStreetMap</string>

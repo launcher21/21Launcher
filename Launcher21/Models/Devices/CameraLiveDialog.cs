@@ -120,7 +120,7 @@ namespace Launcher21.Models.Devices
                     return;
                 }
 
-                player = new ExoPlayerBuilder(context).Build();
+                player = Media3Defaults.CreatePlayerBuilder(context).Build();
                 player.AddListener(new ReadyListener(() =>
                 {
                     playerView.Visibility = ViewStates.Visible;

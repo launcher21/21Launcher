@@ -16,6 +16,7 @@ namespace Launcher21.Models.Devices
 
         private const double PowerButtonScale = 1.7;
         private const double GroupControlScale = 1.3;
+        private const int GroupButtonVerticalGapDp = 5;
         private const int CardSizeDefault = 5;
         private const int CardSizeMin = 4;
         private const int CardSizeMax = 6;
@@ -1996,6 +1997,11 @@ namespace Launcher21.Models.Devices
                 int headerHeight = _cardSize.CardHeight > 0
                     ? _cardSize.CardHeight / 3
                     : (int)(52 * _dataManager.RecyclerView.Context!.Resources!.DisplayMetrics!.Density);
+                // Keep a gap above and below the large buttons (power / TRV temperature)
+                if (powerSize > 0)
+                {
+                    headerHeight = Math.Max(headerHeight, powerSize + 2 * AppLayout.DpToPixel(GroupButtonVerticalGapDp));
+                }
                 if (groupVh.GroupCardView.LayoutParameters!.Height != headerHeight)
                 {
                     groupVh.GroupCardView.LayoutParameters!.Height = headerHeight;

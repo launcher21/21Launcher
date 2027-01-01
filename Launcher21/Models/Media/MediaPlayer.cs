@@ -70,12 +70,20 @@ namespace Launcher21
         // peer at 500 ms intervals, potentially exhausting the ~51 200-entry GR table.)
         private static Java.Lang.Runnable? _checkStatusRunnable;
 
+        // Automatic recovery from recoverable player errors (live window lost, network hiccup).
+        private static int _recoverAttempts;
+        private static int _recoverStationID = -1;
+        private static volatile bool _recoveryPending;
+
         private const int TimerInterval = 500; // Reduced from 1000 for faster updates
         private const int StatusCheckDelay = 200; // Reduced from 500 for faster response
         private const int InitRetryDelay = 100;
         private const int ControllerRetrySeconds = 3;
         private const int PendingStartTimeoutSeconds = 12;
         private const int StateIdle = 1;
+        private const int MaxRecoverAttempts = 2;
+        private const int RecoverDelayMs = 1500;
+        private const int FailureReportDelayMs = 500;
 
         public static void Init(Context context)
         {
@@ -366,6 +374,19 @@ namespace Launcher21
             }
         }
 
+        /// <summary>
+        /// Stops the player before another playlist entry is started; the playlist itself is kept. Without this,
+        /// ExoPlayer keeps every live stream visited so far open and reloads its HLS playlist every few seconds.
+        /// The player is idle afterwards and has to be prepared again.
+        /// </summary>
+        private static void ReleaseLoadedStreams()
+        {
+            if (PlayerController is not { } controller || controller.PlaybackState == StateIdle) return;
+
+            _lastStalePlayerError = controller.PlayerError;
+            controller.Stop();
+        }
+
         internal static void OnServiceDestroyed()
         {
             // A waiting start belongs to the next connection and must survive the end of the old service.
@@ -408,6 +429,7 @@ namespace Launcher21
 
             try
             {
+                if (isPlaying) _recoverAttempts = 0;
                 CheckAndUpdateStatus();
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
@@ -465,6 +487,16 @@ namespace Launcher21
                     _lastStalePlayerError = null;
                 }
 
+                // Recoverable errors are retried a few times before the playback counts as stopped.
+                if (TryScheduleRecovery(error))
+                {
+                    _lastStalePlayerError = error;
+                }
+                else
+                {
+                    ReportPlaybackFailure();
+                }
+
                 // Don't aggressively stop the player or clear media items here.
                 // Calling Stop()/ClearMediaItems() can race with a new PlayStation() call
                 // that was posted after this error callback was queued (IPC timing).
@@ -473,6 +505,95 @@ namespace Launcher21
                 CheckAndUpdateStatus();
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        /// <summary>
+        /// Tells the user that the current station failed. The check is delayed because the error may still belong
+        /// to the previous station while a new one is already being started.
+        /// </summary>
+        private static void ReportPlaybackFailure()
+        {
+            int stationID = PlayingStationID;
+            if (stationID < 0) return;
+
+            _mainHandler?.PostDelayed(() =>
+            {
+                try
+                {
+                    if (_isDisposed || _recoveryPending || PlayingStationID != stationID) return;
+                    if (PlayerController is not { PlaybackState: StateIdle, PlayerError: not null }) return;
+
+                    ShowStationUnreachable();
+                }
+                catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+            }, FailureReportDelayMs);
+        }
+
+        /// <summary>Shows why the current TV or radio station does not play. Must be called on the main thread.</summary>
+        public static void ShowStationUnreachable()
+        {
+            if (_context is not { } context || PlayingSource is not (MediaCategory.TV or MediaCategory.Radio)) return;
+
+            try
+            {
+                bool isOnline = Microsoft.Maui.Networking.Connectivity.NetworkAccess == Microsoft.Maui.Networking.NetworkAccess.Internet;
+                Android.Widget.Toast.MakeText(context,
+                    isOnline ? Resource.String.StationUnreachable : Resource.String.NoInternetConnection,
+                    Android.Widget.ToastLength.Long)?.Show();
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        /// <summary>
+        /// Re-prepares the player after a recoverable error: a live stream that fell behind its live window
+        /// is resumed at the live edge, a lost network connection is retried after a short delay.
+        /// Returns false when the error is not recoverable or the attempts for this station are used up.
+        /// </summary>
+        private static bool TryScheduleRecovery(PlaybackException error)
+        {
+            var controller = PlayerController;
+            var handler = _mainHandler;
+            int stationID = PlayingStationID;
+            if (controller == null || handler == null || stationID < 0 || _recoveryPending) return false;
+
+            int code = error.ErrorCode;
+            bool behindLiveWindow = code == PlaybackException.ErrorCodeBehindLiveWindow;
+            bool transientNetwork = code is PlaybackException.ErrorCodeIoUnspecified
+                or PlaybackException.ErrorCodeIoNetworkConnectionFailed
+                or PlaybackException.ErrorCodeIoNetworkConnectionTimeout;
+            if (!behindLiveWindow && !transientNetwork) return false;
+
+            if (_recoverStationID != stationID)
+            {
+                _recoverStationID = stationID;
+                _recoverAttempts = 0;
+            }
+            if (_recoverAttempts >= MaxRecoverAttempts) return false;
+            _recoverAttempts++;
+            _recoveryPending = true;
+
+            handler.PostDelayed(() =>
+            {
+                _recoveryPending = false;
+                try
+                {
+                    lock (_lockObject)
+                    {
+                        // The user may have switched or stopped in the meantime.
+                        if (_isDisposed || PlayingStationID != stationID || PlayerController is not { } current) return;
+                        if (current.PlaybackState != StateIdle || current.MediaItemCount == 0) return;
+
+                        _lastStalePlayerError = current.PlayerError;
+                        if (behindLiveWindow) current.SeekToDefaultPosition();
+                        current.Prepare();
+                        current.PlayWhenReady = true;
+                        ScheduleTimerStart();
+                    }
+                }
+                catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+            }, behindLiveWindow ? 0 : RecoverDelayMs);
+
+            return true;
         }
 
         // ICY radiotext ("StreamTitle") arrives via the stream's dynamic metadata.
@@ -892,11 +1013,7 @@ namespace Launcher21
                     // Mark any existing PlayerError as stale
                     _lastStalePlayerError = PlayerController.PlayerError;
 
-                    // Pause playback before seeking (non-blocking)
-                    if (PlayerController.IsPlaying)
-                    {
-                        PlayerController.Pause();
-                    }
+                    ReleaseLoadedStreams();
 
                     // Seek to new position - SeekToDefaultPosition starts live streams at the live edge
                     PlayerController.SeekToDefaultPosition(jumpPosition);
@@ -938,6 +1055,7 @@ namespace Launcher21
                         return;
                     }
 
+                    ReleaseLoadedStreams();
                     PlayerController.SeekToNextMediaItem();
                     PrepareIfIdle();
                     ScheduleTimerStart();
@@ -964,6 +1082,7 @@ namespace Launcher21
                         return;
                     }
 
+                    ReleaseLoadedStreams();
                     PlayerController.SeekToPreviousMediaItem();
                     PrepareIfIdle();
                     ScheduleTimerStart();
@@ -983,6 +1102,8 @@ namespace Launcher21
 
                     _pendingStart = null;
                     _lastStalePlayerError = null;
+                    _recoveryPending = false;
+                    _recoverStationID = -1;
                     PlayingStationID = -1;
                     _currentRadiotext = string.Empty;
 
@@ -1068,6 +1189,9 @@ namespace Launcher21
                 switch (playbackState)
                 {
                     case 1: // STATE_IDLE
+                        // A scheduled recovery re-prepares the player shortly - not stopped yet.
+                        if (_recoveryPending && PlayingStationID >= 0)
+                            return MediaPlayerStatus.loading;
                         // Check for player error - but only if it's a FRESH error
                         // (not a stale one from a previous stream still lingering
                         // during the Stop?Prepare IPC transition)
@@ -1377,7 +1501,7 @@ namespace Launcher21
             {
                 base.OnCreate();
 
-                var exoPlayerBuilder = new ExoPlayerBuilder(this);
+                var exoPlayerBuilder = Media3Defaults.CreatePlayerBuilder(this);
 
                 var audioAttributes = BuildAudioAttributes();
 

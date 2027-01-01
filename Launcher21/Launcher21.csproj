@@ -10,8 +10,8 @@
 		<AndroidCodegenTarget>XAJavaInterop1</AndroidCodegenTarget>
 		<NoWarn>$(NoWarn);CS0114;CS8766;BG8401;CA1416;CA1422</NoWarn>
 		<ApplicationId>de.launcher21.launcher21</ApplicationId>
-		<ApplicationVersion>9</ApplicationVersion>
-		<ApplicationDisplayVersion>0.9.8-beta</ApplicationDisplayVersion>
+		<ApplicationVersion>10</ApplicationVersion>
+		<ApplicationDisplayVersion>0.9.9-beta</ApplicationDisplayVersion>
 		<UseMauiEssentials>true</UseMauiEssentials>
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<AssemblyVersion></AssemblyVersion>
@@ -151,6 +151,37 @@
     <DebugSymbols>false</DebugSymbols>
     <DebugType>none</DebugType>
   </PropertyGroup>
+  <!--
+    R8-Keep-Regeln bei inkrementellen Release-Builds vollstaendig halten. Das Android-SDK hat hier zwei Luecken:
+    1. Die vom Linker erzeugten Regeln sind keine Eingabe von R8. Ruft C#-Code erstmals eine Java-Methode auf,
+       bleibt das alte classes.dex ohne diese Methode erhalten (LinkageError "no non-static method").
+       Abhilfe: Hash der Regeln als zusaetzliche Eingabe (aendert sich nur bei geaendertem Inhalt).
+    2. aapt_rules.txt (nur in Layouts benutzte Klassen) gibt es nur, wenn aapt2 im selben Build lief. Laeuft R8
+       ohne sie, stuerzt die App beim Start ab (ClassNotFoundException, z. B. FitWindowsLinearLayout).
+       Abhilfe: eigene Kopie, die bewusst nicht in FileWrites steht, damit IncrementalClean sie nicht loescht.
+  -->
+  <Target Name="Launcher21ForceAaptRules" BeforeTargets="_PrepareCreateBaseApk" Condition="'$(AndroidLinkTool)'=='r8' And !Exists('$(IntermediateOutputPath)proguard\launcher21_aapt_rules.txt')">
+    <Delete Files="$(_PackagedResources)" />
+  </Target>
+  <Target Name="Launcher21StoreAaptRules" AfterTargets="_CreateBaseApkWithAapt2" Condition="'$(AndroidLinkTool)'=='r8'">
+    <Copy SourceFiles="$(IntermediateOutputPath)aapt_rules.txt" DestinationFiles="$(IntermediateOutputPath)proguard\launcher21_aapt_rules.txt" />
+  </Target>
+  <Target Name="Launcher21CompleteR8Rules" BeforeTargets="_CalculateProguardConfigurationFiles" Condition="'$(AndroidLinkTool)'=='r8'">
+    <PropertyGroup>
+      <_Launcher21AaptRules>$(IntermediateOutputPath)proguard\launcher21_aapt_rules.txt</_Launcher21AaptRules>
+      <_Launcher21KeepRulesHashFile>$(IntermediateOutputPath)proguard\launcher21_keep_rules.hash</_Launcher21KeepRulesHashFile>
+      <_CompileToDalvikInputs>$(_CompileToDalvikInputs);$(_Launcher21KeepRulesHashFile)</_CompileToDalvikInputs>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_Launcher21AaptRules)')" Text="R8-Regeln fuer Layout-Klassen fehlen ($(_Launcher21AaptRules)). Bitte das Projekt bereinigen und neu erstellen." />
+    <ItemGroup>
+      <ProguardConfiguration Remove="$(IntermediateOutputPath)aapt_rules.txt" />
+      <ProguardConfiguration Include="$(_Launcher21AaptRules)" />
+    </ItemGroup>
+    <GetFileHash Files="$(_ProguardProjectConfiguration)">
+      <Output TaskParameter="Hash" PropertyName="_Launcher21KeepRulesHash" />
+    </GetFileHash>
+    <WriteLinesToFile File="$(_Launcher21KeepRulesHashFile)" Lines="$(_Launcher21KeepRulesHash)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
   <Target Name="Launcher21CheckSigning" BeforeTargets="_ResolveAndroidSigningKey;SignAndroidPackage" Condition="'$(Configuration)'=='Debug' Or '$(Configuration)'=='Release'">
     <Error Condition="!Exists('$(Launcher21KeyStore)')" Text="Signier-Keystore nicht gefunden: $(Launcher21KeyStore). Pfad per Umgebungsvariable LAUNCHER21_KEYSTORE setzen." />
     <Error Condition="'$(LAUNCHER21_KEYSTORE_PASS)'==''" Text="Umgebungsvariable LAUNCHER21_KEYSTORE_PASS (Keystore-Passwort) ist nicht gesetzt." />

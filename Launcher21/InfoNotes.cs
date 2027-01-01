@@ -67,21 +67,6 @@ namespace Launcher21
                 {
                     fab.Click -= OnAddClicked;
                     fab.Click += OnAddClicked;
-
-                    // When shown inside the Home slideshow (frame style "none"), move the
-                    // add button to the top-right corner instead of the bottom-right, and
-                    // pull it further up/right so it sits closer to the corner.
-                    if (_viewFrameStyle == AppLayout.AppModuleFrameStyle.none &&
-                        fab.LayoutParameters is CoordinatorLayout.LayoutParams fabParams)
-                    {
-                        fabParams.Gravity = (int)(GravityFlags.Top | GravityFlags.Right);
-
-                        var density = Resources?.DisplayMetrics?.Density ?? 1f;
-                        fabParams.TopMargin -= (int)Math.Round(8 * density);
-                        fabParams.RightMargin -= (int)Math.Round(8 * density);
-
-                        fab.LayoutParameters = fabParams;
-                    }
                 }
 
                 if (_view.ViewTreeObserver is not null)
@@ -161,6 +146,36 @@ namespace Launcher21
                 _viewSize = newSize;
                 SetLayout();
             }
+
+            AlignSlideshowFab();
+        }
+
+        // Centers the add button on the footer row (date, delete) of the lowest note. Measured after
+        // layout, as card and button are positioned independently of each other.
+        private void AlignSlideshowFab()
+        {
+            if (_viewFrameStyle != AppLayout.AppModuleFrameStyle.none || _recyclerView is null ||
+                _view?.FindViewById<FloatingActionButton>(Resource.Id.fabNotesAdd) is not { Height: > 0 } fab) return;
+
+            View? deleteButton = null;
+            int lowestBottom = 0;
+            for (int i = 0; i < _recyclerView.ChildCount; i++)
+            {
+                var card = _recyclerView.GetChildAt(i);
+                if (card is null || card.Bottom <= lowestBottom || card.Bottom > _recyclerView.Height + fab.Height / 4) continue;
+
+                lowestBottom = card.Bottom;
+                deleteButton = card.FindViewById(Resource.Id.imageButtonNoteDelete);
+            }
+            if (deleteButton is not { Height: > 0 }) return;
+
+            var deletePosition = new int[2];
+            var fabPosition = new int[2];
+            deleteButton.GetLocationInWindow(deletePosition);
+            fab.GetLocationInWindow(fabPosition);
+
+            int offset = deletePosition[1] + deleteButton.Height / 2 - (fabPosition[1] + fab.Height / 2);
+            if (offset != 0) fab.TranslationY += offset;
         }
 
         private void SetLayout()
@@ -182,6 +197,11 @@ namespace Launcher21
                 }
 
                 AppLayout.AppLayoutApply(mainLayout);
+
+                if (_viewFrameStyle == AppLayout.AppModuleFrameStyle.none)
+                {
+                    PlaceSlideshowFab();
+                }
             }
 
             // AppLayoutApply/SetModuleLayout may change margins that only take effect on the
@@ -202,6 +222,23 @@ namespace Launcher21
         // subtracted here, otherwise the actual row height (ItemHeight + margins) exceeds the
         // calculated budget and the last row is clipped by the RecyclerView.
         private const int NoteCardVerticalMarginDp = 4;
+
+        private const int MiniFabSizeDp = 40;
+
+        // In the Home slideshow the add button sits inside the bottom-right corner of the note,
+        // level with its footer row (the footer makes room for it, see UpdateSpanCount).
+        private void PlaceSlideshowFab()
+        {
+            if (_view?.FindViewById<FloatingActionButton>(Resource.Id.fabNotesAdd) is not { } fab ||
+                fab.LayoutParameters is not CoordinatorLayout.LayoutParams fabParams ||
+                _recyclerView?.LayoutParameters is not ViewGroup.MarginLayoutParams listParams) return;
+
+            var density = Resources?.DisplayMetrics?.Density ?? 1f;
+            // list padding (4dp) + card margin (4dp) + gap to the card edge (4dp)
+            fabParams.RightMargin = listParams.RightMargin + (int)Math.Round(12 * density);
+            fabParams.BottomMargin = listParams.BottomMargin + (int)Math.Round(6 * density);
+            fab.LayoutParameters = fabParams;
+        }
 
         private void UpdateSpanCount()
         {
@@ -262,6 +299,8 @@ namespace Launcher21
                     _adapter.ItemHeight = Math.Max(0, (cardSize.CardHeight * 2) - verticalMarginPx);
                 }
             }
+
+            _adapter?.SetFooterInset(isSlideshow ? (int)Math.Round(MiniFabSizeDp * density) : 0, gridManager.SpanCount);
         }
 
         private void OnNotesChanged(object? sender, EventArgs e)

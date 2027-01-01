@@ -325,6 +325,7 @@
     <string name="BatteryNotPresent">niet aanwezig</string>
     <string name="BatteryStatusUnknown">&lt;onbekend&gt;</string>
     <string name="TVStations">Zenders</string>
+    <string name="StationUnreachable">Zender niet bereikbaar</string>
     <string name="Map">Kaart</string>
     <string name="Routes">Routes</string>
     <string name="Destination">Bestemming</string>
@@ -466,6 +467,7 @@
     <string name="StandardDestinations">Standaard navigatiebestemmingen</string>
     <string name="MapMyLocation">Mijn locatie</string>
     <string name="MapFollowMe">Mij volgen</string>
+    <string name="MapOrientationToggle">Noorden boven / kaart draaien</string>
     <string name="MapStart">Vertrek:</string>
     <string name="MapDestination">Bestemming:</string>
     <string name="MapDestinations">Bestemmingen</string>

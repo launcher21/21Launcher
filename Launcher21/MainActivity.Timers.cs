@@ -300,7 +300,11 @@ public partial class MainActivity
                 $"restart={_isRestarting} init={IsInitialized} " +
                 $"dataPoolBusy={Volatile.Read(ref _dataPoolRefreshBusy)} " +
                 $"player={AppLayout.AppModeSettings} " +
+                $"media={MPlayer.PlayingSource}/{MPlayer.PlayerCurrentStatus}#{MPlayer.PlayingStationID}" +
+                $"{(AppLayout.VideoShowingFullScreen ? "/fullscreen" : string.Empty)} " +
                 $"mem={freeMemMb}MB-free {Launcher21.Helpers.CrashLogger.MemorySnapshot()}");
+
+            Launcher21.Helpers.BackgroundUnloader.CollectIfJavaHeapGrew();
 
             // Always run the lightweight periodic tasks every tick. They are
             // UI-thread posts (CheckViewPagerScrollState, CheckBottomNavigationMatch,
