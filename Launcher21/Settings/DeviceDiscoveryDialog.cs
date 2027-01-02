@@ -59,7 +59,7 @@ namespace Launcher21.Settings
                 
                 _dialog = new Android.App.Dialog(_context);
                 _dialog.SetContentView(Resource.Layout.DevicesDiscoveryDialog);
-                _dialog.SetCanceledOnTouchOutside(false);
+                DialogMinimizer.Attach(_dialog, _dialog.FindViewById(Resource.Id.constraintLayoutDeviceDiscoveryHeader));
                 AppLayout.SetPopUpLayout(_dialog, AppLayout.AppSize?.Orientation == Android.Content.Res.Orientation.Landscape ? PopUpDialogSize.MediumSquare : PopUpDialogSize.Medium);
                 _dialog.DismissEvent += OnDialogDismiss;
                 _dialog.Show();
@@ -503,7 +503,7 @@ namespace Launcher21.Settings
                 catch (Exception ex) { global::Launcher21.AppLog.Swallowed(ex); }
 
                 _isSearching = false;
-                if (_dialog is null || !_dialog.IsShowing) return;
+                if (_dialog is null || !_dialog.IsOpen()) return;
 
                 var haDialog = new HomeAssistantConnectDialog(_context);
                 haDialog.DevicesFound += (s, a) => DevicesFound?.Invoke(this, EventArgs.Empty);
@@ -811,7 +811,7 @@ namespace Launcher21.Settings
             {
                 activity.RunOnUiThread(() =>
                 {
-                    try { if (_dialog?.IsShowing == true) _dialog.Dismiss(); }
+                    try { if (_dialog?.IsOpen() == true) _dialog.Dismiss(); }
                     catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
                 });
             }
@@ -1053,7 +1053,7 @@ namespace Launcher21.Settings
                 string ok = _context.Resources?.GetString(Resource.String.OK) ?? "OK";
                 string cancel = _context.Resources?.GetString(Resource.String.Cancel) ?? "Abbrechen";
                 
-                string? ipInput = await dialogs.InputBox(title, message, null, ok, cancel, hint);
+                string? ipInput = await dialogs.InputBox(title, message, null, ok, cancel, hint, modal: true);
                 
                 if (string.IsNullOrWhiteSpace(ipInput)) return;
                 
@@ -1446,7 +1446,7 @@ namespace Launcher21.Settings
                 _discoveryCts?.Dispose();
                 _discoveryCts = null;
 
-                if (_dialog?.IsShowing == true)
+                if (_dialog?.IsOpen() == true)
                 {
                     _dialog?.Dismiss();
                 }

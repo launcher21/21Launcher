@@ -199,6 +199,7 @@ public sealed class Application : AndroidX.Fragment.App.Fragment
                     if (_visibleToUser)
                     {
                         _settings.Put("LastSelectedTab", position);
+                        CheckPermissionReminder();
                     }
                 }
             );
@@ -330,6 +331,7 @@ public sealed class Application : AndroidX.Fragment.App.Fragment
             {
                 _visibilityManager.SetVisibleFragment(GetVisibleFragment());
                 InitTabPosition();
+                CheckPermissionReminder();
             }
             else
             {
@@ -337,6 +339,16 @@ public sealed class Application : AndroidX.Fragment.App.Fragment
                 _tabRecalled = false;
             }
         });
+    }
+
+    private void CheckPermissionReminder()
+    {
+        if (GetVisibleFragment() != "ApplicationApps") return;
+
+        var activity = Activity as MainActivity;
+        PermissionCheck.PermissionReminder.Check(activity, PermissionCheck.ReminderPermission.NotificationAccess,
+            () => GetVisibleFragment() == "ApplicationApps",
+            () => activity?.ReloadAfterNotificationAccessGranted());
     }
 
     private void ApplicationWebReloadRequired(object? sender, string newTabText)

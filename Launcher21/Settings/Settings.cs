@@ -17,6 +17,10 @@ namespace Launcher21
             bool batteryPromptShown = appFlowStorage.Get("BatteryPromptShown", false);
             bool countrySelected = appFlowStorage.Get("CountrySelected", false);
             bool smartHomePromptShown = appFlowStorage.Get("SmartHomePromptShown", false);
+            var remindersShown = Enum.GetValues<PermissionCheck.ReminderPermission>()
+                .Select(PermissionCheck.PermissionReminder.GetStorageKey)
+                .Where(key => appFlowStorage.Get(key, false))
+                .ToList();
 
             ClearPreferencesExcept("DeviceConnections|", "PhilipsHueBridges|", "DeviceLocations|", "DevicesOverview_");
 
@@ -28,6 +32,8 @@ namespace Launcher21
             appFlowStorage.Put("BatteryPromptShown", batteryPromptShown);
             appFlowStorage.Put("CountrySelected", countrySelected);
             appFlowStorage.Put("SmartHomePromptShown", smartHomePromptShown);
+            foreach (var key in remindersShown)
+                appFlowStorage.Put(key, true);
         }
 
         /// <summary>

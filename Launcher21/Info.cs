@@ -54,7 +54,6 @@ namespace Launcher21
         private ViewPagerPageChangeCallBack? _pageChangeCallback;
 
         private bool _visibleToUser;
-        private bool _permissionChecked;
         private bool _tabRecalled;
 
         public override void OnCreate(Bundle? savedInstanceState)
@@ -73,7 +72,6 @@ namespace Launcher21
             _visibleToUser = false;
             _showTabs = true;
             _tabRecalled = false;
-            _permissionChecked = false;
         }
 
         public override View? OnCreateView(LayoutInflater inflater, ViewGroup? container, Bundle? savedInstanceState)
@@ -149,7 +147,6 @@ namespace Launcher21
                 _view = null;
                 _viewIsDrawn = false;
                 _tabRecalled = false;
-                _permissionChecked = false;
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
             base.OnDestroyView();
@@ -448,6 +445,8 @@ namespace Launcher21
             _infoNews?.SetVisibleToUser(newsVisible);
             _infoCalendar?.SetVisibleToUser(calendarVisible);
             _infoNotes?.SetVisibleToUser(visibleFragment == "InfoNotes");
+
+            CheckPermissionReminder(visibleFragment);
         }
 
         public void SetVisibleToUser(bool visible)
@@ -460,7 +459,6 @@ namespace Launcher21
 
                 if (_visibleToUser)
                 {
-                    CheckPermissions();
                     SetVisibleToUserForChilds(GetVisibleFragment());
                     InitTabPosition();
                 }
@@ -472,14 +470,24 @@ namespace Launcher21
             });
         }
 
-        private void CheckPermissions()
+        private void CheckPermissionReminder(string visibleFragment)
         {
-            if (_permissionChecked || Activity is null) return;
-
-            _permissionChecked = true;
-            // Only check – never request. Dialogs are shown exclusively by AppStartFlow.
-            _ = PermissionCheck.PermissionManager.HasLocationPermission();
-            _ = PermissionCheck.PermissionManager.HasCalendarPermission();
+            if (visibleFragment == "InfoCalendar")
+            {
+                PermissionCheck.PermissionReminder.Check(Activity, PermissionCheck.ReminderPermission.Calendar,
+                    () => _visibleToUser && GetVisibleFragment() == visibleFragment,
+                    () => _infoCalendar?.Redraw(true));
+            }
+            else if (visibleFragment == "InfoWeather")
+            {
+                PermissionCheck.PermissionReminder.Check(Activity, PermissionCheck.ReminderPermission.Location,
+                    () => _visibleToUser && GetVisibleFragment() == visibleFragment,
+                    () =>
+                    {
+                        DataPoolWeather.Invalidate();
+                        _infoWeather?.Reload();
+                    });
+            }
         }
 
         public void Redraw(bool settingsChange = false)

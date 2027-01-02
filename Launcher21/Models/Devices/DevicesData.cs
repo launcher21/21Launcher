@@ -761,6 +761,11 @@ namespace Launcher21.Models.Devices
         private static bool _pollingPaused;
         private static readonly object _pollingPauseLock = new();
 
+        public static bool IsPollingPaused
+        {
+            get { lock (_pollingPauseLock) return _pollingPaused; }
+        }
+
         /// <summary>
         /// Pause polling (e.g., when showing settings dialogs)
         /// </summary>

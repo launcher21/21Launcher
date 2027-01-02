@@ -19,6 +19,7 @@ namespace Launcher21.PermissionCheck
         private bool _requestInFlight;
 
         private const int RequestCode = 1001;
+        internal const string PartialPhotoPermission = "android.permission.READ_MEDIA_VISUAL_USER_SELECTED";
 
         public PermissionManager(Activity activity)
         {
@@ -109,7 +110,7 @@ namespace Launcher21.PermissionCheck
             // Android 14+ (API 34)
             if ((int)Build.VERSION.SdkInt >= 34)
             {
-                AddIfMissing("android.permission.READ_MEDIA_VISUAL_USER_SELECTED", 34);
+                AddIfMissing(PartialPhotoPermission, 34);
             }
 
             return list.ToArray();
@@ -131,15 +132,25 @@ namespace Launcher21.PermissionCheck
         }
 
         /// <summary>
-        /// Checks photo/media permission status. Never shows a dialog.
+        /// False if only approximate location access was granted. Check this before using the MAUI Geolocation API,
+        /// which otherwise shows a permission dialog on every call.
+        /// </summary>
+        public static bool HasPreciseLocationPermission() => IsGranted(Manifest.Permission.AccessFineLocation);
+
+        /// <summary>
+        /// Checks photo/media permission status, including access to selected photos only (Android 14+). Never shows a dialog.
         /// </summary>
         public static bool HasPhotoPermission()
         {
             string permission = (int)Build.VERSION.SdkInt >= 33
                 ? Manifest.Permission.ReadMediaImages
                 : Manifest.Permission.ReadExternalStorage;
-            return ContextCompat.CheckSelfPermission(Android.App.Application.Context, permission) == Permission.Granted;
+            return IsGranted(permission)
+                || ((int)Build.VERSION.SdkInt >= 34 && IsGranted(PartialPhotoPermission));
         }
+
+        private static bool IsGranted(string permission) =>
+            ContextCompat.CheckSelfPermission(Android.App.Application.Context, permission) == Permission.Granted;
 
         /// <summary>
         /// Checks calendar permission status. Never shows a dialog.
@@ -150,6 +161,8 @@ namespace Launcher21.PermissionCheck
                 Android.App.Application.Context,
                 Manifest.Permission.ReadCalendar) == Permission.Granted;
         }
+
+        public static bool HasCalendarWritePermission() => IsGranted(Manifest.Permission.WriteCalendar);
 
         /// <summary>
         /// Requests location permission. Only call from the startup flow, never from fragments.

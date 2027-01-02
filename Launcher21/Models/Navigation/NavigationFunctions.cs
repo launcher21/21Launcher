@@ -6,7 +6,6 @@ using Android.Views;
 using Android.Webkit;
 using AndroidX.CardView.Widget;
 using AndroidX.ConstraintLayout.Widget;
-using AndroidX.Core.App;
 using Android.Widget;
 using Google.Android.Material.FloatingActionButton;
 using Microsoft.Maui.ApplicationModel;
@@ -81,19 +80,24 @@ private static string GetCurrentLanguage()
             Location myCoordinates = new Location(country.Latitude, country.Longitude);
             try
             {
-                Android.Content.PM.Permission locationPermission = ActivityCompat.CheckSelfPermission(Android.App.Application.Context, Android.Manifest.Permission.AccessFineLocation);
-
-                if (locationPermission == Android.Content.PM.Permission.Granted) 
+                if (PermissionCheck.PermissionManager.HasLocationPermission())
                 {
                     // Use a short timeout: GetLastKnownLocationAsync can block for several
                     // seconds when no cached position is available, stalling the weather init.
                     Location? myPosition = null;
                     try
                     {
-                        var locationTask = Geolocation.GetLastKnownLocationAsync();
-                        var completed = await Task.WhenAny(locationTask, Task.Delay(3000));
-                        if (completed == locationTask)
-                            myPosition = await locationTask;
+                        if (PermissionCheck.PermissionManager.HasPreciseLocationPermission())
+                        {
+                            var locationTask = Geolocation.GetLastKnownLocationAsync();
+                            var completed = await Task.WhenAny(locationTask, Task.Delay(3000));
+                            if (completed == locationTask)
+                                myPosition = await locationTask;
+                        }
+                        else
+                        {
+                            myPosition = GetLastKnownApproximateLocation();
+                        }
                     }
                     catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
 
@@ -132,6 +136,27 @@ private static string GetCurrentLanguage()
                 return myCoordinates;
             }
         }
+
+        private static Location? GetLastKnownApproximateLocation()
+        {
+            if (Android.App.Application.Context.GetSystemService(Context.LocationService) is not Android.Locations.LocationManager manager)
+                return null;
+
+            Android.Locations.Location? newest = null;
+            foreach (string provider in manager.GetProviders(true))
+            {
+                try
+                {
+                    var candidate = manager.GetLastKnownLocation(provider);
+                    if (candidate is not null && (newest is null || candidate.Time > newest.Time))
+                        newest = candidate;
+                }
+                catch (Java.Lang.SecurityException) { } // provider needs precise access
+            }
+
+            return newest is null ? null : new Location(newest.Latitude, newest.Longitude);
+        }
+
         public async Task<string> GetRoute(LatLng location, LatLng destination, string travelMode = "driving", DateTime departureTime = default, DateTime arrivalTime = default)
         {
             try

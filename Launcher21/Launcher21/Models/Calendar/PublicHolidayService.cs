@@ -1,4 +1,5 @@
 using Microsoft.Maui.Networking;
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -87,28 +88,34 @@ public static class PublicHolidayService
             var url = $"{BaseUrl}/{year}/{countryCode.ToUpperInvariant()}";
             using var response = await _httpClient.GetAsync(url).ConfigureAwait(false);
 
-            if (!response.IsSuccessStatusCode)
+            // Unknown country: definitive, so cache the empty result
+            if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.NoContent)
             {
-                // Cache empty list so we don't retry on every Init call
                 StoreInCache(countryCode, year, []);
                 return;
             }
 
+            // Temporary errors are not cached, so the next Init tries again
+            if (!response.IsSuccessStatusCode)
+                return;
+
             var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             var dtos = JsonSerializer.Deserialize<List<NagerHolidayDto>>(json);
 
+            var regionalLabel = Android.App.Application.Context.Resources?.GetString(Resource.String.HolidayRegional)
+                ?? "regional holiday";
+
             var events = dtos?
-                .Select((dto, index) => ToCalendarEvent(dto, index))
+                .Select((dto, index) => ToCalendarEvent(dto, index, regionalLabel))
                 .Where(e => e is not null)
                 .Cast<CalendarEvent>()
                 .ToList() ?? [];
 
             StoreInCache(countryCode, year, events);
         }
-        catch
+        catch (Exception exSwallowed)
         {
-            // Network / parse errors: cache empty so we don't loop
-            StoreInCache(countryCode, year, []);
+            global::Launcher21.AppLog.Swallowed(exSwallowed);
         }
     }
 
@@ -118,10 +125,14 @@ public static class PublicHolidayService
             _cache[CacheKey(countryCode, year)] = events;
     }
 
-    private static CalendarEvent? ToCalendarEvent(NagerHolidayDto dto, int index)
+    private static CalendarEvent? ToCalendarEvent(NagerHolidayDto dto, int index, string regionalLabel)
     {
         if (!DateTime.TryParse(dto.Date, out var date))
             return null;
+
+        var title = dto.LocalName ?? dto.Name ?? string.Empty;
+        if (!dto.Global)
+            title = $"{title} ({regionalLabel})";
 
         return new CalendarEvent(
             id: index,
@@ -129,7 +140,7 @@ public static class PublicHolidayService
             sourceCalendar: SourceCalendarName,
             eventStartDate: date.Date,
             eventEndDate: date.Date.AddHours(23).AddMinutes(59),
-            eventTitle: dto.LocalName ?? dto.Name ?? string.Empty,
+            eventTitle: title,
             eventLocation: string.Empty,
             eventDescription: dto.Name ?? string.Empty,
             eventAllDay: true);
@@ -143,5 +154,6 @@ public static class PublicHolidayService
         [JsonPropertyName("localName")]   public string? LocalName   { get; init; }
         [JsonPropertyName("name")]        public string? Name        { get; init; }
         [JsonPropertyName("countryCode")] public string? CountryCode { get; init; }
+        [JsonPropertyName("global")]      public bool    Global      { get; init; } = true;
     }
 }

@@ -306,6 +306,7 @@ public partial class MainActivity
                     var step2 = stopwatch.ElapsedMilliseconds;
                     ApplyLayoutStyling(isModeSwitch);
                     ApplyBackgroundPhoto();
+                    DialogMinimizer.RefreshChips(this);
 
                     var step3 = stopwatch.ElapsedMilliseconds;
                     CheckKeepScreenOn();

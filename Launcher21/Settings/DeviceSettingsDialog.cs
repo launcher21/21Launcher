@@ -139,8 +139,7 @@ namespace Launcher21.Settings
                 AppLayout.SetPopUpLayout(_dialog, AppLayout.AppSize?.Orientation == Android.Content.Res.Orientation.Landscape ? PopUpDialogSize.MediumSquare : PopUpDialogSize.Medium);
                 _dialog.DismissEvent += OnDialogDismiss;
                 
-                // Handle outside touch - intercept and show save confirmation if needed
-                _dialog.SetCanceledOnTouchOutside(false); // We handle this manually
+                DialogMinimizer.Attach(_dialog, _dialog.FindViewById(Resource.Id.constraintLayoutDeviceSettingsHeader));
                 _dialog.SetOnCancelListener(new DialogCancelListener(this));
                 
                 _dialog.Show();
@@ -2236,58 +2235,8 @@ namespace Launcher21.Settings
                 
                 // Handle back button - show save confirmation
                 _dialog.SetOnKeyListener(new DialogKeyListener(this));
-                
-                // Handle outside touch - add touch listener to the window
-                if (_dialog.Window is not null)
-                {
-                    _dialog.Window.DecorView.SetOnTouchListener(new DialogTouchListener(this, _dialog));
-                }
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
-        }
-        
-        /// <summary>
-        /// Touch listener to handle touches outside the dialog content
-        /// </summary>
-        private sealed class DialogTouchListener : Java.Lang.Object, View.IOnTouchListener
-        {
-            private readonly DeviceSettingsDialog _parent;
-            private readonly Android.App.Dialog _dialog;
-            
-            public DialogTouchListener(DeviceSettingsDialog parent, Android.App.Dialog dialog)
-            {
-                _parent = parent;
-                _dialog = dialog;
-            }
-            
-            public bool OnTouch(View? v, MotionEvent? e)
-            {
-                if (e?.Action == MotionEventActions.Down)
-                {
-                    // Check if touch is outside the dialog content
-                    var contentView = _dialog.FindViewById<LinearLayout>(Resource.Id.linearLayoutMainDeviceSettings);
-                    if (contentView is not null)
-                    {
-                        int[] location = new int[2];
-                        contentView.GetLocationOnScreen(location);
-                        
-                        float x = e.RawX;
-                        float y = e.RawY;
-                        
-                        bool isOutside = x < location[0] || 
-                                        x > location[0] + contentView.Width ||
-                                        y < location[1] || 
-                                        y > location[1] + contentView.Height;
-                        
-                        if (isOutside)
-                        {
-                            _ = _parent.TryCloseDialogAsync();
-                            return true; // Consume the event
-                        }
-                    }
-                }
-                return false;
-            }
         }
         
         /// <summary>

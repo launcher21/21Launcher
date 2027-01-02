@@ -4,7 +4,6 @@ using Android.Views;
 using Android.Views.Animations;
 using AndroidX.ConstraintLayout.Widget;
 using AndroidX.CoordinatorLayout.Widget;
-using AndroidX.Core.App;
 using AndroidX.RecyclerView.Widget;
 using Google.Android.Material.BottomSheet;
 using Microsoft.Maui.ApplicationModel;
@@ -61,10 +60,7 @@ namespace Launcher21
                 myParentPage = parentPage;
                 myViewFrameStyle = frameStyle;
                 ModuleHasMap = moduleHasMap;
-                if (ActivityCompat.CheckSelfPermission(Android.App.Application.Context, Android.Manifest.Permission.AccessFineLocation) == Android.Content.PM.Permission.Granted)
-                {
-                    hasLocationAccess = true;
-                }
+                hasLocationAccess = PermissionCheck.PermissionManager.HasLocationPermission();
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }
@@ -713,6 +709,13 @@ namespace Launcher21
                 }
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        internal void LocationPermissionGranted()
+        {
+            hasLocationAccess = true;
+            if (myView?.FindViewById<TextView>(Resource.Id.textViewNavigationRouteStart) is { } startText && string.IsNullOrEmpty(startText.Text))
+                InitStartLocation();
         }
 
         internal void InitStartLocation(string toSelect = "")

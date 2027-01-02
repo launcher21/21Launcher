@@ -496,6 +496,17 @@ namespace Launcher21
                 _mediaTV?.SetVisibleToUser(tv);
                 _mediaPhotos?.SetVisibleToUser(photo);
 
+                if (photo)
+                {
+                    PermissionCheck.PermissionReminder.Check(Activity, PermissionCheck.ReminderPermission.Photos,
+                        () => GetVisibleFragment() == "MediaPhoto",
+                        () =>
+                        {
+                            DataPoolPhoto.Invalidate();
+                            _mediaPhotos?.Reload();
+                        });
+                }
+
                 radioVisible = radio || spotify;
                 tvVisible = tv;
 

@@ -333,8 +333,6 @@ namespace Launcher21
                         SetCalendarImage(todayButton, DateTime.Now.Day);
                     }
 
-                    _lastTodayDate = DateTime.Now.Date;
-
                     ShowLoading(true);
 
                     if (!_hasEventsCalendar && _hasMonthCalendar)
@@ -1064,7 +1062,12 @@ namespace Launcher21
 
                 if (_monthRecyclerView is not null && _calendarMonthAdapter is not null)
                     _monthRecyclerView.Post(() => { try { _calendarMonthAdapter.NotifyDataSetChanged(); } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); } });
-                MonthJumpToDate(todayDate);
+
+                // The today/tomorrow hints are set at bind time and an unchanged data reload does not rebind them.
+                if (_eventsRecyclerView is not null && _calendarEventAdapter is not null)
+                    _eventsRecyclerView.Post(() => { try { _calendarEventAdapter?.NotifyDataSetChanged(); } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); } });
+
+                JumpToDate(todayDate);
             });
         }
 

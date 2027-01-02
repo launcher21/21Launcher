@@ -29,7 +29,6 @@ namespace Launcher21
         private bool _viewIsDrawn;
         private bool _viewShowTabs = true;
         private bool _visibleToUser;
-        private bool _permissionChecked;
         private bool _tabRecalled;
         private bool _isDisposed;
         private PoiServiceTier _lastPoiTier = PoiServiceTier.Free;
@@ -177,7 +176,6 @@ namespace Launcher21
             _visibleToUser = false;
             _viewShowTabs = true;
             _tabRecalled = false;
-            _permissionChecked = false;
             _isDisposed = false;
         }
 
@@ -218,7 +216,6 @@ namespace Launcher21
                 _view = null;
                 _viewIsDrawn = false;
                 _tabRecalled = false;
-                _permissionChecked = false;
             }
             catch (Exception ex)
             {
@@ -566,7 +563,7 @@ namespace Launcher21
 
                     if (_visibleToUser)
                     {
-                        CheckPermissions();
+                        CheckPermissionReminder();
                         SetVisibleToUserForChilds(GetVisibleFragment());
                         InitTabPosition();
                     }
@@ -583,13 +580,19 @@ namespace Launcher21
             }
         }
 
-        private void CheckPermissions()
+        private void CheckPermissionReminder()
         {
-            if (_permissionChecked || _isDisposed || Activity is null) return;
+            PermissionCheck.PermissionReminder.Check(Activity, PermissionCheck.ReminderPermission.Location,
+                () => _visibleToUser && !_isDisposed,
+                () =>
+                {
+                    DataPoolWeather.Invalidate();
+                    _ = DataPoolWeather.Init(forceInit: true);
 
-            _permissionChecked = true;
-            // Only check – never request. Dialogs are shown exclusively by AppStartFlow.
-            _ = PermissionCheck.PermissionManager.HasLocationPermission();
+                    _map?.LocationPermissionGranted();
+                    _route?.LocationPermissionGranted();
+                    _location?.Reload();
+                });
         }
 
         public void NavigationJumpToRoute(MapRouteInformations destination)

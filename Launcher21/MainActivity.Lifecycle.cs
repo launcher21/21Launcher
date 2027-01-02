@@ -256,6 +256,7 @@ public partial class MainActivity
         {
             base.OnResume();
             Launcher21.Helpers.CrashLogger.Heartbeat("MainActivity.OnResume");
+            DialogMinimizer.OnActivityResumed(this);
             Launcher21.Helpers.ClockFormat.Apply(Android.Text.Format.DateFormat.Is24HourFormat(this));
 
             if (_turnOffScreenAfterDeviceAdminSettings)
@@ -300,6 +301,8 @@ public partial class MainActivity
             }
             SuppressHomeToHomeOnce = false;
             _wasStoppedSinceResume = false;
+
+            PermissionCheck.PermissionReminder.OnActivityResumed();
 
             if (Looper.MainLooper is not null)
             {
@@ -478,6 +481,7 @@ public partial class MainActivity
         try
         {
             bool isReplaced = IsReplaced;
+            DialogMinimizer.OnActivityDestroyed(this);
             TimersStartStop(false);
             _startFlow?.Dispose();
 
@@ -760,7 +764,15 @@ public partial class MainActivity
 
             // Forward to PermissionManager
             _startFlow?.PermissionManager?.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+            PermissionCheck.PermissionReminder.OnRequestPermissionsResult(this, requestCode, grantResults.Length);
         }
         catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
     }
+
+    /// <summary>True while the pages are in front without cover screen, fullscreen video or an open dialog.</summary>
+    internal bool CanShowPermissionReminder =>
+        IsInitialized && !_isRestarting && !coverScreenVisible && !_videoFullScreenActive && HasWindowFocus;
+
+    /// <summary>Rebuilds the pages, because the home page only contains the notification list with access granted.</summary>
+    internal void ReloadAfterNotificationAccessGranted() => SoftRestart(currentViewPagerPage);
 }

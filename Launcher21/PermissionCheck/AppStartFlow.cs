@@ -26,6 +26,9 @@ namespace Launcher21.PermissionCheck
         // rest of the process lifetime. It resets automatically on the next app start.
         private static bool _permissionsHandled;
 
+        /// <summary>True if the setup asked for the permissions since the process was started.</summary>
+        internal static bool PermissionsRequestedInSession { get; private set; }
+
         private const int LauncherRequestCode = 1011;
         private const int NotificationAccessRequestCode = 1012;
         private const int HomeSwitchDelayMs = 700;
@@ -133,6 +136,7 @@ namespace Launcher21.PermissionCheck
                 return;
             }
 
+            PermissionsRequestedInSession = true;
             _permissionManager.RequestAllPermissions(allGranted =>
             {
                 storage.Put("PermissionsRequested", true);

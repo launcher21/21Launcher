@@ -50,7 +50,6 @@ namespace Launcher21.Settings
                 _dialog = new Android.App.Dialog(_context);
                 _dialog.RequestWindowFeature((int)WindowFeatures.NoTitle);
                 _dialog.SetCancelable(false);
-                _dialog.SetCanceledOnTouchOutside(false);
 
                 var root = new LinearLayout(_context) { Orientation = Orientation.Vertical };
 
@@ -94,6 +93,7 @@ namespace Launcher21.Settings
                 root.AddView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
 
                 _dialog.SetContentView(root);
+                DialogMinimizer.Attach(_dialog, title);
                 AppLayout.SetPopUpLayout(_dialog, AppLayout.AppSize?.Orientation == Android.Content.Res.Orientation.Landscape ? PopUpDialogSize.SmallSquare : PopUpDialogSize.Small);
                 _dialog.DismissEvent += OnDismiss;
                 _dialog.Show();
@@ -307,7 +307,7 @@ namespace Launcher21.Settings
                 return true;
             }
 
-            string? password = await new Dialogs(_context).InputBox(Str(Resource.String.MatterWifiTitle), Str(Resource.String.MatterWifiMessage, ssid), string.Empty, Str(Resource.String.OK), Str(Resource.String.Cancel), Str(Resource.String.MatterWifiPassword));
+            string? password = await new Dialogs(_context).InputBox(Str(Resource.String.MatterWifiTitle), Str(Resource.String.MatterWifiMessage, ssid), string.Empty, Str(Resource.String.OK), Str(Resource.String.Cancel), Str(Resource.String.MatterWifiPassword), modal: true);
             if (string.IsNullOrEmpty(password))
                 return false;
 
@@ -331,7 +331,6 @@ namespace Launcher21.Settings
             var codeDialog = new Android.App.Dialog(_context);
             codeDialog.RequestWindowFeature((int)WindowFeatures.NoTitle);
             codeDialog.SetCancelable(false);
-            codeDialog.SetCanceledOnTouchOutside(false);
 
             var root = new LinearLayout(_context) { Orientation = Orientation.Vertical };
             var titleView = new TextView(_context) { Text = Str(Resource.String.MatterEnterCodeTitle), Gravity = GravityFlags.CenterVertical };
@@ -372,6 +371,7 @@ namespace Launcher21.Settings
             layout.AddView(buttons, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent));
 
             codeDialog.SetContentView(root);
+            DialogMinimizer.Attach(codeDialog, titleView);
             AppLayout.SetPopUpLayout(codeDialog, AppLayout.AppSize?.Orientation == Android.Content.Res.Orientation.Landscape ? PopUpDialogSize.SmallSquare : PopUpDialogSize.Small);
             codeDialog.CancelEvent += (_, _) => tcs.TrySetResult(null);
             codeDialog.DismissEvent += (_, _) => tcs.TrySetResult(null);

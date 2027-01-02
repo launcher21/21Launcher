@@ -179,7 +179,7 @@ namespace Launcher21.Settings
                     ActivityResultReceived -= OnActivityResult;
                     Closed?.Invoke(this, EventArgs.Empty);
                 };
-                _dialog.SetCanceledOnTouchOutside(false);
+                DialogMinimizer.Attach(_dialog, Find<View>(Resource.Id.constraintLayoutLocationConfigHeader));
                 _dialog.KeyPress += async (_, e) =>
                 {
                     e.Handled = false;

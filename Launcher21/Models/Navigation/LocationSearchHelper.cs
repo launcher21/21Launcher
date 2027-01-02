@@ -30,7 +30,7 @@ namespace Launcher21
                 LatLng? userLocation = null;
                 try
                 {
-                    if (PermissionCheck.PermissionManager.HasLocationPermission())
+                    if (PermissionCheck.PermissionManager.HasPreciseLocationPermission())
                     {
                         var loc = await Microsoft.Maui.Devices.Sensors.Geolocation.GetLastKnownLocationAsync();
                         if (loc is not null)

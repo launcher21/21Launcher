@@ -237,6 +237,8 @@ public sealed class AboutDialog
         (Resource.String.PermissionBatteryOptimization,       Resource.String.PermissionBatteryOptimizationMessage),
         (Resource.String.PermissionCamera,                    Resource.String.PermissionCameraMessage),
         (Resource.String.PermissionBluetooth,                 Resource.String.PermissionBluetoothMessage),
+        (Resource.String.PermissionExactAlarm,                Resource.String.PermissionExactAlarmMessage),
+        (Resource.String.PermissionDeviceAdmin,               Resource.String.PermissionDeviceAdminMessage),
     ];
 
     private void BuildPermissionList(LinearLayout container)

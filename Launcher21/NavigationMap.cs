@@ -1021,7 +1021,9 @@ namespace Launcher21
                 try { myMap.CameraMove += CameraMoveEventHandler; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
                 var mapCompass = myView?.FindViewById<ImageView>(Resource.Id.imageViewNavigationMapCompass);
                 if (mapCompass is not null) mapCompass.Visibility = ViewStates.Visible;
-                myMap.MyLocationEnabled = true;
+                // Throws without permission, which would skip the rest of the map setup
+                if (PermissionCheck.PermissionManager.HasLocationPermission())
+                    myMap.MyLocationEnabled = true;
 
                 try { myMap.MyLocationChange -= MyLocationChangeEventHandler; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
                 try { myMap.MyLocationChange += MyLocationChangeEventHandler; } catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
@@ -1034,6 +1036,21 @@ namespace Launcher21
 
                 SetMapStyle();
                 UpdateMapAttribution();
+            }
+            catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
+        }
+
+        internal void LocationPermissionGranted()
+        {
+            try
+            {
+                if (myView is null) return;
+                if (!UseWebViewMap)
+                {
+                    if (myMap is null) return;
+                    myMap.MyLocationEnabled = true;
+                }
+                MoveCameraToPosition(null as LatLng, -1f, true, true, true, true);
             }
             catch (Exception exSwallowed) { global::Launcher21.AppLog.Swallowed(exSwallowed); }
         }

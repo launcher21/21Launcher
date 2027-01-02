@@ -316,9 +316,11 @@ public static partial class AppLayout
     public static void SetPopUpLayout(Dialog popupDialog, PopUpDialogSize popUpSize = PopUpDialogSize.Large)
     {
         ArgumentNullException.ThrowIfNull(popupDialog);
-        
+
         if (popupDialog.Window is null)
             return;
+
+        DialogMinimizer.Register(popupDialog, popUpSize);
 
         try
         {

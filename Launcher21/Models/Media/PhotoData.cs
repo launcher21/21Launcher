@@ -390,6 +390,16 @@ namespace Launcher21
                 }
                 else
                 {
+                    // Permission was granted in the meantime: drop the fallback images and scan all local photos
+                    lock (_lockObject)
+                    {
+                        if (_photosBing.Count > 0)
+                        {
+                            _photosBing.Clear();
+                            forceInit = true;
+                        }
+                    }
+
                     // Pexels: refresh every 24h or on forceInit
                     bool shouldLoadPexels;
                     lock (_lockObject)
@@ -806,6 +816,14 @@ namespace Launcher21
                 if (acquired)
                     _initSemaphore.Release();
             }
+        }
+
+        /// <summary>
+        /// Resets the cooldown so the next Init call loads the photos again.
+        /// </summary>
+        public static void Invalidate()
+        {
+            lock (_lockObject) { _updateLastTry = DateTime.MinValue; }
         }
 
         public static void RemovePhotos(List<Photo> photoList)

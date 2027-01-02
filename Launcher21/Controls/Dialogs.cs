@@ -245,7 +245,7 @@ namespace Launcher21
                 if (modal)
                 {
                     alertDialog.SetCancelable(false);
-                    alertDialog.SetCanceledOnTouchOutside(false);
+                    DialogMinimizer.Attach(alertDialog, closeButton.Parent as View);
                 }
                 closeButton.Click += (_, _) =>
                 {
@@ -323,7 +323,7 @@ namespace Launcher21
                 if (modal)
                 {
                     alertDialog.SetCancelable(false);
-                    alertDialog.SetCanceledOnTouchOutside(false);
+                    DialogMinimizer.Attach(alertDialog, closeButton.Parent as View);
                 }
                 closeButton.Click += (_, _) =>
                 {

@@ -565,7 +565,7 @@ namespace Launcher21
             {
                 // Do not call GetLocationAsync when permission is not granted -
                 // MAUI internally requests the permission which causes an unexpected dialog.
-                if (!PermissionCheck.PermissionManager.HasLocationPermission()) return;
+                if (!PermissionCheck.PermissionManager.HasPreciseLocationPermission()) return;
 
                 var location = await Geolocation.GetLocationAsync();
                 if (location is null || _isDisposed || _view is null) return;
